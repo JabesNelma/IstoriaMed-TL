@@ -1,0 +1,256 @@
+# IstoriaMed-TL --- Roadmap Fase 1
+
+> **Rentang versi:** `v0.0.1` sampai `v0.1.0`\
+> **Target:** Flutter Android offline-first, SQLite lokal, tanpa
+> backend\
+> **Status awal:** Semua item belum dikerjakan sampai diverifikasi pada
+> repository.
+
+Roadmap ini menggunakan versi semantik berurutan dalam rentang yang
+diminta. Milestone produk yang lebih besar (setup, navigasi, istoria,
+pemeriksaan, SOAP, localization) dipecah menjadi patch/minor milestone
+kecil agar `/autodev` dapat mengerjakan dan `@tester` dapat
+memverifikasi tanpa menandai pekerjaan besar selesai sekaligus.
+
+## Aturan Eksekusi
+
+-   [x] Baca `PRD.md`, `ROADMAP.md`, `SCHEMA.md`, lalu audit repository
+    sebelum coding.
+-   [ ] Pertahankan implementasi dan UI yang sudah ada jika masih valid.
+-   [x] Kerjakan versi secara berurutan; jangan melompati acceptance
+    criteria.
+-   [x] Setiap versi wajib menjalankan `dart format .`,
+    `flutter analyze`, dan `flutter test`.
+-   [x] Jangan mencentang versi jika test belum dijalankan atau gagal.
+-   [x] Tidak boleh ada backend, API, remote database, atau network
+    dependency pada fase ini.
+-   [x] Gunakan data fiktif saja dan tampilkan indikator DEMO.
+
+## Roadmap Versi
+
+-   [x] **v0.0.1** - Audit proyek dan baseline Flutter. Verifikasi
+    `flutter doctor`, versi Flutter/Dart, Android toolchain,
+    `pubspec.yaml`, struktur `lib/` dan `test/`, serta git status.
+    Buat/rapikan struktur dasar tanpa menghapus kode valid. **E2E/QA:**
+    `flutter pub get`, `dart format .`, `flutter analyze`,
+    `flutter test` berhasil pada baseline; app dapat dibangun dan dibuka
+    di emulator Android.
+
+-   [ ] **v0.0.2** - Setup fondasi aplikasi dan tema. Implementasikan
+    Material 3, theme light/dark, app shell, error/loading/empty state
+    dasar, dan konfigurasi Android. **E2E/QA:** app dibuka dalam light
+    dan dark mode; rotasi/perubahan ukuran layar tidak membuat overflow
+    pada halaman shell; `flutter analyze` tanpa error dan semua test
+    lulus.
+
+-   [ ] **v0.0.3** - Setup SQLite `sqflite` dan schema version 1. Buat
+    database helper, foreign keys, migration awal, repository dasar,
+    indeks, serta transaksi. Terapkan struktur sesuai `SCHEMA.md`.
+    **E2E/QA:** integration test membuat database baru, memeriksa
+    tabel/kolom/index, memastikan foreign key aktif, menutup lalu
+    membuka database kembali, dan memverifikasi data tetap ada.
+
+-   [ ] **v0.0.4** - Seeder demo dan akun aktif. Seed pasien, dokter,
+    perawat, bidan, beberapa pemeriksaan, resep, dan notifikasi fiktif
+    hanya pada instalasi database baru. Default akun aktif adalah
+    pasien. **E2E/QA:** fresh install menghasilkan jumlah seed yang
+    konsisten; restart tidak menggandakan seed; seluruh user dummy
+    memiliki role valid; semua data terhubung dengan foreign key.
+
+-   [ ] **v0.0.5** - Repository, model, dan policy role. Implementasikan
+    model typed, mapping SQLite, repository, active account provider,
+    serta capability policy terpusat. Tidak boleh ada SQL di widget.
+    **E2E/QA:** unit test CRUD, nullability, mapping tanggal, pencarian,
+    dan matriks role lulus; role tidak valid ditolak; pasien tidak
+    memiliki capability pemeriksaan pasien lain.
+
+-   [ ] **v0.0.6** - Shell navigasi pasien: empat tab. Implementasikan
+    Beranda, Istoria, Notifikasi, Profil sebagai empat tab dengan state
+    dan routing konsisten. **E2E/QA:** widget/integration test
+    memastikan urutan tab benar, Profil paling kanan, perpindahan tab
+    tidak crash, back button bekerja, dan empat tab tampil pada akun
+    pasien.
+
+-   [ ] **v0.0.7** - Profil gaya sosial + role switcher demo. Buat
+    cover, avatar placeholder lokal, biodata, badge role, ringkasan
+    riwayat, QR demo aman, dan simulasi sidik jari. Switch Role hanya
+    tersedia di debug/demo build dan mengganti akun dummy, bukan
+    mengubah role akun. **E2E/QA:** pasien tidak melihat badge tenaga
+    medis; role dokter/perawat/bidan menampilkan badge yang benar;
+    switcher tidak ada di release build; payload QR tidak memuat
+    PII/PHI; biometric mock jelas berlabel SIMULASI.
+
+-   [ ] **v0.0.8** - Home pasien. Tampilkan kartu golongan darah/alergi,
+    jadwal obat hari ini, dan kontrol berikutnya dari database lokal.
+    Tambahkan empty state dan peringatan alergi. **E2E/QA:** test
+    membuktikan hanya data akun aktif yang tampil; alergi kosong/tidak
+    diketahui dibedakan dari "tidak ada alergi"; jadwal diurutkan benar;
+    tidak ada data pasien lain bocor.
+
+-   [ ] **v0.0.9** - Istoria pribadi. Buat timeline kronologis, detail
+    pemeriksaan, SOAP read-only, obat, fasilitas, dan metadata
+    pemeriksa. **E2E/QA:** daftar hanya memuat `patient_id` akun aktif;
+    urutan terbaru ke terlama; detail menampilkan
+    pemeriksa/fasilitas/tanggal; field kosong ditampilkan sebagai "Tidak
+    dicatat"; tidak ada tombol edit/hapus.
+
+-   [ ] **v0.0.10** - Notifikasi dan reminder lokal dalam aplikasi.
+    Tampilkan reminder obat/kontrol, aksi "Sudah Diminum", persist
+    status, dan pembentukan jadwal reminder dari resep. **E2E/QA:**
+    menandai reminder mengubah `is_completed`; status bertahan setelah
+    restart; reminder kontrol terbuat dari tanggal kontrol; jadwal obat
+    mengikuti `reminder_times`; tidak ada reminder duplikat saat screen
+    dibuka ulang.
+
+-   [ ] **v0.0.11** - Flow Pemeriksaan Pasien dan pencarian. Tambahkan
+    tombol `+` tengah khusus tenaga medis, pencarian parsial nama,
+    filter tanggal/tahun lahir, daftar hasil, dan pemilihan pasien yang
+    tidak ambigu. **E2E/QA:** tombol `+` hanya muncul untuk
+    doctor/nurse/midwife; pasien tidak dapat membuka flow; pencarian
+    nama parsial dan tahun lahir benar; hasil ganda memerlukan pilihan
+    eksplisit; pasien aktif pribadi tidak tertukar dengan pasien yang
+    sedang diperiksa.
+
+-   [ ] **v0.0.12** - Pendaftaran pasien baru tanpa telepon. Buat form
+    pendaftaran dari flow pemeriksaan dengan nama wajib, tanggal
+    lahir/tahun lahir, biodata opsional, dan `phone` nullable.
+    **E2E/QA:** pasien baru tersimpan dengan role `patient`; pasien
+    tanpa telepon berhasil dibuat; tanggal lahir masa depan ditolak;
+    nama kosong ditolak; kemungkinan duplikasi memberi warning tetapi
+    tidak auto-merge.
+
+-   [ ] **v0.0.13** - Ringkasan pra-pemeriksaan dan simulasi
+    identifikasi biometrik. Tampilkan alergi, riwayat sebelumnya,
+    pemeriksa terdahulu, dan facility. Mock fingerprint memilih pasien
+    demo yang telah dipetakan; jangan menyimpan biometrik mentah.
+    **E2E/QA:** alergi terlihat jelas; riwayat benar milik pasien
+    terpilih; pemeriksa terdahulu tampil; mock biometric berlabel
+    SIMULASI; tidak ada gambar/template sidik jari tersimpan.
+
+-   [ ] **v0.0.14** - Form SOAP tahap 1: Subjective dan Objective. Buat
+    input keluhan utama, tekanan darah sistolik/diastolik, suhu, berat
+    badan, dan denyut nadi dengan validasi dan satuan. **E2E/QA:**
+    keluhan wajib; nilai non-numerik/negatif ditolak; field opsional
+    dapat kosong; nilai ekstrem memerlukan konfirmasi; input tidak
+    hilang saat validasi gagal.
+
+-   [ ] **v0.0.15** - Form SOAP tahap 2: Assessment dan Plan berdasarkan
+    role. Dokter dapat mengisi diagnosis cepat/bebas dan resep;
+    perawat/bidan default hanya mengisi S/O, A/P disembunyikan atau
+    read-only. Tambahkan tanggal kontrol. **E2E/QA:** diagnosis cepat
+    mencakup ISPA, Malaria, TB, Hipertensi, Diabetes, Diare, Demam
+    Berdarah; diagnosis bebas tersimpan; nurse/midwife tidak dapat
+    menulis A/P; frekuensi/durasi resep harus positif; tanggal kontrol
+    lampau ditolak.
+
+-   [ ] **v0.0.16** - Simpan pemeriksaan dan audit trail atomik. Simpan
+    medical record, prescriptions, dan notifications dalam satu
+    transaksi. Metadata pemeriksa diambil dari akun aktif dan tidak
+    dapat diedit. Tidak ada edit/hapus pemeriksaan. **E2E/QA:** satu
+    pemeriksaan menghasilkan relasi yang benar; kontrol otomatis membuat
+    notifikasi; kegagalan insert resep/notifikasi me-rollback seluruh
+    transaksi; metadata audit cocok dengan akun aktif; repository
+    menolak perubahan metadata dan delete.
+
+-   [ ] **v0.0.17** - Internasionalisasi Tetum, Português, Indonesia.
+    Tambahkan ARB, locale default `tet`, pemilih bahasa, dan perubahan
+    locale instan. **E2E/QA:** semua tiga locale dapat dipilih tanpa
+    restart; locale tersimpan setelah restart; tidak ada key UI penting
+    yang hilang; input rekam medis/nama tidak diterjemahkan otomatis;
+    format tanggal tampil sesuai locale.
+
+-   [ ] **v0.0.18** - Hardening UX, aksesibilitas, dan offline. Perbaiki
+    overflow, touch target, semantics, pesan error, loading, empty
+    state, konfirmasi form, dan query performance. Pastikan tidak ada
+    kebutuhan internet. **E2E/QA:** jalankan seluruh flow utama dalam
+    airplane mode; widget test untuk accessibility labels dan state;
+    tidak ada overflow pada ukuran layar target; query
+    pencarian/timeline menggunakan indeks.
+
+-   [ ] **v0.0.19** - Regression suite dan validasi perangkat fisik.
+    Lengkapi unit/widget/integration tests untuk seluruh acceptance
+    criteria fase 1, migration tests, serta smoke test pada Android
+    fisik. **E2E/QA:** `flutter analyze` tanpa error; `flutter test`
+    lulus; integration test seluruh flow lulus; cold start, force
+    close/reopen, dan persistensi database terverifikasi; hasil
+    pengujian perangkat dicatat.
+
+-   [ ] **v0.1.0** - Fase 1 feature freeze dan release candidate lokal.
+    Rapikan dokumentasi, changelog, versi aplikasi, demo reset, batasan
+    keamanan, serta daftar known issues. Tidak menambah fitur baru di
+    luar scope. **E2E/QA:** seluruh test wajib lulus; tidak ada
+    backend/network request; default Tetum; role switcher hanya
+    debug/demo; data seed fiktif; app berjalan di Android fisik dan
+    airplane mode; checklist PRD terpenuhi.
+
+## Checklist Perintah QA
+
+Jalankan dari root proyek:
+
+``` bash
+flutter pub get
+dart format .
+flutter analyze
+flutter test
+```
+
+Build Android debug:
+
+``` bash
+flutter build apk --debug
+```
+
+Install ke perangkat yang terhubung (pastikan device target benar):
+
+``` bash
+flutter devices
+flutter install
+```
+
+Untuk integration test, gunakan target device yang tersedia dan perintah
+yang sesuai dengan konfigurasi proyek, misalnya:
+
+``` bash
+flutter test integration_test
+```
+
+Jika perintah integration test belum dikonfigurasi, konfigurasi runner
+terlebih dahulu. Jangan melaporkan E2E lulus hanya karena unit test
+lulus.
+
+## Template Laporan Penyelesaian Versi
+
+Salin template ini ke `docs/releases/vX.Y.Z.md` untuk setiap versi:
+
+``` md
+# vX.Y.Z — Nama milestone
+
+## Perubahan
+- ...
+
+## Acceptance criteria
+- [x] ...
+- [ ] ...
+
+## Validasi
+- [ ] dart format .
+- [ ] flutter analyze
+- [ ] flutter test
+- [ ] integration/E2E test
+- [ ] Android physical-device smoke test (bila relevan)
+
+## Hasil aktual
+- ...
+
+## Known issues / risiko
+- ...
+
+## Keputusan teknis
+- ...
+
+## Status
+NOT STARTED / IN PROGRESS / BLOCKED / DONE
+```
+
+**Aturan:** checklist roadmap utama hanya dicentang setelah status
+`DONE` didukung hasil test aktual.
