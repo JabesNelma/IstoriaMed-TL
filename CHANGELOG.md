@@ -4,6 +4,34 @@ Semua perubahan penting pada IstoriaMed-TL dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 versi mengikuti Semantic Versioning.
 
+## [0.0.5] - 2026-12-17
+
+### Added
+- Model typed untuk `User`, `MedicalRecord`, `Prescription`, dan
+  `Notification` beserta enum role dan mapping SQLite
+  (`lib/data/models/`).
+- `DateCodec` dan `IdGenerator` untuk mapping tanggal konsisten dan
+  pembuatan ID lokal (`lib/core/utils/`).
+- Repository typed untuk user, medical record, prescription, notification,
+  dan app settings di atas `BaseRepository` tanpa SQL di layer widget
+  (`lib/data/repositories/`).
+- `RolePolicy` terpusat dengan matriks capability role fase 1
+  (`lib/core/policy/role_policy.dart`).
+- `ActiveAccountController` dan `ActiveAccountScope` untuk memuat,
+  menyimpan, dan mengganti akun aktif demo berdasarkan role
+  (`lib/data/providers/`, `lib/app/providers/`).
+- Unit test model, date codec, dan role policy serta integration test
+  repository dan active account controller.
+
+### Changed
+- `pubspec.yaml`: versi aplikasi dinaikkan menjadi `0.0.5+5`.
+- `docs/ROADMAP.md`: milestone v0.0.5 ditandai selesai.
+
+### Validasi
+- `dart format --output=none --set-exit-if-changed .`: lulus.
+- `flutter analyze`: tidak ada issue.
+- `flutter test`: 59 test lulus.
+
 ## [0.0.3] - 2026-12-17
 
 ### Added

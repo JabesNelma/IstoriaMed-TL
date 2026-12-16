@@ -1,0 +1,151 @@
+import 'package:sqflite/sqflite.dart';
+
+import '../../core/policy/role_policy.dart';
+import '../../core/utils/id_generator.dart';
+import '../database/database_schema.dart';
+import '../models/enums.dart';
+import '../models/medical_record.dart';
+import '../models/user.dart';
+import 'base_repository.dart';
+
+/// Repository untuk `medical_records`.
+///
+/// Repository ini sengaja tidak menyediakan method update atau delete agar
+/// catatan pemeriksaan bersifat append-only. Metadata audit diambil dari akun
+/// pemeriksa yang diberikan, bukan dari input form.
+class MedicalRecordRepository extends BaseRepository {
+  MedicalRecordRepository(super.database, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
+
+  final DateTime Function() _clock;
+
+  Future<MedicalRecord> createExamination({
+    String? id,
+    required User patient,
+    required User examiner,
+    required String subjective,
+    int? bloodPressureSystolic,
+    int? bloodPressureDiastolic,
+    double? temperature,
+    double? weight,
+    int? pulse,
+    String? assessmentDiagnosis,
+    String? treatmentPlan,
+    DateTime? nextCheckupDate,
+    DateTime? createdAt,
+  }) async {
+    if (patient.role != UserRole.patient) {
+      throw ArgumentError.value(
+        patient.role,
+        'patient',
+        'Target pemeriksaan harus pengguna dengan role patient',
+      );
+    }
+    if (!examiner.role.isMedicalStaff) {
+      throw ArgumentError.value(
+        examiner.role,
+        'examiner',
+        'Pemeriksa harus dokter, perawat, atau bidan',
+      );
+    }
+    if (!RolePolicy.can(examiner.role, AppCapability.createExamination)) {
+      throw StateError(
+        'Role ${examiner.role.dbValue} tidak boleh membuat pemeriksaan',
+      );
+    }
+    final facilityName = examiner.facilityName;
+    if (facilityName == null || facilityName.trim().isEmpty) {
+      throw ArgumentError.value(
+        facilityName,
+        'examiner.facilityName',
+        'Fasilitas pemeriksa wajib diisi',
+      );
+    }
+    if (subjective.trim().isEmpty) {
+      throw ArgumentError.value(
+        subjective,
+        'subjective',
+        'Keluhan utama wajib diisi',
+      );
+    }
+    if ((assessmentDiagnosis?.trim().isNotEmpty ?? false) &&
+        !RolePolicy.can(examiner.role, AppCapability.editSoapAssessment)) {
+      throw ArgumentError.value(
+        assessmentDiagnosis,
+        'assessmentDiagnosis',
+        'Role ${examiner.role.dbValue} tidak berwenang mengisi assessment',
+      );
+    }
+    if ((treatmentPlan?.trim().isNotEmpty ?? false) &&
+        !RolePolicy.can(examiner.role, AppCapability.editSoapPlan)) {
+      throw ArgumentError.value(
+        treatmentPlan,
+        'treatmentPlan',
+        'Role ${examiner.role.dbValue} tidak berwenang mengisi plan',
+      );
+    }
+
+    final record = MedicalRecord(
+      id: id ?? generateUuidV4(),
+      patientId: patient.id,
+      examinerId: examiner.id,
+      examinerName: examiner.fullName,
+      examinerRole: examiner.role,
+      facilityName: facilityName,
+      subjective: subjective,
+      bloodPressureSystolic: bloodPressureSystolic,
+      bloodPressureDiastolic: bloodPressureDiastolic,
+      temperature: temperature,
+      weight: weight,
+      pulse: pulse,
+      assessmentDiagnosis: assessmentDiagnosis,
+      treatmentPlan: treatmentPlan,
+      nextCheckupDate: nextCheckupDate,
+      createdAt: (createdAt ?? _clock()).toUtc(),
+    );
+
+    final db = await this.db;
+    await db.insert(
+      DatabaseSchema.medicalRecordsTable,
+      record.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.abort,
+    );
+    return record;
+  }
+
+  Future<MedicalRecord?> findById(String id) async {
+    final db = await this.db;
+    final rows = await db.query(
+      DatabaseSchema.medicalRecordsTable,
+      where: 'id = ?',
+      whereArgs: <Object?>[id],
+      limit: 1,
+    );
+    if (rows.isEmpty) {
+      return null;
+    }
+    return MedicalRecord.fromMap(rows.first);
+  }
+
+  Future<List<MedicalRecord>> listByPatient(String patientId) async {
+    final db = await this.db;
+    final rows = await db.query(
+      DatabaseSchema.medicalRecordsTable,
+      where: 'patient_id = ?',
+      whereArgs: <Object?>[patientId],
+      orderBy: 'created_at DESC, id ASC',
+    );
+    return rows.map(MedicalRecord.fromMap).toList(growable: false);
+  }
+
+  Future<List<MedicalRecord>> listByExaminer(String examinerId) async {
+    final db = await this.db;
+    final rows = await db.query(
+      DatabaseSchema.medicalRecordsTable,
+      where: 'examiner_id = ?',
+      whereArgs: <Object?>[examinerId],
+      orderBy: 'created_at DESC, id ASC',
+    );
+    return rows.map(MedicalRecord.fromMap).toList(growable: false);
+  }
+}

@@ -57,7 +57,7 @@ memverifikasi tanpa menandai pekerjaan besar selesai sekaligus.
     konsisten; restart tidak menggandakan seed; seluruh user dummy
     memiliki role valid; semua data terhubung dengan foreign key.
 
--   [ ] **v0.0.5** - Repository, model, dan policy role. Implementasikan
+-   [x] **v0.0.5** - Repository, model, dan policy role. Implementasikan
     model typed, mapping SQLite, repository, active account provider,
     serta capability policy terpusat. Tidak boleh ada SQL di widget.
     **E2E/QA:** unit test CRUD, nullability, mapping tanggal, pencarian,
