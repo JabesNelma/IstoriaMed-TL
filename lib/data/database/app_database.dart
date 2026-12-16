@@ -3,6 +3,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../core/constants/app_constants.dart';
 import 'database_schema.dart';
+import 'seed/demo_seeder.dart';
 
 /// Helper koneksi SQLite lokal IstoriaMed-TL.
 ///
@@ -11,8 +12,13 @@ import 'database_schema.dart';
 /// lain (misalnya `databaseFactoryFfi` dan file sementara) tanpa mengubah
 /// perilaku produksi.
 class AppDatabase {
-  AppDatabase({DatabaseFactory? factory, this.path})
-    : _factory = factory ?? databaseFactory;
+  AppDatabase({
+    DatabaseFactory? factory,
+    this.path,
+    this.seedOnCreate = true,
+    DateTime Function()? clock,
+  }) : _factory = factory ?? databaseFactory,
+       _clock = clock ?? DateTime.now;
 
   static const String databaseName = AppConstants.databaseName;
   static const int schemaVersion = DatabaseSchema.version;
@@ -21,6 +27,13 @@ class AppDatabase {
 
   /// Path database opsional; default memakai folder database platform.
   final String? path;
+
+  /// Menjalankan [DemoSeeder] saat database baru dibuat.
+  ///
+  /// Test schema murni dapat menonaktifkan ini agar tabel dalam kondisi kosong.
+  final bool seedOnCreate;
+
+  final DateTime Function() _clock;
 
   Database? _database;
   Future<Database>? _opening;
@@ -45,7 +58,7 @@ class AppDatabase {
       options: OpenDatabaseOptions(
         version: schemaVersion,
         onConfigure: configure,
-        onCreate: createSchema,
+        onCreate: _onCreate,
         onUpgrade: upgradeSchema,
       ),
     );
@@ -71,6 +84,14 @@ class AppDatabase {
   /// `PRAGMA foreign_keys = ON` wajib pada setiap koneksi.
   static Future<void> configure(Database db) async {
     await db.execute('PRAGMA foreign_keys = ON');
+  }
+
+  /// Callback `onCreate`: membuat schema v1 lalu menjalankan seeder demo.
+  Future<void> _onCreate(Database db, int version) async {
+    await createSchema(db, version);
+    if (seedOnCreate) {
+      await DemoSeeder.seedIfNeeded(db, now: _clock());
+    }
   }
 
   /// Membuat seluruh tabel dan index schema v1.
