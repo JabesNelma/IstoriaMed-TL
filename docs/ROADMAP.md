@@ -36,7 +36,7 @@ memverifikasi tanpa menandai pekerjaan besar selesai sekaligus.
     `flutter test` berhasil pada baseline; app dapat dibangun dan dibuka
     di emulator Android.
 
--   [ ] **v0.0.2** - Setup fondasi aplikasi dan tema. Implementasikan
+-   [x] **v0.0.2** - Setup fondasi aplikasi dan tema. Implementasikan
     Material 3, theme light/dark, app shell, error/loading/empty state
     dasar, dan konfigurasi Android. **E2E/QA:** app dibuka dalam light
     dan dark mode; rotasi/perubahan ukuran layar tidak membuat overflow

@@ -4,6 +4,37 @@ Semua perubahan penting pada IstoriaMed-TL dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 versi mengikuti Semantic Versioning.
 
+## [0.0.2] - 2026-12-17
+
+### Added
+- Tema Material 3 untuk mode terang dan gelap (`lib/app/theme/app_theme.dart`)
+  dengan seed color teal dan ukuran minimum tombol 48 px.
+- App shell dasar (`lib/app/shell/app_shell.dart`) dengan AppBar, indikator
+  `DEMO`, dan area konten `SafeArea` yang aman dari overflow.
+- Komponen state view reusable (`lib/core/widgets/state_views.dart`):
+  `LoadingStateView`, `ErrorStateView`, dan `EmptyStateView`.
+- Komponen `DemoBadge` (`lib/core/widgets/demo_badge.dart`) dengan semantics
+  label.
+- Konfigurasi Android: nama aplikasi `IstoriaMed-TL` melalui
+  `android/app/src/main/res/values/strings.xml`, `allowBackup="false"`.
+- Widget test untuk tema, app shell, state views, dan ketahanan layout pada
+  ukuran layar 320x480, 360x640, dan 412x915.
+- Laporan rilis `docs/releases/v0.0.2.md`.
+
+### Changed
+- `lib/app/app.dart`: `IstoriaMedApp` memakai `AppTheme.light` dan
+  `AppTheme.dark`, `themeMode` default mengikuti sistem, dan `home` berupa
+  `AppShell`.
+- `AndroidManifest.xml`: label aplikasi memakai string resource
+  `@string/app_name` dan backup dinonaktifkan.
+- `pubspec.yaml`: versi aplikasi dinaikkan menjadi `0.0.2+2`.
+- `docs/ROADMAP.md`: milestone v0.0.2 ditandai selesai.
+
+### Known issues
+- Tidak ada emulator/perangkat Android di environment, sehingga verifikasi
+  pembukaan aplikasi dalam light/dark mode dilakukan melalui widget test dan
+  build APK tidak dijalankan pada sesi ini.
+
 ## [0.0.1] - 2026-12-17
 
 ### Added
