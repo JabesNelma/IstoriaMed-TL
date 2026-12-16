@@ -4,9 +4,10 @@ import 'package:istoriamed_tl/core/widgets/demo_badge.dart';
 
 /// Kerangka dasar aplikasi: AppBar dengan indikator DEMO dan area konten aman.
 class AppShell extends StatelessWidget {
-  const AppShell({super.key, this.body});
+  const AppShell({super.key, this.body, this.bottomNavigationBar});
 
   final Widget? body;
+  final Widget? bottomNavigationBar;
 
   @override
   Widget build(BuildContext context) {
@@ -27,6 +28,7 @@ class AppShell extends StatelessWidget {
         ],
       ),
       body: SafeArea(child: body ?? const _ShellPlaceholder()),
+      bottomNavigationBar: bottomNavigationBar,
     );
   }
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:istoriamed_tl/app/shell/app_shell.dart';
+import 'package:istoriamed_tl/app/shell/patient_shell.dart';
 import 'package:istoriamed_tl/app/theme/app_theme.dart';
 import 'package:istoriamed_tl/core/constants/app_constants.dart';
 
@@ -16,7 +16,7 @@ class IstoriaMedApp extends StatelessWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
-      home: const AppShell(),
+      home: const PatientShell(),
     );
   }
 }

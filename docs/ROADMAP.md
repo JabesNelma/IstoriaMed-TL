@@ -64,7 +64,7 @@ memverifikasi tanpa menandai pekerjaan besar selesai sekaligus.
     dan matriks role lulus; role tidak valid ditolak; pasien tidak
     memiliki capability pemeriksaan pasien lain.
 
--   [ ] **v0.0.6** - Shell navigasi pasien: empat tab. Implementasikan
+-   [x] **v0.0.6** - Shell navigasi pasien: empat tab. Implementasikan
     Beranda, Istoria, Notifikasi, Profil sebagai empat tab dengan state
     dan routing konsisten. **E2E/QA:** widget/integration test
     memastikan urutan tab benar, Profil paling kanan, perpindahan tab

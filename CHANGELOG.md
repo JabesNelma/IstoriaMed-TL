@@ -4,6 +4,29 @@ Semua perubahan penting pada IstoriaMed-TL dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 versi mengikuti Semantic Versioning.
 
+## [0.0.6] - 2026-12-17
+
+### Added
+- Shell navigasi pasien empat tab (`AppTab`, `PatientShell`) dengan urutan
+  Beranda, Istoria, Notifikasi, Profil, state tab yang dipertahankan, dan
+  perilaku tombol back (`lib/app/shell/`).
+- Halaman placeholder modular untuk fitur Home, Istoria, Notifications, dan
+  Profile (`lib/features/`).
+- Widget test `PatientShell` untuk urutan tab, perpindahan tab, retensi
+  state, tombol back, dan layar kecil (`test/widget/patient_shell_test.dart`).
+- Laporan rilis `docs/releases/v0.0.6.md`.
+
+### Changed
+- `AppShell` menerima `bottomNavigationBar` opsional; `IstoriaMedApp` memakai
+  `PatientShell` sebagai halaman awal akun pasien.
+- `pubspec.yaml`: versi aplikasi dinaikkan menjadi `0.0.6+6`.
+- `docs/ROADMAP.md`: milestone v0.0.6 ditandai selesai.
+
+### Validasi
+- `dart format .`: 48 file diperiksa, 0 perubahan.
+- `flutter analyze`: tidak ada issue.
+- `flutter test`: 65 test lulus.
+
 ## [0.0.5] - 2026-12-17
 
 ### Added
