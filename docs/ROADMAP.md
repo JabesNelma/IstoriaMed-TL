@@ -43,7 +43,7 @@ memverifikasi tanpa menandai pekerjaan besar selesai sekaligus.
     pada halaman shell; `flutter analyze` tanpa error dan semua test
     lulus.
 
--   [ ] **v0.0.3** - Setup SQLite `sqflite` dan schema version 1. Buat
+-   [x] **v0.0.3** - Setup SQLite `sqflite` dan schema version 1. Buat
     database helper, foreign keys, migration awal, repository dasar,
     indeks, serta transaksi. Terapkan struktur sesuai `SCHEMA.md`.
     **E2E/QA:** integration test membuat database baru, memeriksa
