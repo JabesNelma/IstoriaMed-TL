@@ -50,7 +50,7 @@ memverifikasi tanpa menandai pekerjaan besar selesai sekaligus.
     tabel/kolom/index, memastikan foreign key aktif, menutup lalu
     membuka database kembali, dan memverifikasi data tetap ada.
 
--   [ ] **v0.0.4** - Seeder demo dan akun aktif. Seed pasien, dokter,
+-   [x] **v0.0.4** - Seeder demo dan akun aktif. Seed pasien, dokter,
     perawat, bidan, beberapa pemeriksaan, resep, dan notifikasi fiktif
     hanya pada instalasi database baru. Default akun aktif adalah
     pasien. **E2E/QA:** fresh install menghasilkan jumlah seed yang

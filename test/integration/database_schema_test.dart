@@ -87,7 +87,11 @@ void main() {
   setUp(() async {
     tempDir = await Directory.systemTemp.createTemp('istoriamed_tl_db_test_');
     dbPath = p.join(tempDir.path, AppDatabase.databaseName);
-    appDatabase = AppDatabase(factory: databaseFactoryFfi, path: dbPath);
+    appDatabase = AppDatabase(
+      factory: databaseFactoryFfi,
+      path: dbPath,
+      seedOnCreate: false,
+    );
     db = await appDatabase.open();
   });
 
