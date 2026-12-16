@@ -4,6 +4,36 @@ Semua perubahan penting pada IstoriaMed-TL dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 versi mengikuti Semantic Versioning.
 
+## [0.0.3] - 2026-12-17
+
+### Added
+- Schema SQLite version 1 (`lib/data/database/database_schema.dart`) untuk
+  tabel `users`, `medical_records`, `prescriptions`, `notifications`, dan
+  `app_settings` beserta constraint CHECK, foreign key `RESTRICT`, dan 13
+  indeks sesuai `docs/SCHEMA.md`.
+- Helper database `AppDatabase` (`lib/data/database/app_database.dart`) dengan
+  nama database stabil `istoriamed_tl.db`, `PRAGMA foreign_keys = ON`,
+  transaksi, serta kerangka migration berurutan.
+- Basis repository `BaseRepository`
+  (`lib/data/repositories/base_repository.dart`) untuk akses koneksi dan
+  transaksi tanpa SQL di layer UI.
+- Integration test schema SQLite nyata
+  (`test/integration/database_schema_test.dart`) dengan `sqflite_common_ffi`
+  yang memverifikasi tabel, kolom, indeks, foreign key, constraint, transaksi
+  rollback, serta persistensi data setelah database ditutup dan dibuka lagi.
+- Dependensi `sqflite`, `path`, dan `sqflite_common_ffi` (dev) pada
+  `pubspec.yaml`.
+- Laporan rilis `docs/releases/v0.0.3.md`.
+
+### Changed
+- `pubspec.yaml`: versi aplikasi dinaikkan menjadi `0.0.3+3`.
+- `docs/ROADMAP.md`: milestone v0.0.3 ditandai selesai.
+
+### Known issues
+- Tidak ada emulator/perangkat Android di environment, sehingga verifikasi
+  database pada perangkat Android nyata dan build APK tidak dijalankan pada
+  sesi ini; integration test memakai `sqflite_common_ffi` di host.
+
 ## [0.0.2] - 2026-12-17
 
 ### Added
