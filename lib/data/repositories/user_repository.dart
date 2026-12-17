@@ -128,6 +128,23 @@ class UserRepository extends BaseRepository {
     return rows.map(User.fromMap).toList(growable: false);
   }
 
+  /// Mencari akun demo berdasarkan token sidik jari dummy.
+  ///
+  /// Token ini hanya penanda simulasi, bukan data biometrik mentah.
+  Future<User?> findByFingerprintToken(String token) async {
+    final db = await this.db;
+    final rows = await db.query(
+      DatabaseSchema.usersTable,
+      where: 'fingerprint_token = ? AND is_demo = 1',
+      whereArgs: <Object?>[token],
+      limit: 1,
+    );
+    if (rows.isEmpty) {
+      return null;
+    }
+    return User.fromMap(rows.first);
+  }
+
   Future<User?> findPatientById(String id) async {
     final db = await this.db;
     final rows = await db.query(

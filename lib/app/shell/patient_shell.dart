@@ -28,11 +28,18 @@ class _PatientShellState extends State<PatientShell> {
   void initState() {
     super.initState();
     _selectedIndex = widget.initialTab.index;
-    _pages = const <Widget>[
-      HomePage(key: ValueKey<String>('tab-page-home')),
-      IstoriaPage(key: ValueKey<String>('tab-page-istoria')),
-      NotificationsPage(key: ValueKey<String>('tab-page-notifications')),
-      ProfilePage(key: ValueKey<String>('tab-page-profile')),
+    _pages = <Widget>[
+      const HomePage(key: ValueKey<String>('tab-page-home')),
+      const IstoriaPage(key: ValueKey<String>('tab-page-istoria')),
+      const NotificationsPage(key: ValueKey<String>('tab-page-notifications')),
+      ProfilePage(
+        key: const ValueKey<String>('tab-page-profile'),
+        onOpenHistory: () {
+          if (mounted) {
+            setState(() => _selectedIndex = AppTab.istoria.index);
+          }
+        },
+      ),
     ];
   }
 

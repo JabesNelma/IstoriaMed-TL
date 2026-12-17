@@ -18,9 +18,14 @@ class ActiveAccountController extends ChangeNotifier {
     required AppDatabase database,
     UserRepository? userRepository,
     AppSettingsRepository? settingsRepository,
-  }) : _userRepository = userRepository ?? UserRepository(database),
+  }) : database = database,
+       _userRepository = userRepository ?? UserRepository(database),
        _settingsRepository =
            settingsRepository ?? AppSettingsRepository(database);
+
+  /// Koneksi database yang dipakai controller ini, agar fitur dapat membuat
+  /// repository typed tanpa mengakses SQL langsung dari widget.
+  final AppDatabase database;
 
   final UserRepository _userRepository;
   final AppSettingsRepository _settingsRepository;

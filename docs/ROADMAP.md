@@ -71,7 +71,7 @@ memverifikasi tanpa menandai pekerjaan besar selesai sekaligus.
     tidak crash, back button bekerja, dan empat tab tampil pada akun
     pasien.
 
--   [ ] **v0.0.7** - Profil gaya sosial + role switcher demo. Buat
+-   [x] **v0.0.7** - Profil gaya sosial + role switcher demo. Buat
     cover, avatar placeholder lokal, biodata, badge role, ringkasan
     riwayat, QR demo aman, dan simulasi sidik jari. Switch Role hanya
     tersedia di debug/demo build dan mengganti akun dummy, bukan
