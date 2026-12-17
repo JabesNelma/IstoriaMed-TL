@@ -164,7 +164,7 @@ class PatientExaminationPage extends StatelessWidget {
           const SizedBox(height: 20),
           PreExaminationSummary(patient: patient),
           const SizedBox(height: 20),
-          const SoapSubjectiveObjectiveForm(),
+          SoapSubjectiveObjectiveForm(role: activeUser.role),
         ],
       ),
     );

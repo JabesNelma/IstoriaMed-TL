@@ -1,3 +1,5 @@
+import 'soap_assessment_plan_validator.dart';
+
 /// Field tanda vital pada bagian Objective form SOAP.
 enum SoapVitalField { systolic, diastolic, temperature, weight, pulse }
 
@@ -49,6 +51,17 @@ class SoapSubjectiveObjectiveData {
   }
 }
 
+/// Data form SOAP lengkap (tahap 1 + tahap 2) yang sudah tervalidasi.
+class SoapFormData {
+  const SoapFormData({
+    required this.subjectiveObjective,
+    required this.assessmentPlan,
+  });
+
+  final SoapSubjectiveObjectiveData subjectiveObjective;
+  final SoapAssessmentPlanData assessmentPlan;
+}
+
 /// Hasil validasi form SOAP tahap 1.
 class SoapValidationResult {
   const SoapValidationResult({
@@ -69,6 +82,7 @@ class SoapValidationResult {
   final String? weightError;
   final String? pulseError;
   final SoapSubjectiveObjectiveData? data;
+
   final List<SoapExtremeWarning> extremeWarnings;
 
   bool get hasErrors =>

@@ -134,7 +134,7 @@ memverifikasi tanpa menandai pekerjaan besar selesai sekaligus.
     dapat kosong; nilai ekstrem memerlukan konfirmasi; input tidak
     hilang saat validasi gagal.
 
--   [ ] **v0.0.15** - Form SOAP tahap 2: Assessment dan Plan berdasarkan
+-   [x] **v0.0.15** - Form SOAP tahap 2: Assessment dan Plan berdasarkan
     role. Dokter dapat mengisi diagnosis cepat/bebas dan resep;
     perawat/bidan default hanya mengisi S/O, A/P disembunyikan atau
     read-only. Tambahkan tanggal kontrol. **E2E/QA:** diagnosis cepat

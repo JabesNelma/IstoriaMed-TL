@@ -313,4 +313,270 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('dokter melihat diagnosis cepat, resep, dan tanggal kontrol', (
+    tester,
+  ) async {
+    await controller.switchToRole(UserRole.doctor);
+    await pumpExaminationPage(tester);
+
+    expect(find.text('A — Assessment'), findsOneWidget);
+    expect(find.text('P — Plan'), findsOneWidget);
+    for (final diagnosis in [
+      'ISPA',
+      'Malaria',
+      'TB',
+      'Hipertensi',
+      'Diabetes',
+      'Diare',
+      'Demam Berdarah',
+    ]) {
+      expect(
+        find.byKey(ValueKey<String>('soap-quick-diagnosis-$diagnosis')),
+        findsOneWidget,
+      );
+    }
+    expect(
+      find.byKey(const ValueKey<String>('soap-free-diagnosis')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('soap-prescription-medicine-0')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('soap-next-checkup-date')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('soap-role-restricted')),
+      findsNothing,
+    );
+  });
+
+  testWidgets(
+    'dokter dapat menyimpan diagnosis bebas, resep, dan tanggal kontrol',
+    (tester) async {
+      await controller.switchToRole(UserRole.doctor);
+      await pumpExaminationPage(tester);
+
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('soap-subjective')),
+        'Demam tiga hari',
+      );
+      await tester.ensureVisible(
+        find.byKey(const ValueKey<String>('soap-free-diagnosis')),
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('soap-free-diagnosis')),
+        'Demam tifoid klinis',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('soap-prescription-medicine-0')),
+        'Paracetamol',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('soap-prescription-dosage-0')),
+        '500 mg 3x sehari',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('soap-prescription-frequency-0')),
+        '3',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('soap-prescription-duration-0')),
+        '5',
+      );
+      await tester.enterText(
+        find.byKey(
+          const ValueKey<String>('soap-prescription-reminder-times-0'),
+        ),
+        '08:00, 20:00',
+      );
+      final tomorrow = DateTime.now().add(const Duration(days: 1));
+      final tomorrowText =
+          '${tomorrow.year.toString().padLeft(4, '0')}-'
+          '${tomorrow.month.toString().padLeft(2, '0')}-'
+          '${tomorrow.day.toString().padLeft(2, '0')}';
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('soap-next-checkup-date')),
+        tomorrowText,
+      );
+      await tapSubmit(tester);
+
+      expect(
+        find.byKey(const ValueKey<String>('soap-validated-summary')),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(const ValueKey<String>('soap-summary-diagnosis')),
+            )
+            .data,
+        'Diagnosis: Demam tifoid klinis',
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(const ValueKey<String>('soap-summary-prescriptions')),
+            )
+            .data,
+        'Resep: Paracetamol (500 mg 3x sehari, 3x/hari, 5 hari)',
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(const ValueKey<String>('soap-summary-next-checkup')),
+            )
+            .data,
+        'Tanggal kontrol: $tomorrowText',
+      );
+    },
+  );
+
+  testWidgets('diagnosis cepat dapat dipilih dokter', (tester) async {
+    await controller.switchToRole(UserRole.doctor);
+    await pumpExaminationPage(tester);
+
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('soap-subjective')),
+      'Batuk pilek',
+    );
+    final chip = find.byKey(
+      const ValueKey<String>('soap-quick-diagnosis-ISPA'),
+    );
+    await tester.ensureVisible(chip);
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    await tapSubmit(tester);
+
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(const ValueKey<String>('soap-summary-diagnosis')),
+          )
+          .data,
+      'Diagnosis: ISPA',
+    );
+  });
+
+  testWidgets('frekuensi dan durasi resep tidak positif ditolak', (
+    tester,
+  ) async {
+    await controller.switchToRole(UserRole.doctor);
+    await pumpExaminationPage(tester);
+
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('soap-subjective')),
+      'Nyeri kepala',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('soap-prescription-medicine-0')),
+      'Paracetamol',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('soap-prescription-dosage-0')),
+      '500 mg',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('soap-prescription-frequency-0')),
+      '0',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('soap-prescription-duration-0')),
+      '-3',
+    );
+    await tapSubmit(tester);
+
+    expect(find.text('Nilai harus lebih dari 0'), findsOneWidget);
+    expect(find.text('Nilai tidak boleh negatif'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('soap-validated-summary')),
+      findsNothing,
+    );
+    expect(fieldText(tester, 'soap-prescription-medicine-0'), 'Paracetamol');
+  });
+
+  testWidgets('tanggal kontrol lampau ditolak dan input tidak hilang', (
+    tester,
+  ) async {
+    await controller.switchToRole(UserRole.doctor);
+    await pumpExaminationPage(tester);
+
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('soap-subjective')),
+      'Kontrol rutin',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('soap-next-checkup-date')),
+      '2020-01-01',
+    );
+    await tapSubmit(tester);
+
+    expect(
+      find.text(
+        'Tanggal kontrol tidak boleh lebih awal dari tanggal pemeriksaan',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('soap-validated-summary')),
+      findsNothing,
+    );
+    expect(fieldText(tester, 'soap-next-checkup-date'), '2020-01-01');
+  });
+
+  testWidgets('perawat dan bidan tidak dapat menulis A/P', (tester) async {
+    for (final role in [UserRole.nurse, UserRole.midwife]) {
+      await controller.switchToRole(role);
+      await pumpExaminationPage(tester);
+
+      expect(
+        find.byKey(const ValueKey<String>('soap-subjective')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('soap-quick-diagnosis-ISPA')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('soap-free-diagnosis')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('soap-prescription-medicine-0')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('soap-next-checkup-date')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('soap-role-restricted')),
+        findsOneWidget,
+      );
+
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('soap-subjective')),
+        'Batuk',
+      );
+      await tapSubmit(tester);
+      expect(
+        find.byKey(const ValueKey<String>('soap-validated-summary')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('soap-summary-diagnosis')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('soap-summary-prescriptions')),
+        findsNothing,
+      );
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+    }
+  });
 }
