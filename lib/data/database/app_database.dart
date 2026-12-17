@@ -3,6 +3,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../core/constants/app_constants.dart';
 import 'database_schema.dart';
+import 'migrations/schema_migrator.dart';
 import 'seed/demo_seeder.dart';
 
 /// Helper koneksi SQLite lokal IstoriaMed-TL.
@@ -108,24 +109,17 @@ class AppDatabase {
   ///
   /// Migration baru didaftarkan di [_migrations] dengan key versi target dan
   /// dijalankan berurutan dari `oldVersion + 1` sampai `newVersion`.
-  static final Map<int, Future<void> Function(Database db)> _migrations =
-      <int, Future<void> Function(Database db)>{
-        // 2: _migrateToV2,
-      };
+  static final Map<int, SchemaMigration> _migrations = <int, SchemaMigration>{
+    // 2: _migrateToV2,
+  };
+
+  static final SchemaMigrator _migrator = SchemaMigrator(_migrations);
 
   static Future<void> upgradeSchema(
     Database db,
     int oldVersion,
     int newVersion,
-  ) async {
-    for (var version = oldVersion + 1; version <= newVersion; version++) {
-      final migration = _migrations[version];
-      if (migration == null) {
-        throw StateError(
-          'Migration untuk schema version $version belum tersedia.',
-        );
-      }
-      await migration(db);
-    }
+  ) {
+    return _migrator.migrate(db, oldVersion, newVersion);
   }
 }

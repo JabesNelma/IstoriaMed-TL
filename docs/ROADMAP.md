@@ -167,7 +167,7 @@ memverifikasi tanpa menandai pekerjaan besar selesai sekaligus.
     tidak ada overflow pada ukuran layar target; query
     pencarian/timeline menggunakan indeks.
 
--   [ ] **v0.0.19** - Regression suite dan validasi perangkat fisik.
+-   [x] **v0.0.19** - Regression suite dan validasi perangkat fisik.
     Lengkapi unit/widget/integration tests untuk seluruh acceptance
     criteria fase 1, migration tests, serta smoke test pada Android
     fisik. **E2E/QA:** `flutter analyze` tanpa error; `flutter test`

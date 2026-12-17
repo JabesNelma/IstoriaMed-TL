@@ -4,6 +4,45 @@ Semua perubahan penting pada IstoriaMed-TL dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 versi mengikuti Semantic Versioning.
 
+## [0.0.19] - 2026-12-17
+
+### Added
+- `SchemaMigrator` (`lib/data/database/migrations/schema_migrator.dart`)
+  sebagai runner migration schema berurutan yang terhubung dengan
+  `AppDatabase.upgradeSchema`; menolak database lebih baru dan migration
+  yang belum tersedia.
+- `test/integration/migration_test.dart` untuk reopen database v1,
+  upgrade v1 → v3 lewat `onUpgrade` nyata dengan data lama tetap utuh,
+  no-op versi sama, penolakan migration hilang, dan seed tidak tergandakan.
+- `test/integration/phase1_regression_test.dart` untuk regression alur
+  pasien, locale, role switch, pencarian ambigu, pendaftaran pasien tanpa
+  telepon, simpan pemeriksaan atomik, audit immutable, batas A/P, QR aman,
+  mock biometrik, serta force close/reopen persistence.
+- `test/widget/phase1_regression_widget_test.dart` untuk cold start UI,
+  ganti bahasa/role tanpa restart, dan buka ulang aplikasi dari database
+  yang sama.
+- `test/unit/phase1_acceptance_test.dart` untuk penjaga kriteria global
+  (tanpa SQL di UI, Switch Role di-gate debug, tanpa registrasi tenaga
+  medis, tanpa edit/hapus Istoria, tanpa izin jaringan).
+- `docs/PHASE1_ACCEPTANCE_MATRIX.md` yang memetakan acceptance criteria
+  fase 1 ke file test.
+- Laporan rilis `docs/releases/v0.0.19.md` termasuk catatan validasi
+  perangkat.
+
+### Changed
+- `pubspec.yaml`: versi aplikasi dinaikkan menjadi `0.0.19+19`.
+
+### Validasi
+- `dart format .`: 133 file diperiksa, 0 perubahan tersisa.
+- `flutter analyze`: `No issues found!`.
+- `flutter test`: 239 test lulus.
+- `flutter build apk --debug`: berhasil.
+
+### Known issues
+- Smoke test perangkat Android fisik dan airplane mode fisik belum
+  dijalankan karena tidak ada perangkat/emulator Android di environment;
+  langkah manual tercatat di `docs/releases/v0.0.19.md`.
+
 ## [0.0.18] - 2026-12-17
 
 ### Added
