@@ -9,7 +9,10 @@ import '../../core/widgets/state_views.dart';
 import '../../data/models/user.dart';
 import '../../data/providers/active_account_controller.dart';
 import '../../data/repositories/user_repository.dart';
+import '../examination/mock_biometric_identifier.dart';
 import '../examination/patient_examination_page.dart';
+import '../examination/pre_examination_labels.dart';
+import '../examination/widgets/biometric_identification_dialog.dart';
 import '../patient_registration/patient_registration_page.dart';
 import 'patient_search_labels.dart';
 
@@ -19,7 +22,13 @@ import 'patient_search_labels.dart';
 /// Halaman ini hanya untuk tenaga medis. Pemilihan pasien membuka halaman
 /// pemeriksaan terpisah dan tidak pernah mengganti akun aktif.
 class PatientSearchPage extends StatefulWidget {
-  const PatientSearchPage({super.key});
+  const PatientSearchPage({
+    super.key,
+    this.biometricIdentifier = const MockBiometricIdentifier(),
+  });
+
+  /// Pemetaan mock sidik jari ke pasien demo; dapat diganti pada pengujian.
+  final MockBiometricIdentifier biometricIdentifier;
 
   @override
   State<PatientSearchPage> createState() => _PatientSearchPageState();
@@ -186,6 +195,23 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
     );
   }
 
+  Future<void> _openBiometricIdentification(
+    ActiveAccountController controller,
+  ) async {
+    final selected = await showDialog<User>(
+      context: context,
+      builder: (context) => BiometricIdentificationDialog(
+        onIdentify: () => widget.biometricIdentifier.identifyMappedDemoPatient(
+          controller.database,
+        ),
+      ),
+    );
+    if (selected == null || !mounted) {
+      return;
+    }
+    await _selectPatient(selected);
+  }
+
   Future<void> _openRegistration(ActiveAccountController controller) async {
     final created = await Navigator.of(context).push<User>(
       MaterialPageRoute<User>(builder: (_) => const PatientRegistrationPage()),
@@ -250,6 +276,52 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Card(
+            key: const ValueKey<String>('patient-search-biometric-card'),
+            margin: EdgeInsets.zero,
+            color: colorScheme.tertiaryContainer,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.fingerprint,
+                        color: colorScheme.onTertiaryContainer,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          PreExaminationLabels.simulatedBiometricTitle,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: colorScheme.onTertiaryContainer,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    PreExaminationLabels.simulatedBiometricNote,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onTertiaryContainer,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    key: const ValueKey<String>('patient-search-biometric'),
+                    onPressed: () => _openBiometricIdentification(controller),
+                    icon: const Icon(Icons.play_arrow),
+                    label: const Text('Jalankan Simulasi Sidik Jari'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
           Text(
             'Cari pasien berdasarkan nama parsial, tahun lahir, atau tanggal '
             'lahir. Data hanya berasal dari database lokal perangkat.',

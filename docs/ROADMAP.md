@@ -119,7 +119,7 @@ memverifikasi tanpa menandai pekerjaan besar selesai sekaligus.
     nama kosong ditolak; kemungkinan duplikasi memberi warning tetapi
     tidak auto-merge.
 
--   [ ] **v0.0.13** - Ringkasan pra-pemeriksaan dan simulasi
+-   [x] **v0.0.13** - Ringkasan pra-pemeriksaan dan simulasi
     identifikasi biometrik. Tampilkan alergi, riwayat sebelumnya,
     pemeriksa terdahulu, dan facility. Mock fingerprint memilih pasien
     demo yang telah dipetakan; jangan menyimpan biometrik mentah.
