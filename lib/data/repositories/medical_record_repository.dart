@@ -148,4 +148,24 @@ class MedicalRecordRepository extends BaseRepository {
     );
     return rows.map(MedicalRecord.fromMap).toList(growable: false);
   }
+
+  /// Menolak perubahan metadata audit maupun isi pemeriksaan.
+  ///
+  /// Fase 1 menetapkan tidak ada edit pemeriksaan; method ini sengaja
+  /// tersedia untuk menguji kebijakan repository secara eksplisit.
+  Future<MedicalRecord> update(MedicalRecord record) async {
+    throw UnsupportedError(
+      'Metadata audit dan catatan pemeriksaan tidak dapat diubah',
+    );
+  }
+
+  /// Menolak perubahan metadata audit pemeriksaan.
+  Future<void> updateAuditMetadata(String id) async {
+    throw UnsupportedError('Metadata audit pemeriksaan tidak dapat diubah');
+  }
+
+  /// Menolak penghapusan catatan pemeriksaan.
+  Future<void> deleteById(String id) async {
+    throw UnsupportedError('Catatan pemeriksaan tidak dapat dihapus');
+  }
 }

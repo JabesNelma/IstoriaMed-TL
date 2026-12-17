@@ -143,7 +143,7 @@ memverifikasi tanpa menandai pekerjaan besar selesai sekaligus.
     menulis A/P; frekuensi/durasi resep harus positif; tanggal kontrol
     lampau ditolak.
 
--   [ ] **v0.0.16** - Simpan pemeriksaan dan audit trail atomik. Simpan
+-   [x] **v0.0.16** - Simpan pemeriksaan dan audit trail atomik. Simpan
     medical record, prescriptions, dan notifications dalam satu
     transaksi. Metadata pemeriksa diambil dari akun aktif dan tidak
     dapat diedit. Tidak ada edit/hapus pemeriksaan. **E2E/QA:** satu

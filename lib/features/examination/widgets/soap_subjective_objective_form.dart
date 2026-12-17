@@ -21,6 +21,7 @@ class SoapSubjectiveObjectiveForm extends StatefulWidget {
     this.role = UserRole.doctor,
     this.examinationDate,
     this.onValidated,
+    this.onSave,
   });
 
   /// Role akun tenaga medis yang sedang mengisi form.
@@ -34,6 +35,12 @@ class SoapSubjectiveObjectiveForm extends StatefulWidget {
   /// Dipanggil setelah seluruh input SOAP valid (dan nilai ekstrem
   /// dikonfirmasi).
   final ValueChanged<SoapFormData>? onValidated;
+
+  /// Menyimpan data SOAP tervalidasi ke repository.
+  ///
+  /// Bila `null`, tombol simpan tidak ditampilkan (misalnya pada mode
+  /// validasi saja).
+  final Future<void> Function(SoapFormData data)? onSave;
 
   @override
   State<SoapSubjectiveObjectiveForm> createState() =>
@@ -63,7 +70,10 @@ class _SoapSubjectiveObjectiveFormState
   SoapValidationResult? _validation;
   SoapAssessmentPlanValidationResult? _assessmentValidation;
   SoapFormData? _validatedData;
+  SoapFormData? _savedData;
+  String? _saveError;
   bool _submitting = false;
+  bool _saving = false;
 
   bool get _canEditAssessment =>
       RolePolicy.can(widget.role, AppCapability.editSoapAssessment);
@@ -101,19 +111,26 @@ class _SoapSubjectiveObjectiveFormState
   }
 
   void _handleChanged(String _) {
+    if (_saving) {
+      return;
+    }
     _clearValidationState();
   }
 
   void _clearValidationState() {
     if (_validation == null &&
         _assessmentValidation == null &&
-        _validatedData == null) {
+        _validatedData == null &&
+        _saveError == null &&
+        _savedData == null) {
       return;
     }
     setState(() {
       _validation = null;
       _assessmentValidation = null;
       _validatedData = null;
+      _saveError = null;
+      _savedData = null;
     });
   }
 
@@ -216,8 +233,43 @@ class _SoapSubjectiveObjectiveFormState
       subjectiveObjective: subjectiveObjective,
       assessmentPlan: assessmentPlan,
     );
-    setState(() => _validatedData = data);
+    setState(() {
+      _validatedData = data;
+      _saveError = null;
+      _savedData = null;
+    });
     widget.onValidated?.call(data);
+  }
+
+  Future<void> _save() async {
+    final data = _validatedData;
+    final onSave = widget.onSave;
+    if (data == null || onSave == null || _saving || _savedData != null) {
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _saving = true;
+      _saveError = null;
+    });
+    try {
+      await onSave(data);
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _saving = false;
+        _savedData = data;
+      });
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _saving = false;
+        _saveError = SoapFormLabels.saveError;
+      });
+    }
   }
 
   Future<bool?> _confirmExtremeValues(List<SoapExtremeWarning> warnings) {
@@ -430,6 +482,78 @@ class _SoapSubjectiveObjectiveFormState
             if (_validatedData != null) ...[
               const SizedBox(height: 16),
               _ValidatedSummary(data: _validatedData!, role: widget.role),
+            ],
+            if (_validatedData != null && widget.onSave != null) ...[
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                key: const ValueKey<String>('soap-save'),
+                onPressed: _saving || _savedData != null ? null : _save,
+                icon: _saving
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.save_outlined),
+                label: Text(
+                  _saving
+                      ? SoapFormLabels.savingButton
+                      : SoapFormLabels.saveButton,
+                ),
+              ),
+              if (_saveError != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  _saveError!,
+                  key: const ValueKey<String>('soap-save-error'),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colorScheme.error,
+                  ),
+                ),
+              ],
+              if (_savedData != null) ...[
+                const SizedBox(height: 12),
+                Container(
+                  key: const ValueKey<String>('soap-save-success'),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.check_circle_outline,
+                        size: 20,
+                        color: colorScheme.onPrimaryContainer,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              SoapFormLabels.saveSuccess,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.onPrimaryContainer,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              SoapFormLabels.saveImmutableNote,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: colorScheme.onPrimaryContainer,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           ],
         ),

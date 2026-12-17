@@ -7,8 +7,8 @@ abstract final class SoapFormLabels {
       'Tahap 2: Subjective, Objective, Assessment & Plan';
   static const String stageNote =
       'Isi keluhan utama dan tanda vital. Diagnosis, resep, dan tanggal '
-      'kontrol hanya dapat diisi oleh dokter. Penyimpanan permanen tersedia '
-      'pada tahap roadmap berikutnya.';
+      'kontrol hanya dapat diisi oleh dokter. Periksa kembali sebelum '
+      'menyimpan pemeriksaan.';
   static const String subjectiveSection = 'S — Subjective';
   static const String objectiveSection = 'O — Objective';
   static const String assessmentSection = 'A — Assessment';
@@ -60,7 +60,17 @@ abstract final class SoapFormLabels {
   static const String submitButton = 'Validasi Form SOAP';
   static const String validatedTitle = 'Input SOAP valid';
   static const String validatedStageNote =
-      'Nilai sudah tervalidasi. Belum disimpan ke rekam medis pada tahap ini.';
+      'Nilai sudah tervalidasi dan siap disimpan ke rekam medis.';
+  static const String saveButton = 'Simpan Pemeriksaan';
+  static const String savingButton = 'Menyimpan...';
+  static const String saveSuccess =
+      'Pemeriksaan berhasil disimpan ke rekam medis.';
+  static const String saveImmutableNote =
+      'Catatan pemeriksaan dan metadata pemeriksa tidak dapat diedit atau '
+      'dihapus.';
+  static const String saveError =
+      'Pemeriksaan gagal disimpan. Tidak ada data yang tersimpan; silakan '
+      'coba lagi.';
   static const String notAvailableForRole =
       'Tidak tersedia untuk role ini (read-only)';
   static const String notFilled = 'Tidak diisi';

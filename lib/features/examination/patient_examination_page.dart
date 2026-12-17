@@ -6,7 +6,9 @@ import '../../core/widgets/demo_badge.dart';
 import '../../core/widgets/state_views.dart';
 import '../../data/models/user.dart';
 import '../../data/providers/active_account_controller.dart';
+import '../../data/repositories/examination_repository.dart';
 import '../patient_search/patient_search_labels.dart';
+import 'soap_validator.dart';
 import 'widgets/pre_examination_summary.dart';
 import 'widgets/soap_subjective_objective_form.dart';
 
@@ -15,10 +17,17 @@ import 'widgets/soap_subjective_objective_form.dart';
 /// Pasien yang sedang diperiksa disimpan terpisah dari akun aktif. Halaman ini
 /// tidak pernah memanggil `setActiveUser`, sehingga tab pribadi (Beranda,
 /// Istoria, Notifikasi, Profil) tetap milik akun aktif.
-class PatientExaminationPage extends StatelessWidget {
+class PatientExaminationPage extends StatefulWidget {
   const PatientExaminationPage({super.key, required this.patient});
 
   final User patient;
+
+  @override
+  State<PatientExaminationPage> createState() => _PatientExaminationPageState();
+}
+
+class _PatientExaminationPageState extends State<PatientExaminationPage> {
+  int _summaryVersion = 0;
 
   bool _canUseFlow(ActiveAccountController? controller) {
     final user = controller?.activeUser;
@@ -100,7 +109,7 @@ class PatientExaminationPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    patient.fullName,
+                    widget.patient.fullName,
                     key: const ValueKey<String>(
                       'examination-selected-patient-name',
                     ),
@@ -110,15 +119,15 @@ class PatientExaminationPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Lahir: ${PatientSearchLabels.birthDate(patient.birthDate, patient.birthYear)}',
+                    'Lahir: ${PatientSearchLabels.birthDate(widget.patient.birthDate, widget.patient.birthYear)}',
                     style: theme.textTheme.bodyMedium,
                   ),
                   Text(
-                    'Jenis kelamin: ${PatientSearchLabels.gender(patient.gender)}',
+                    'Jenis kelamin: ${PatientSearchLabels.gender(widget.patient.gender)}',
                     style: theme.textTheme.bodyMedium,
                   ),
                   Text(
-                    'ID: ${PatientSearchLabels.maskId(patient.id)}',
+                    'ID: ${PatientSearchLabels.maskId(widget.patient.id)}',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -162,11 +171,59 @@ class PatientExaminationPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          PreExaminationSummary(patient: patient),
+          PreExaminationSummary(
+            key: ValueKey<String>('pre-exam-summary-$_summaryVersion'),
+            patient: widget.patient,
+          ),
           const SizedBox(height: 20),
-          SoapSubjectiveObjectiveForm(role: activeUser.role),
+          SoapSubjectiveObjectiveForm(
+            role: activeUser.role,
+            onSave: _saveExamination,
+          ),
         ],
       ),
     );
+  }
+
+  Future<void> _saveExamination(SoapFormData data) async {
+    final controller = ActiveAccountScope.maybeOf(context);
+    final examiner = controller?.activeUser;
+    if (controller == null || examiner == null) {
+      throw StateError('Akun aktif tidak tersedia');
+    }
+    if (!RolePolicy.can(examiner.role, AppCapability.createExamination)) {
+      throw StateError(
+        'Role ${examiner.role.dbValue} tidak boleh membuat pemeriksaan',
+      );
+    }
+    final subjectiveObjective = data.subjectiveObjective;
+    final assessmentPlan = data.assessmentPlan;
+    await ExaminationRepository(controller.database).saveExamination(
+      patient: widget.patient,
+      examiner: examiner,
+      subjective: subjectiveObjective.combinedSubjective,
+      bloodPressureSystolic: subjectiveObjective.bloodPressureSystolic,
+      bloodPressureDiastolic: subjectiveObjective.bloodPressureDiastolic,
+      temperature: subjectiveObjective.temperature,
+      weight: subjectiveObjective.weight,
+      pulse: subjectiveObjective.pulse,
+      assessmentDiagnosis: assessmentPlan.assessmentDiagnosis,
+      treatmentPlan: assessmentPlan.treatmentPlan,
+      nextCheckupDate: assessmentPlan.nextCheckupDate,
+      prescriptions: <ExaminationPrescriptionInput>[
+        for (final prescription in assessmentPlan.prescriptions)
+          ExaminationPrescriptionInput(
+            medicineName: prescription.medicineName,
+            dosage: prescription.dosage,
+            frequencyPerDay: prescription.frequencyPerDay,
+            durationDays: prescription.durationDays,
+            reminderTimes: prescription.reminderTimes,
+          ),
+      ],
+    );
+    if (!mounted) {
+      return;
+    }
+    setState(() => _summaryVersion++);
   }
 }

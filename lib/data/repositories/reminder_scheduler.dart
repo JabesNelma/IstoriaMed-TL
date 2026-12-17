@@ -1,9 +1,11 @@
 import 'package:sqflite/sqflite.dart';
 
 import '../../core/constants/reminder_constants.dart';
+import '../../core/utils/date_codec.dart';
 import '../database/database_schema.dart';
 import '../models/enums.dart';
 import '../models/medical_record.dart';
+import '../models/notification.dart';
 import '../models/prescription.dart';
 import 'base_repository.dart';
 
@@ -30,7 +32,7 @@ class ReminderScheduler extends BaseRepository {
   }) async {
     final reference = (now ?? _clock()).toLocal();
     final today = DateTime(reference.year, reference.month, reference.day);
-    final createdAt = reference.toUtc().toIso8601String();
+    final createdAtUtc = reference.toUtc();
 
     return transaction((txn) async {
       var inserted = 0;
@@ -38,12 +40,12 @@ class ReminderScheduler extends BaseRepository {
         txn,
         patientId: patientId,
         today: today,
-        createdAt: createdAt,
+        createdAtUtc: createdAtUtc,
       );
       inserted += await _ensureCheckupReminders(
         txn,
         patientId: patientId,
-        createdAt: createdAt,
+        createdAtUtc: createdAtUtc,
       );
       return inserted;
     });
@@ -53,7 +55,7 @@ class ReminderScheduler extends BaseRepository {
     Transaction txn, {
     required String patientId,
     required DateTime today,
-    required String createdAt,
+    required DateTime createdAtUtc,
   }) async {
     final rows = await txn.query(
       DatabaseSchema.prescriptionsTable,
@@ -62,93 +64,31 @@ class ReminderScheduler extends BaseRepository {
       orderBy: 'start_date ASC, id ASC',
     );
 
-    final horizonEndExclusive = DateTime(
-      today.year,
-      today.month,
-      today.day + ReminderConstants.horizonDays,
-    );
     var inserted = 0;
-
     for (final row in rows) {
       final prescription = Prescription.fromMap(row);
-      final times = prescription.reminderTimes;
-      if (times == null || times.isEmpty) {
-        continue;
-      }
-
-      final start = DateTime(
-        prescription.startDate.year,
-        prescription.startDate.month,
-        prescription.startDate.day,
+      final reminders = buildMedicationReminders(
+        prescription,
+        today: today,
+        createdAtUtc: createdAtUtc,
       );
-      final prescriptionEndExclusive = DateTime(
-        start.year,
-        start.month,
-        start.day + prescription.durationDays,
-      );
-      final rangeStart = today.isAfter(start) ? today : start;
-      final rangeEnd = horizonEndExclusive.isBefore(prescriptionEndExclusive)
-          ? horizonEndExclusive
-          : prescriptionEndExclusive;
-      if (!rangeStart.isBefore(rangeEnd)) {
-        continue;
-      }
-
-      for (
-        var day = rangeStart;
-        day.isBefore(rangeEnd);
-        day = DateTime(day.year, day.month, day.day + 1)
-      ) {
-        for (final time in times) {
-          final parts = time.split(':');
-          final hour = int.parse(parts[0]);
-          final minute = int.parse(parts[1]);
-          final scheduledLocal = DateTime(
-            day.year,
-            day.month,
-            day.day,
-            hour,
-            minute,
-          );
-          final scheduledUtc = scheduledLocal.toUtc().toIso8601String();
-
-          final alreadyExists = await _exists(
-            txn,
-            userId: patientId,
-            type: NotificationType.medication,
-            scheduledTime: scheduledUtc,
-            prescriptionId: prescription.id,
-          );
-          if (alreadyExists) {
-            continue;
-          }
-
-          final dateToken = _formatDateToken(day);
-          final timeToken = _formatTimeToken(hour, minute);
-          final timeText =
-              '${hour.toString().padLeft(2, '0')}:'
-              '${minute.toString().padLeft(2, '0')}';
-          await txn.insert(
-            DatabaseSchema.notificationsTable,
-            <String, Object?>{
-              'id': 'notif-med-${prescription.id}-$dateToken-$timeToken',
-              'user_id': patientId,
-              'prescription_id': prescription.id,
-              'medical_record_id': prescription.medicalRecordId,
-              'type': NotificationType.medication.dbValue,
-              'title': 'Pengingat obat: ${prescription.medicineName}',
-              'body':
-                  'Jadwal minum obat pukul $timeText. '
-                  'Dosis: ${prescription.dosage}.',
-              'scheduled_time': scheduledUtc,
-              'is_completed': 0,
-              'completed_at': null,
-              'created_at': createdAt,
-            },
-            conflictAlgorithm: ConflictAlgorithm.abort,
-          );
-          inserted++;
+      for (final reminder in reminders) {
+        final alreadyExists = await _exists(
+          txn,
+          userId: patientId,
+          type: NotificationType.medication,
+          scheduledTime: DateCodec.formatTimestamp(reminder.scheduledTime),
+          prescriptionId: prescription.id,
+        );
+        if (alreadyExists) {
+          continue;
         }
+        await txn.insert(
+          DatabaseSchema.notificationsTable,
+          reminder.toMap(),
+          conflictAlgorithm: ConflictAlgorithm.abort,
+        );
+        inserted++;
       }
     }
 
@@ -158,7 +98,7 @@ class ReminderScheduler extends BaseRepository {
   Future<int> _ensureCheckupReminders(
     Transaction txn, {
     required String patientId,
-    required String createdAt,
+    required DateTime createdAtUtc,
   }) async {
     final rows = await txn.query(
       DatabaseSchema.medicalRecordsTable,
@@ -170,8 +110,8 @@ class ReminderScheduler extends BaseRepository {
     var inserted = 0;
     for (final row in rows) {
       final record = MedicalRecord.fromMap(row);
-      final checkupDate = record.nextCheckupDate;
-      if (checkupDate == null) {
+      final reminder = buildCheckupReminder(record, createdAtUtc: createdAtUtc);
+      if (reminder == null) {
         continue;
       }
 
@@ -185,40 +125,130 @@ class ReminderScheduler extends BaseRepository {
         continue;
       }
 
-      final scheduledLocal = DateTime(
-        checkupDate.year,
-        checkupDate.month,
-        checkupDate.day,
-        ReminderConstants.checkupReminderHour,
-      );
-      final dateText =
-          '${checkupDate.day.toString().padLeft(2, '0')}/'
-          '${checkupDate.month.toString().padLeft(2, '0')}/'
-          '${checkupDate.year.toString().padLeft(4, '0')}';
-
       await txn.insert(
         DatabaseSchema.notificationsTable,
-        <String, Object?>{
-          'id': 'notif-checkup-${record.id}',
-          'user_id': patientId,
-          'prescription_id': null,
-          'medical_record_id': record.id,
-          'type': NotificationType.checkup.dbValue,
-          'title': 'Pengingat kontrol',
-          'body':
-              'Jadwal kontrol ulang di ${record.facilityName} pada '
-              '$dateText.',
-          'scheduled_time': scheduledLocal.toUtc().toIso8601String(),
-          'is_completed': 0,
-          'completed_at': null,
-          'created_at': createdAt,
-        },
+        reminder.toMap(),
         conflictAlgorithm: ConflictAlgorithm.abort,
       );
       inserted++;
     }
 
     return inserted;
+  }
+
+  /// Membentuk seluruh reminder obat untuk [prescription] dalam horizon
+  /// [ReminderConstants.horizonDays] hari mulai [today].
+  ///
+  /// Tidak menyentuh database sehingga dapat dipakai baik oleh
+  /// [ensureScheduledForPatient] maupun oleh transaksi simpan pemeriksaan.
+  /// Mengembalikan daftar kosong bila `reminder_times` kosong/`null`.
+  static List<Notification> buildMedicationReminders(
+    Prescription prescription, {
+    required DateTime today,
+    required DateTime createdAtUtc,
+  }) {
+    final times = prescription.reminderTimes;
+    if (times == null || times.isEmpty) {
+      return const <Notification>[];
+    }
+
+    final horizonEndExclusive = DateTime(
+      today.year,
+      today.month,
+      today.day + ReminderConstants.horizonDays,
+    );
+    final start = DateTime(
+      prescription.startDate.year,
+      prescription.startDate.month,
+      prescription.startDate.day,
+    );
+    final prescriptionEndExclusive = DateTime(
+      start.year,
+      start.month,
+      start.day + prescription.durationDays,
+    );
+    final rangeStart = today.isAfter(start) ? today : start;
+    final rangeEnd = horizonEndExclusive.isBefore(prescriptionEndExclusive)
+        ? horizonEndExclusive
+        : prescriptionEndExclusive;
+    if (!rangeStart.isBefore(rangeEnd)) {
+      return const <Notification>[];
+    }
+
+    final reminders = <Notification>[];
+    for (
+      var day = rangeStart;
+      day.isBefore(rangeEnd);
+      day = DateTime(day.year, day.month, day.day + 1)
+    ) {
+      for (final time in times) {
+        final parts = time.split(':');
+        final hour = int.parse(parts[0]);
+        final minute = int.parse(parts[1]);
+        final scheduledLocal = DateTime(
+          day.year,
+          day.month,
+          day.day,
+          hour,
+          minute,
+        );
+        final dateToken = formatDateToken(day);
+        final timeToken = formatTimeToken(hour, minute);
+        final timeText =
+            '${hour.toString().padLeft(2, '0')}:'
+            '${minute.toString().padLeft(2, '0')}';
+        reminders.add(
+          Notification(
+            id: 'notif-med-${prescription.id}-$dateToken-$timeToken',
+            userId: prescription.patientId,
+            prescriptionId: prescription.id,
+            medicalRecordId: prescription.medicalRecordId,
+            type: NotificationType.medication,
+            title: 'Pengingat obat: ${prescription.medicineName}',
+            body:
+                'Jadwal minum obat pukul $timeText. '
+                'Dosis: ${prescription.dosage}.',
+            scheduledTime: scheduledLocal.toUtc(),
+            isCompleted: false,
+            createdAt: createdAtUtc,
+          ),
+        );
+      }
+    }
+    return reminders;
+  }
+
+  /// Membentuk reminder kontrol untuk [record] bila `next_checkup_date` ada.
+  static Notification? buildCheckupReminder(
+    MedicalRecord record, {
+    required DateTime createdAtUtc,
+  }) {
+    final checkupDate = record.nextCheckupDate;
+    if (checkupDate == null) {
+      return null;
+    }
+    final scheduledLocal = DateTime(
+      checkupDate.year,
+      checkupDate.month,
+      checkupDate.day,
+      ReminderConstants.checkupReminderHour,
+    );
+    final dateText =
+        '${checkupDate.day.toString().padLeft(2, '0')}/'
+        '${checkupDate.month.toString().padLeft(2, '0')}/'
+        '${checkupDate.year.toString().padLeft(4, '0')}';
+
+    return Notification(
+      id: 'notif-checkup-${record.id}',
+      userId: record.patientId,
+      medicalRecordId: record.id,
+      type: NotificationType.checkup,
+      title: 'Pengingat kontrol',
+      body: 'Jadwal kontrol ulang di ${record.facilityName} pada $dateText.',
+      scheduledTime: scheduledLocal.toUtc(),
+      isCompleted: false,
+      createdAt: createdAtUtc,
+    );
   }
 
   Future<bool> _exists(
@@ -253,14 +283,14 @@ class ReminderScheduler extends BaseRepository {
     return rows.isNotEmpty;
   }
 
-  static String _formatDateToken(DateTime date) {
+  static String formatDateToken(DateTime date) {
     final year = date.year.toString().padLeft(4, '0');
     final month = date.month.toString().padLeft(2, '0');
     final day = date.day.toString().padLeft(2, '0');
     return '$year$month$day';
   }
 
-  static String _formatTimeToken(int hour, int minute) {
+  static String formatTimeToken(int hour, int minute) {
     return '${hour.toString().padLeft(2, '0')}'
         '${minute.toString().padLeft(2, '0')}';
   }
