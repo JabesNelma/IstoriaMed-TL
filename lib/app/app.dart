@@ -7,6 +7,7 @@ import 'package:istoriamed_tl/app/theme/app_theme.dart';
 import 'package:istoriamed_tl/core/constants/app_constants.dart';
 import 'package:istoriamed_tl/data/providers/active_account_controller.dart';
 import 'package:istoriamed_tl/data/providers/locale_controller.dart';
+import 'package:istoriamed_tl/features/role_selection/role_selection_page.dart';
 
 class IstoriaMedApp extends StatefulWidget {
   const IstoriaMedApp({
@@ -14,6 +15,7 @@ class IstoriaMedApp extends StatefulWidget {
     this.themeMode = ThemeMode.system,
     this.activeAccountController,
     this.localeController,
+    this.showRoleSelectionOnStart = true,
   });
 
   final ThemeMode themeMode;
@@ -26,6 +28,10 @@ class IstoriaMedApp extends StatefulWidget {
   /// dalam memori (tanpa persistensi).
   final LocaleController? localeController;
 
+  /// Menampilkan layar pemilihan role demo sebelum masuk ke shell aplikasi.
+  /// Hanya berlaku saat [activeAccountController] tersedia.
+  final bool showRoleSelectionOnStart;
+
   @override
   State<IstoriaMedApp> createState() => _IstoriaMedAppState();
 }
@@ -33,6 +39,7 @@ class IstoriaMedApp extends StatefulWidget {
 class _IstoriaMedAppState extends State<IstoriaMedApp> {
   late LocaleController _localeController;
   LocaleController? _ownedLocaleController;
+  late bool _showRoleSelection;
 
   @override
   void initState() {
@@ -44,6 +51,9 @@ class _IstoriaMedAppState extends State<IstoriaMedApp> {
       _ownedLocaleController = LocaleController();
       _localeController = _ownedLocaleController!;
     }
+    _showRoleSelection =
+        widget.showRoleSelectionOnStart &&
+        widget.activeAccountController != null;
   }
 
   @override
@@ -55,6 +65,19 @@ class _IstoriaMedAppState extends State<IstoriaMedApp> {
       _ownedLocaleController = null;
       _localeController = widget.localeController!;
     }
+    if (widget.activeAccountController != oldWidget.activeAccountController ||
+        widget.showRoleSelectionOnStart != oldWidget.showRoleSelectionOnStart) {
+      _showRoleSelection =
+          widget.showRoleSelectionOnStart &&
+          widget.activeAccountController != null;
+    }
+  }
+
+  void _enterShellAfterRoleSelection() {
+    if (!mounted) {
+      return;
+    }
+    setState(() => _showRoleSelection = false);
   }
 
   @override
@@ -82,7 +105,9 @@ class _IstoriaMedAppState extends State<IstoriaMedApp> {
             localeResolutionCallback: (locale, supported) {
               return LocaleController.resolveLocale(locale?.languageCode);
             },
-            home: const PatientShell(),
+            home: _showRoleSelection
+                ? RoleSelectionPage(onContinue: _enterShellAfterRoleSelection)
+                : const PatientShell(),
           );
           final controller = widget.activeAccountController;
           if (controller == null) {

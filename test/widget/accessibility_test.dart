@@ -56,6 +56,7 @@ void main() {
     await tester.pumpWidget(
       IstoriaMedApp(
         activeAccountController: controller,
+        showRoleSelectionOnStart: false,
         localeController: LocaleController(initialLocale: const Locale('id')),
       ),
     );

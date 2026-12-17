@@ -524,6 +524,39 @@ class AppLocalizationsTet extends AppLocalizations {
       'SIMULASAUN — hili role sei troka konta ativa ba konta dummy role ne\'e. Role konta la troka.';
 
   @override
+  String get roleSelectionTitle => 'Hili Role Demo';
+
+  @override
+  String get roleSelectionSubtitle =>
+      'Halao aplikasaun ho konta dummy ba role ne\'ebé hili.';
+
+  @override
+  String get roleSelectionDemoLabel => 'DEMO / SIMULASAUN';
+
+  @override
+  String get roleSelectionDemoNote =>
+      'SIMULASAUN — Dadus no konta hotu fiktu. Hili role sei troka konta ativa ba akun dummy role ne\'e; role konta la troka.';
+
+  @override
+  String get roleSelectionContinue => 'Kontinua';
+
+  @override
+  String get roleSelectionContinuing => 'Halo konta ativa...';
+
+  @override
+  String get roleSelectionError => 'Fui troka konta demo. Koko fali.';
+
+  @override
+  String roleSelectionOptionSemantics(String role, String summary) {
+    return '$role: $summary';
+  }
+
+  @override
+  String roleSelectionSelectedSemantics(String role) {
+    return 'Role $role hili';
+  }
+
+  @override
   String get biodataTitle => 'Biodata';
 
   @override

@@ -531,6 +531,40 @@ class AppLocalizationsPt extends AppLocalizations {
       'SIMULAÇÃO — escolher uma função substitui a conta ativa pela conta dummy dessa função. A função da conta não é alterada.';
 
   @override
+  String get roleSelectionTitle => 'Escolher Função Demo';
+
+  @override
+  String get roleSelectionSubtitle =>
+      'Use a aplicação com a conta dummy da função selecionada.';
+
+  @override
+  String get roleSelectionDemoLabel => 'DEMO / SIMULAÇÃO';
+
+  @override
+  String get roleSelectionDemoNote =>
+      'SIMULAÇÃO — Todos os dados e contas são fictícios. Escolher uma função substitui a conta ativa pela conta dummy dessa função; a função da conta não é alterada.';
+
+  @override
+  String get roleSelectionContinue => 'Continuar';
+
+  @override
+  String get roleSelectionContinuing => 'A ativar conta...';
+
+  @override
+  String get roleSelectionError =>
+      'Falha ao trocar a conta demo. Tente novamente.';
+
+  @override
+  String roleSelectionOptionSemantics(String role, String summary) {
+    return '$role: $summary';
+  }
+
+  @override
+  String roleSelectionSelectedSemantics(String role) {
+    return 'Função $role selecionada';
+  }
+
+  @override
   String get biodataTitle => 'Dados Pessoais';
 
   @override

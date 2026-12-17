@@ -1,6 +1,6 @@
 # IstoriaMed-TL --- Roadmap Fase 1
 
-> **Rentang versi:** `v0.0.1` sampai `v0.1.0`\
+> **Rentang versi:** `v0.0.1` sampai `v0.1.1`\
 > **Target:** Flutter Android offline-first, SQLite lokal, tanpa
 > backend\
 > **Status awal:** Semua item belum dikerjakan sampai diverifikasi pada
@@ -182,6 +182,23 @@ memverifikasi tanpa menandai pekerjaan besar selesai sekaligus.
     backend/network request; default Tetum; role switcher hanya
     debug/demo; data seed fiktif; app berjalan di Android fisik dan
     airplane mode; checklist PRD terpenuhi.
+
+-   [x] **v0.1.1** - Layar pemilihan role/akun demo saat aplikasi
+    dibuka sebelum masuk ke shell. Tampilkan pilihan Pasien, Dokter,
+    Perawat, dan Bidan dengan label DEMO/SIMULASI yang jelas; pilihan
+    memakai akun dummy yang sudah ada melalui
+    `ActiveAccountController.switchToRole` tanpa mengubah role akun di
+    database. Setelah lanjut, pasien tetap melihat empat tab tanpa tombol
+    `+` dan tenaga medis melihat shell dengan tombol `+` tengah. Sediakan
+    teks terlokalisasi Tetum/Português/Indonesia, aksesibilitas, serta
+    cara ganti role setelah masuk (role switcher demo) dan memilih ulang
+    dari layar awal. Tambahkan unit/widget/integration test untuk alur
+    pemilihan role dan semua locale. Perbarui dokumentasi rilis,
+    CHANGELOG, dan versi aplikasi `0.1.1+21`. **E2E/QA:** layar pemilihan
+    role muncul sebelum shell; memilih dokter/perawat/bidan menampilkan
+    tombol `+`; memilih pasien tidak menampilkan tombol `+`; role akun di
+    database tidak berubah; `dart format .`, `flutter analyze`, dan
+    `flutter test` lulus.
 
 ## Checklist Perintah QA
 

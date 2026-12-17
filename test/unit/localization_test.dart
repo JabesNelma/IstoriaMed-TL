@@ -63,6 +63,13 @@ void main() {
         (l) => l.soapSectionTitle,
         (l) => l.soapSaveButton,
         (l) => l.validationNameRequired,
+        (l) => l.roleSelectionTitle,
+        (l) => l.roleSelectionSubtitle,
+        (l) => l.roleSelectionDemoLabel,
+        (l) => l.roleSelectionDemoNote,
+        (l) => l.roleSelectionContinue,
+        (l) => l.roleSelectionContinuing,
+        (l) => l.roleSelectionError,
       ];
       for (final locale in LocaleController.supportedLocales) {
         final l10n = lookupAppLocalizations(locale);
@@ -80,6 +87,9 @@ void main() {
       expect(pt.tabHome, 'Início');
       expect(id.tabHome, 'Beranda');
       expect(tet.tabNotifications, isNot(pt.tabNotifications));
+      expect(tet.roleSelectionTitle, isNot(pt.roleSelectionTitle));
+      expect(tet.roleSelectionTitle, isNot(id.roleSelectionTitle));
+      expect(tet.roleSelectionContinue, isNot(id.roleSelectionContinue));
     });
 
     test('format tanggal mengikuti locale', () {

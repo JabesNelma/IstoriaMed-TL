@@ -4,6 +4,38 @@ Semua perubahan penting pada IstoriaMed-TL dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 versi mengikuti Semantic Versioning.
 
+## [0.1.1] - 2026-12-17
+
+### Added
+- Layar pemilihan role/akun demo (`RoleSelectionPage`) tampil saat aplikasi
+  dibuka sebelum masuk ke shell:
+  - Pilihan Pasien, Dokter, Perawat, dan Bidan memakai akun dummy yang sudah
+    ada melalui `ActiveAccountController.switchToRole`; role baris pengguna di
+    database tidak pernah diubah.
+  - Label DEMO/SIMULASI yang jelas, state loading/error, tombol lanjut, dan
+    semantics aksesibilitas untuk setiap opsi role.
+  - Setelah lanjut, pasien melihat 4 tab tanpa tombol `+`, sedangkan tenaga
+    medis melihat shell dengan tombol `+` tengah.
+  - Pilihan awal mengikuti role aktif saat ini; pengguna tetap dapat memilih
+    ulang dari layar awal dan mengganti role lewat Switch Role demo di Profil.
+- Key ARB baru untuk Tetum, Português, dan Indonesia.
+- Test `test/widget/role_selection_test.dart`,
+  `test/integration/role_selection_flow_test.dart`, serta penambahan key
+  localization di `test/unit/localization_test.dart`.
+- Dokumentasi `docs/releases/v0.1.1.md`.
+
+### Changed
+- `lib/app/app.dart`: `IstoriaMedApp` menampilkan `RoleSelectionPage` lebih
+  dulu saat `activeAccountController` tersedia (dapat dilewati eksplisit
+  dengan `showRoleSelectionOnStart: false` untuk test shell).
+- `pubspec.yaml`: versi aplikasi dinaikkan menjadi `0.1.1+21`.
+- `docs/ROADMAP.md`: milestone `v0.1.1` ditambahkan.
+
+### Validasi
+- `dart format .`: 140 file diperiksa, 0 perubahan tersisa.
+- `flutter analyze`: `No issues found!`.
+- `flutter test`: 249 test lulus (unit, widget, dan integration).
+
 ## [0.1.0] - 2026-12-17
 
 ### Added

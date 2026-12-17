@@ -529,6 +529,40 @@ class AppLocalizationsId extends AppLocalizations {
       'SIMULASI — memilih role akan mengganti akun aktif ke akun dummy role tersebut. Role akun tidak diubah.';
 
   @override
+  String get roleSelectionTitle => 'Pilih Role Demo';
+
+  @override
+  String get roleSelectionSubtitle =>
+      'Gunakan aplikasi dengan akun dummy untuk role yang dipilih.';
+
+  @override
+  String get roleSelectionDemoLabel => 'DEMO / SIMULASI';
+
+  @override
+  String get roleSelectionDemoNote =>
+      'SIMULASI — Semua data dan akun bersifat fiktif. Memilih role akan mengganti akun aktif ke akun dummy role tersebut; role akun tidak diubah.';
+
+  @override
+  String get roleSelectionContinue => 'Lanjutkan';
+
+  @override
+  String get roleSelectionContinuing => 'Mengaktifkan akun...';
+
+  @override
+  String get roleSelectionError =>
+      'Gagal mengganti akun demo. Silakan coba lagi.';
+
+  @override
+  String roleSelectionOptionSemantics(String role, String summary) {
+    return '$role: $summary';
+  }
+
+  @override
+  String roleSelectionSelectedSemantics(String role) {
+    return 'Role $role dipilih';
+  }
+
+  @override
   String get biodataTitle => 'Biodata';
 
   @override

@@ -60,6 +60,7 @@ void main() {
     await tester.pumpWidget(
       IstoriaMedApp(
         activeAccountController: accountController,
+        showRoleSelectionOnStart: false,
         localeController: localeController,
       ),
     );
@@ -150,6 +151,7 @@ void main() {
     await tester.pumpWidget(
       IstoriaMedApp(
         activeAccountController: accountController,
+        showRoleSelectionOnStart: false,
         localeController: localeController,
       ),
     );

@@ -70,6 +70,7 @@ void main() {
         activeAccountController: controller,
         localeController: localeController,
         themeMode: themeMode,
+        showRoleSelectionOnStart: false,
       ),
     );
     await expectNoOverflow(tester, 'pump app');

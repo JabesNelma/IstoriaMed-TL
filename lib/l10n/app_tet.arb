@@ -185,6 +185,24 @@
   "simulationStatusDummy": "Status: SIMULASAUN (dummy, la'ós identidade ofisiál)",
   "roleSwitcherDialogTitle": "Troka Role",
   "roleSwitcherDialogNote": "SIMULASAUN — hili role sei troka konta ativa ba konta dummy role ne'e. Role konta la troka.",
+  "roleSelectionTitle": "Hili Role Demo",
+  "roleSelectionSubtitle": "Halao aplikasaun ho konta dummy ba role ne'ebé hili.",
+  "roleSelectionDemoLabel": "DEMO / SIMULASAUN",
+  "roleSelectionDemoNote": "SIMULASAUN — Dadus no konta hotu fiktu. Hili role sei troka konta ativa ba akun dummy role ne'e; role konta la troka.",
+  "roleSelectionContinue": "Kontinua",
+  "roleSelectionContinuing": "Halo konta ativa...",
+  "roleSelectionError": "Fui troka konta demo. Koko fali.",
+  "roleSelectionOptionSemantics": "{role}: {summary}",
+  "@roleSelectionOptionSemantics": {
+    "placeholders": {
+      "role": { "type": "String" },
+      "summary": { "type": "String" }
+    }
+  },
+  "roleSelectionSelectedSemantics": "Role {role} hili",
+  "@roleSelectionSelectedSemantics": {
+    "placeholders": { "role": { "type": "String" } }
+  },
   "biodataTitle": "Biodata",
   "biodataFullName": "Naran kompletu",
   "biodataBirthDate": "Data moris",

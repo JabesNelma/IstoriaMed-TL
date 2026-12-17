@@ -185,6 +185,24 @@
   "simulationStatusDummy": "Status: SIMULASI (dummy, bukan identitas resmi)",
   "roleSwitcherDialogTitle": "Switch Role",
   "roleSwitcherDialogNote": "SIMULASI — memilih role akan mengganti akun aktif ke akun dummy role tersebut. Role akun tidak diubah.",
+  "roleSelectionTitle": "Pilih Role Demo",
+  "roleSelectionSubtitle": "Gunakan aplikasi dengan akun dummy untuk role yang dipilih.",
+  "roleSelectionDemoLabel": "DEMO / SIMULASI",
+  "roleSelectionDemoNote": "SIMULASI — Semua data dan akun bersifat fiktif. Memilih role akan mengganti akun aktif ke akun dummy role tersebut; role akun tidak diubah.",
+  "roleSelectionContinue": "Lanjutkan",
+  "roleSelectionContinuing": "Mengaktifkan akun...",
+  "roleSelectionError": "Gagal mengganti akun demo. Silakan coba lagi.",
+  "roleSelectionOptionSemantics": "{role}: {summary}",
+  "@roleSelectionOptionSemantics": {
+    "placeholders": {
+      "role": { "type": "String" },
+      "summary": { "type": "String" }
+    }
+  },
+  "roleSelectionSelectedSemantics": "Role {role} dipilih",
+  "@roleSelectionSelectedSemantics": {
+    "placeholders": { "role": { "type": "String" } }
+  },
   "biodataTitle": "Biodata",
   "biodataFullName": "Nama lengkap",
   "biodataBirthDate": "Tanggal lahir",

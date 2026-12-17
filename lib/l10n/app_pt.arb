@@ -185,6 +185,24 @@
   "simulationStatusDummy": "Estado: SIMULAÇÃO (dummy, não é identidade oficial)",
   "roleSwitcherDialogTitle": "Trocar Função",
   "roleSwitcherDialogNote": "SIMULAÇÃO — escolher uma função substitui a conta ativa pela conta dummy dessa função. A função da conta não é alterada.",
+  "roleSelectionTitle": "Escolher Função Demo",
+  "roleSelectionSubtitle": "Use a aplicação com a conta dummy da função selecionada.",
+  "roleSelectionDemoLabel": "DEMO / SIMULAÇÃO",
+  "roleSelectionDemoNote": "SIMULAÇÃO — Todos os dados e contas são fictícios. Escolher uma função substitui a conta ativa pela conta dummy dessa função; a função da conta não é alterada.",
+  "roleSelectionContinue": "Continuar",
+  "roleSelectionContinuing": "A ativar conta...",
+  "roleSelectionError": "Falha ao trocar a conta demo. Tente novamente.",
+  "roleSelectionOptionSemantics": "{role}: {summary}",
+  "@roleSelectionOptionSemantics": {
+    "placeholders": {
+      "role": { "type": "String" },
+      "summary": { "type": "String" }
+    }
+  },
+  "roleSelectionSelectedSemantics": "Função {role} selecionada",
+  "@roleSelectionSelectedSemantics": {
+    "placeholders": { "role": { "type": "String" } }
+  },
   "biodataTitle": "Dados Pessoais",
   "biodataFullName": "Nome completo",
   "biodataBirthDate": "Data de nascimento",

@@ -1006,6 +1006,60 @@ abstract class AppLocalizations {
   /// **'SIMULASAUN — hili role sei troka konta ativa ba konta dummy role ne\'e. Role konta la troka.'**
   String get roleSwitcherDialogNote;
 
+  /// No description provided for @roleSelectionTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Hili Role Demo'**
+  String get roleSelectionTitle;
+
+  /// No description provided for @roleSelectionSubtitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Halao aplikasaun ho konta dummy ba role ne\'ebé hili.'**
+  String get roleSelectionSubtitle;
+
+  /// No description provided for @roleSelectionDemoLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'DEMO / SIMULASAUN'**
+  String get roleSelectionDemoLabel;
+
+  /// No description provided for @roleSelectionDemoNote.
+  ///
+  /// In tet, this message translates to:
+  /// **'SIMULASAUN — Dadus no konta hotu fiktu. Hili role sei troka konta ativa ba akun dummy role ne\'e; role konta la troka.'**
+  String get roleSelectionDemoNote;
+
+  /// No description provided for @roleSelectionContinue.
+  ///
+  /// In tet, this message translates to:
+  /// **'Kontinua'**
+  String get roleSelectionContinue;
+
+  /// No description provided for @roleSelectionContinuing.
+  ///
+  /// In tet, this message translates to:
+  /// **'Halo konta ativa...'**
+  String get roleSelectionContinuing;
+
+  /// No description provided for @roleSelectionError.
+  ///
+  /// In tet, this message translates to:
+  /// **'Fui troka konta demo. Koko fali.'**
+  String get roleSelectionError;
+
+  /// No description provided for @roleSelectionOptionSemantics.
+  ///
+  /// In tet, this message translates to:
+  /// **'{role}: {summary}'**
+  String roleSelectionOptionSemantics(String role, String summary);
+
+  /// No description provided for @roleSelectionSelectedSemantics.
+  ///
+  /// In tet, this message translates to:
+  /// **'Role {role} hili'**
+  String roleSelectionSelectedSemantics(String role);
+
   /// No description provided for @biodataTitle.
   ///
   /// In tet, this message translates to:

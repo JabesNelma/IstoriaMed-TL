@@ -100,7 +100,11 @@ void main() {
     await account.switchToRole(UserRole.doctor);
 
     await tester.pumpWidget(
-      IstoriaMedApp(activeAccountController: account, localeController: locale),
+      IstoriaMedApp(
+        activeAccountController: account,
+        localeController: locale,
+        showRoleSelectionOnStart: false,
+      ),
     );
     await settle(tester);
 

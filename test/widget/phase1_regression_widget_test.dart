@@ -67,6 +67,7 @@ void main() {
         key: const ValueKey<String>('launch-1'),
         activeAccountController: account,
         localeController: locale,
+        showRoleSelectionOnStart: false,
       ),
     );
     await settle(tester);
@@ -166,6 +167,7 @@ void main() {
         key: const ValueKey<String>('launch-2'),
         activeAccountController: reopenedAccount,
         localeController: reopenedLocale,
+        showRoleSelectionOnStart: false,
       ),
     );
     await settle(tester);
