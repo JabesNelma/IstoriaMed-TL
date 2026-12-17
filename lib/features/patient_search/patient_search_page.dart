@@ -10,6 +10,7 @@ import '../../data/models/user.dart';
 import '../../data/providers/active_account_controller.dart';
 import '../../data/repositories/user_repository.dart';
 import '../examination/patient_examination_page.dart';
+import '../patient_registration/patient_registration_page.dart';
 import 'patient_search_labels.dart';
 
 /// Flow pemeriksaan pasien tahap identifikasi: pencarian manual parsial nama,
@@ -185,6 +186,28 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
     );
   }
 
+  Future<void> _openRegistration(ActiveAccountController controller) async {
+    final created = await Navigator.of(context).push<User>(
+      MaterialPageRoute<User>(builder: (_) => const PatientRegistrationPage()),
+    );
+    if (created == null || !mounted) {
+      return;
+    }
+    _nameController.clear();
+    _birthYearController.clear();
+    _birthDateController.clear();
+    _nameError = null;
+    _birthYearError = null;
+    _birthDateError = null;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        key: const ValueKey<String>('patient-registration-snackbar'),
+        content: Text('Pasien baru berhasil didaftarkan: ${created.fullName}'),
+      ),
+    );
+    await _submitSearch(controller);
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = ActiveAccountScope.maybeOf(context);
@@ -312,6 +335,12 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
                 onPressed: () => _resetFilters(controller),
                 icon: const Icon(Icons.filter_alt_off_outlined),
                 label: const Text('Reset'),
+              ),
+              OutlinedButton.icon(
+                key: const ValueKey<String>('patient-search-register'),
+                onPressed: () => _openRegistration(controller),
+                icon: const Icon(Icons.person_add_alt_1),
+                label: const Text('Daftarkan Pasien Baru'),
               ),
             ],
           ),

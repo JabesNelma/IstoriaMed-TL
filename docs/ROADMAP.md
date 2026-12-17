@@ -111,7 +111,7 @@ memverifikasi tanpa menandai pekerjaan besar selesai sekaligus.
     eksplisit; pasien aktif pribadi tidak tertukar dengan pasien yang
     sedang diperiksa.
 
--   [ ] **v0.0.12** - Pendaftaran pasien baru tanpa telepon. Buat form
+-   [x] **v0.0.12** - Pendaftaran pasien baru tanpa telepon. Buat form
     pendaftaran dari flow pemeriksaan dengan nama wajib, tanggal
     lahir/tahun lahir, biodata opsional, dan `phone` nullable.
     **E2E/QA:** pasien baru tersimpan dengan role `patient`; pasien

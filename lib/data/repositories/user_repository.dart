@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
 import '../../core/utils/date_codec.dart';
+import '../../core/utils/id_generator.dart';
 import '../database/database_schema.dart';
 import '../models/enums.dart';
 import '../models/user.dart';
@@ -8,7 +9,10 @@ import 'base_repository.dart';
 
 /// Repository typed untuk tabel `users`.
 class UserRepository extends BaseRepository {
-  UserRepository(super.database);
+  UserRepository(super.database, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
+
+  final DateTime Function() _clock;
 
   static const int maxSearchResults = 50;
 
@@ -135,6 +139,94 @@ class UserRepository extends BaseRepository {
       where: conditions.join(' AND '),
       whereArgs: args,
       orderBy: 'full_name COLLATE NOCASE ASC',
+      limit: maxSearchResults,
+    );
+    return rows.map(User.fromMap).toList(growable: false);
+  }
+
+  /// Mendaftarkan pasien baru dari flow pemeriksaan.
+  ///
+  /// Role selalu `patient`, telepon nullable, dan `is_demo` bernilai `false`
+  /// karena data dibuat pengguna, bukan bagian dari seeder. ID dibuat sebagai
+  /// UUID lokal.
+  Future<User> registerPatient({
+    required String fullName,
+    DateTime? birthDate,
+    int? birthYear,
+    Gender? gender,
+    BloodType? bloodType,
+    String? allergies,
+    String? municipality,
+    String? postu,
+    String? suco,
+    String? aldeia,
+    String? phone,
+  }) async {
+    final trimmedName = fullName.trim();
+    if (trimmedName.isEmpty) {
+      throw ArgumentError.value(fullName, 'fullName', 'Nama wajib diisi');
+    }
+    final now = _clock().toUtc();
+    final resolvedBirthYear = birthYear ?? birthDate?.year;
+    final user = User(
+      id: generateUuidV4(),
+      fullName: trimmedName,
+      birthDate: birthDate,
+      birthYear: resolvedBirthYear,
+      gender: gender,
+      bloodType: bloodType,
+      allergies: allergies,
+      municipality: municipality,
+      postu: postu,
+      suco: suco,
+      aldeia: aldeia,
+      phone: phone,
+      role: UserRole.patient,
+      isDemo: false,
+      createdAt: now,
+      updatedAt: now,
+    );
+    await insert(user);
+    return user;
+  }
+
+  /// Mencari pasien dengan nama dan tanggal/tahun lahir yang sama untuk
+  /// memberi peringatan duplikasi.
+  ///
+  /// Tidak menggabungkan atau menolak penyimpanan; keputusan tetap di pengguna
+  /// karena dua orang berbeda dapat memiliki nama dan tanggal lahir sama.
+  Future<List<User>> findPotentialDuplicates({
+    required String fullName,
+    DateTime? birthDate,
+    int? birthYear,
+  }) async {
+    final db = await this.db;
+    final trimmedName = fullName.trim();
+    if (trimmedName.isEmpty) {
+      return const <User>[];
+    }
+    final conditions = <String>[
+      'role = ?',
+      'TRIM(full_name) = ? COLLATE NOCASE',
+    ];
+    final args = <Object?>[UserRole.patient.dbValue, trimmedName];
+    if (birthDate != null) {
+      conditions.add('birth_date = ?');
+      args.add(DateCodec.formatDateOnly(birthDate));
+    } else if (birthYear != null) {
+      conditions.add(
+        '(birth_year = ? OR (birth_date IS NOT NULL AND '
+        'CAST(substr(birth_date, 1, 4) AS INTEGER) = ?))',
+      );
+      args.addAll(<Object?>[birthYear, birthYear]);
+    } else {
+      return const <User>[];
+    }
+    final rows = await db.query(
+      DatabaseSchema.usersTable,
+      where: conditions.join(' AND '),
+      whereArgs: args,
+      orderBy: 'created_at ASC',
       limit: maxSearchResults,
     );
     return rows.map(User.fromMap).toList(growable: false);
