@@ -22,6 +22,9 @@ enum AppCapability {
   setNextCheckupDate,
   editAuditMetadata,
   deleteMedicalRecord,
+  manageMedicineStock,
+  manageDoctorSchedules,
+  viewTodayConsultations,
 }
 
 /// Policy akses berbasis role fase 1.
@@ -31,6 +34,10 @@ enum AppCapability {
 /// - Tenaga medis dapat mencari/mendaftarkan pasien dan membuat pemeriksaan.
 /// - Dokter dapat mengisi seluruh SOAP dan meresepkan.
 /// - Perawat dan bidan hanya dapat mengisi S/O; A/P dan resep tidak diizinkan.
+/// - Admin rumah sakit dapat mendaftarkan pasien dan mengelola operasional
+///   (stok obat, jadwal dokter, konsultasi hari ini read-only), tetapi tidak
+///   menulis SOAP/rekam medis dan tidak mengakses pemeriksaan sebagai tenaga
+///   medis.
 /// - Tidak ada role yang boleh mengubah metadata audit atau menghapus
 ///   pemeriksaan.
 abstract final class RolePolicy {
@@ -64,6 +71,13 @@ abstract final class RolePolicy {
         },
         UserRole.nurse: _medicalSharedCapabilities,
         UserRole.midwife: _medicalSharedCapabilities,
+        UserRole.admin: <AppCapability>{
+          ..._ownCapabilities,
+          AppCapability.registerPatient,
+          AppCapability.manageMedicineStock,
+          AppCapability.manageDoctorSchedules,
+          AppCapability.viewTodayConsultations,
+        },
       };
 
   /// Seluruh capability yang dimiliki [role] dalam bentuk read-only.

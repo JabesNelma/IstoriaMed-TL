@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/data/database/app_database.dart';
-import 'package:istoriamed_tl/data/database/seed/demo_seed_data.dart';
+import '../helpers/demo_fixtures.dart';
 import 'package:istoriamed_tl/data/models/enums.dart';
 import 'package:istoriamed_tl/data/repositories/user_repository.dart';
 import 'package:path/path.dart' as p;
@@ -25,7 +25,8 @@ void main() {
       path: p.join(tempDir.path, AppDatabase.databaseName),
       clock: () => fixedClock,
     );
-    await appDatabase.open();
+    final seedDb = await appDatabase.open();
+    await DemoFixtures.seedLegacyDemoData(seedDb);
     userRepository = UserRepository(appDatabase, clock: () => fixedClock);
   });
 
@@ -90,13 +91,13 @@ void main() {
       fullName: 'maria da costa demo',
       birthDate: DateTime(1998, 4, 12),
     );
-    expect(byNameAndDate.map((u) => u.id), <String>[DemoSeedData.patient1Id]);
+    expect(byNameAndDate.map((u) => u.id), <String>[DemoFixtures.patient1Id]);
 
     final byNameAndYear = await userRepository.findPotentialDuplicates(
       fullName: '  MARIA DA COSTA DEMO ',
       birthYear: 1998,
     );
-    expect(byNameAndYear.map((u) => u.id), <String>[DemoSeedData.patient1Id]);
+    expect(byNameAndYear.map((u) => u.id), <String>[DemoFixtures.patient1Id]);
 
     final differentDate = await userRepository.findPotentialDuplicates(
       fullName: 'Maria da Costa Demo',

@@ -122,7 +122,7 @@ class _ProfilePageState extends State<ProfilePage> {
       return null;
     }
     final userRepository = UserRepository(controller.database);
-    if (!activeUser.isMedicalStaff) {
+    if (activeUser.role == UserRole.patient) {
       return userRepository.findByFingerprintToken(
         activeUser.fingerprintToken!,
       );

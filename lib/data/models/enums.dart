@@ -6,13 +6,21 @@ enum UserRole {
   patient('patient'),
   doctor('doctor'),
   nurse('nurse'),
-  midwife('midwife');
+  midwife('midwife'),
+  admin('admin');
 
   const UserRole(this.dbValue);
 
   final String dbValue;
 
-  bool get isMedicalStaff => this != UserRole.patient;
+  /// Tenaga medis yang boleh melakukan pemeriksaan pasien lain.
+  bool get isMedicalStaff =>
+      this == UserRole.doctor ||
+      this == UserRole.nurse ||
+      this == UserRole.midwife;
+
+  /// Admin rumah sakit: operasional non-klinis.
+  bool get isAdmin => this == UserRole.admin;
 
   static UserRole? tryParse(String? value) {
     for (final role in UserRole.values) {

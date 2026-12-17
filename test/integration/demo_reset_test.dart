@@ -12,7 +12,8 @@ import 'package:istoriamed_tl/data/providers/active_account_controller.dart';
 import 'package:istoriamed_tl/data/providers/locale_controller.dart';
 import 'package:istoriamed_tl/data/repositories/app_settings_repository.dart';
 import 'package:istoriamed_tl/data/repositories/demo_reset_service.dart';
-import 'package:istoriamed_tl/data/repositories/notification_repository.dart';
+import 'package:istoriamed_tl/data/repositories/doctor_schedule_repository.dart';
+import 'package:istoriamed_tl/data/repositories/medicine_stock_repository.dart';
 import 'package:istoriamed_tl/data/repositories/user_repository.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -45,14 +46,18 @@ void main() {
   });
 
   test(
-    'reset demo menghapus data lokal dan mengembalikan seed, akun, locale',
+    'reset demo menghapus data lokal dan mengembalikan seed staf, akun, locale',
     () async {
       final users = UserRepository(appDatabase, clock: () => _fixedTime);
-      final notifications = NotificationRepository(
+      final settings = AppSettingsRepository(
         appDatabase,
         clock: () => _fixedTime,
       );
-      final settings = AppSettingsRepository(
+      final stocks = MedicineStockRepository(
+        appDatabase,
+        clock: () => _fixedTime,
+      );
+      final schedules = DoctorScheduleRepository(
         appDatabase,
         clock: () => _fixedTime,
       );
@@ -76,10 +81,19 @@ void main() {
           updatedAt: timestamp,
         ),
       );
-      final pending = (await notifications.listIncompleteByUser(
-        DemoSeedData.patient1Id,
-      )).first;
-      await notifications.markCompleted(pending.id);
+      await stocks.createStock(
+        medicineName: 'Paracetamol Lokal',
+        quantity: 10,
+        unit: 'tablet',
+        minimumQuantity: 2,
+      );
+      await schedules.createSchedule(
+        doctorId: DemoSeedData.doctorId,
+        scheduleDate: DateTime(2026, 12, 17),
+        startTime: '08:00',
+        endTime: '16:00',
+        isPresent: true,
+      );
       await account.switchToRole(UserRole.doctor);
       await locale.setLocale(const Locale('id'));
 
@@ -91,19 +105,26 @@ void main() {
       await service.resetToDemo();
 
       final allUsers = await users.findAll();
-      expect(allUsers, hasLength(6));
+      expect(allUsers, hasLength(4));
       expect(allUsers.every((user) => user.isDemo), isTrue);
+      expect(allUsers.map((user) => user.role).toSet(), <UserRole>{
+        UserRole.admin,
+        UserRole.doctor,
+        UserRole.nurse,
+        UserRole.midwife,
+      });
       expect(await users.findById('local-patient-001'), isNull);
       expect(appDatabase.isOpen, isTrue);
       final db = await appDatabase.open();
-      expect(await db.query('medical_records'), hasLength(3));
-      expect(await db.query('prescriptions'), hasLength(2));
-      expect(await db.query('notifications'), hasLength(18));
-
-      final resetNotification = await notifications.findById(pending.id);
-      expect(resetNotification, isNotNull);
-      expect(resetNotification!.isCompleted, isFalse);
-      expect(resetNotification.completedAt, isNull);
+      for (final table in <String>[
+        'medical_records',
+        'prescriptions',
+        'notifications',
+        'medicine_stocks',
+        'doctor_schedules',
+      ]) {
+        expect(await db.query(table), isEmpty, reason: table);
+      }
 
       expect(
         await settings.getActiveUserId(),
@@ -116,14 +137,14 @@ void main() {
 
       await account.load();
       await locale.load();
-      expect(account.activeUserId, DemoSeedData.patient1Id);
-      expect(account.role, UserRole.patient);
+      expect(account.activeUserId, DemoSeedData.adminId);
+      expect(account.role, UserRole.admin);
       expect(locale.locale, LocaleController.defaultLocale);
 
       // Reset berulang tetap idempotent dan tidak menggandakan seed.
       await service.resetToDemo();
-      expect(await users.findAll(), hasLength(6));
-      expect(await db.query('notifications'), hasLength(18));
+      expect(await users.findAll(), hasLength(4));
+      expect(await db.query('medicine_stocks'), isEmpty);
     },
   );
 }

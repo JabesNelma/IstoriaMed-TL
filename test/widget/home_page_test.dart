@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/app/providers/active_account_scope.dart';
 import 'package:istoriamed_tl/app/theme/app_theme.dart';
 import 'package:istoriamed_tl/data/database/app_database.dart';
-import 'package:istoriamed_tl/data/database/seed/demo_seed_data.dart';
+import '../helpers/demo_fixtures.dart';
 import 'package:istoriamed_tl/data/providers/active_account_controller.dart';
 import 'package:istoriamed_tl/features/home/home_page.dart';
 import 'package:path/path.dart' as p;
@@ -31,7 +31,8 @@ void main() {
       path: p.join(tempDir.path, AppDatabase.databaseName),
       clock: () => _seedTime,
     );
-    await appDatabase.open();
+    final seedDb = await appDatabase.open();
+    await DemoFixtures.seedLegacyDemoData(seedDb);
     controller = ActiveAccountController(database: appDatabase);
     await controller.load();
   });
@@ -133,7 +134,7 @@ void main() {
               find.byKey(const ValueKey<String>('home-checkup-facility')),
             )
             .data,
-        DemoSeedData.nurseFacility,
+        DemoFixtures.nurseFacility,
       );
 
       // Data pasien lain tidak boleh tampil di beranda akun aktif.
@@ -146,7 +147,7 @@ void main() {
   testWidgets('alergi belum diketahui dibedakan dari tidak ada alergi', (
     tester,
   ) async {
-    await controller.setActiveUser(DemoSeedData.patient2Id);
+    await controller.setActiveUser(DemoFixtures.patient2Id);
     await pumpHome(tester);
 
     expect(
@@ -179,7 +180,7 @@ void main() {
   testWidgets(
     'jalur alergi eksplisit "tidak ada alergi" berbeda dari unknown',
     (tester) async {
-      await controller.setActiveUser(DemoSeedData.patient3Id);
+      await controller.setActiveUser(DemoFixtures.patient3Id);
       await pumpHome(tester);
 
       expect(
@@ -213,7 +214,7 @@ void main() {
     expect(find.text('Paracetamol (demo)'), findsNWidgets(3));
 
     await tester.runAsync(
-      () => controller.setActiveUser(DemoSeedData.patient2Id),
+      () => controller.setActiveUser(DemoFixtures.patient2Id),
     );
     await settleAsync(tester);
 

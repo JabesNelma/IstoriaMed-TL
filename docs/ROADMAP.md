@@ -1,6 +1,6 @@
 # IstoriaMed-TL --- Roadmap Fase 1
 
-> **Rentang versi:** `v0.0.1` sampai `v0.1.2`\
+> **Rentang versi:** `v0.0.1` sampai `v0.2.0`\
 > **Target:** Flutter Android offline-first, SQLite lokal, tanpa
 > backend\
 > **Status awal:** Semua item belum dikerjakan sampai diverifikasi pada
@@ -216,6 +216,37 @@ memverifikasi tanpa menandai pekerjaan besar selesai sekaligus.
     tombol sidik jari memanggil prompt biometrik nyata, menangani gagal/batal/
     tidak tersedia dengan pesan jelas, dan fallback SIMULASI tetap memilih
     pasien demo; tidak ada penyimpanan biometrik mentah; `dart format .`,
+    `flutter analyze`, `flutter test`, dan `flutter build apk --debug` lulus.
+
+-   [x] **v0.2.0** - Role Admin Rumah Sakit dan operasional admin. Tambahkan
+    role `admin` pada model enum, `RolePolicy`, layar pemilihan role (Pasien,
+    Dokter, Perawat, Bidan, Admin) dengan akun demo admin dan lokalisasi
+    Tetum/Português/Indonesia. Admin bukan tenaga medis: tanpa tombol `+`
+    pemeriksaan SOAP dan tidak dapat menulis A/P/rekam medis. Buat shell admin
+    lima tab (Operasional/Admin, Konsultasi Hari Ini, Stok Obat, Jadwal Dokter,
+    Profil) tanpa merusak shell pasien/tenaga medis. Kemampuan admin:
+    mendaftarkan pasien baru dengan form yang sudah ada (termasuk tanpa
+    telepon, `birth_year` derivasi tanggal lahir, peringatan duplikasi);
+    mengelola stok obat lewat tabel/migration `medicine_stocks` (CRUD,
+    tambah/kurangi stok, indikator stok menipis); melihat konsultasi hari ini
+    (tanggal lokal) read-only tanpa edit/hapus; mengelola jadwal & kehadiran
+    dokter lewat `doctor_schedules` dengan filter tanggal + jam. Hapus data
+    dummy demo pasien/medis dari seeder (hanya akun staf admin/dokter/perawat/
+    bidan yang di-seed; data pasien/medis mulai kosong dan diinput lewat
+    admin; sesuaikan role selection untuk data kosong secara wajar dan
+    dokumentasikan keputusan). Update `RolePolicy` dan matriks role (pasien
+    tetap tidak bisa mengakses fitur admin/staf). Schema migration v1 ke v2
+    aman untuk database lama beserta migration tests. Perbarui `PRD.md`,
+    `docs/SCHEMA.md`, `docs/releases/v0.2.0.md`, `CHANGELOG.md`,
+    `docs/SECURITY_LIMITS.md`/`docs/KNOWN_ISSUES.md`, dan versi aplikasi
+    `0.2.0+23`. **E2E/QA:** layar role menampilkan lima role termasuk Admin;
+    memilih Admin membuka shell admin tanpa tombol `+`; admin dapat
+    mendaftarkan pasien tanpa telepon dan pasien muncul di data/konsultasi;
+    CRUD stok + tambah/kurangi + indikator menipis berfungsi; jadwal dokter
+    dapat ditambah, difilter tanggal/jam, dan ditandai hadir/tidak hadir;
+    konsultasi hari ini read-only tanpa tombol edit/hapus; seeder fresh install
+    tidak berisi pasien/medis fiktif; migration v1 ke v2 mempertahankan data
+    lama; teks admin tersedia di tiga locale; `dart format .`,
     `flutter analyze`, `flutter test`, dan `flutter build apk --debug` lulus.
 
 ## Checklist Perintah QA

@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/app/app.dart';
 import 'package:istoriamed_tl/data/providers/locale_controller.dart';
 import 'package:istoriamed_tl/data/database/app_database.dart';
-import 'package:istoriamed_tl/data/database/seed/demo_seed_data.dart';
+import '../helpers/demo_fixtures.dart';
 import 'package:istoriamed_tl/data/models/enums.dart';
 import 'package:istoriamed_tl/data/providers/active_account_controller.dart';
 import 'package:path/path.dart' as p;
@@ -27,7 +27,8 @@ void main() {
       path: p.join(tempDir.path, AppDatabase.databaseName),
       clock: () => DateTime(2026, 12, 17, 9, 0),
     );
-    await appDatabase.open();
+    final seedDb = await appDatabase.open();
+    await DemoFixtures.seedLegacyDemoData(seedDb);
     controller = ActiveAccountController(database: appDatabase);
     await controller.load();
   });
@@ -169,7 +170,7 @@ void main() {
         () => Future<void>.delayed(const Duration(milliseconds: 60)),
       );
       await tester.pumpAndSettle();
-      expect(find.text(DemoSeedData.midwifeName), findsWidgets);
+      expect(find.text(DemoFixtures.midwifeName), findsWidgets);
       expect(tester.takeException(), isNull);
 
       await tester.tap(find.byKey(const ValueKey<String>('medical-nav-home')));

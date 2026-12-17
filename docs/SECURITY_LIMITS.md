@@ -7,8 +7,11 @@
 
 ## 1. Status data dan lingkungan
 
-- Seluruh data seed (pasien, tenaga medis, pemeriksaan, resep, notifikasi)
-  bersifat **fiktif** dan memakai penanda `DEMO`.
+- Sejak v0.2.0 seeder hanya mengisi akun staf demo (`admin`, `doctor`,
+  `nurse`, `midwife`) yang **fiktif** dan memakai penanda `DEMO`. Seeder
+  tidak lagi membuat pasien, pemeriksaan, resep, atau notifikasi fiktif;
+  data pasien/medis mulai kosong dan diinput melalui halaman admin atau
+  flow tenaga medis.
 - Jangan memasukkan data pasien nyata, nama nyata, nomor telepon nyata,
   tanggal lahir nyata, atau riwayat medis nyata ke aplikasi fase 1.
 - Build demo selalu menampilkan indikator `DEMO` pada antarmuka.
@@ -33,10 +36,19 @@
 - Akun aktif disimpan lokal di `app_settings`. Ini **bukan autentikasi aman**
   dan bukan RBAC server-side; siapa pun yang memegang perangkat dapat
   mengganti akun demo pada build debug/demo.
-- Tidak ada pendaftaran mandiri sebagai dokter, perawat, atau bidan. Akun
-  tenaga medis hanya berasal dari seed demo.
+- Tidak ada pendaftaran mandiri sebagai dokter, perawat, bidan, atau admin.
+  Akun staf hanya berasal dari seed demo.
 - Perawat dan bidan hanya dapat mengisi S/O; bagian A/P dan resep
   disembunyikan serta ditolak oleh policy/repository pada fase 1.
+- Role `admin` (Admin Rumah Sakit) adalah role **non-klinis** lokal: hanya
+  dapat mendaftarkan pasien, mengelola stok obat (`medicine_stocks`),
+  mengelola jadwal/kehadiran dokter (`doctor_schedules`), dan melihat
+  konsultasi hari ini secara read-only. Admin tidak dapat menulis SOAP/A/P,
+  membuat pemeriksaan, mengubah metadata audit, atau menghapus rekam medis.
+  Pembatasan ini ditegakkan di `RolePolicy`, UI, dan repository; tetap bukan
+  RBAC aman untuk produksi karena akun aktif/role switcher tersimpan lokal.
+- Pasien tidak dapat mengakses fitur admin/staf (capability admin/staf
+  ditolak oleh `RolePolicy`; shell pasien tidak merender tab admin).
 
 ## 4. Audit trail
 
@@ -71,10 +83,10 @@
 
 - Reset data demo hanya tersedia di build debug/demo pada tab Profil dan
   memerlukan dialog konfirmasi.
-- Reset menghapus seluruh data lokal (termasuk pasien/pemeriksaan buatan
-  pengguna dan preferensi akun/locale), lalu menjalankan ulang seed fiktif
-  dalam satu transaksi dan mengembalikan akun default pasien demo serta locale
-  Tetum.
+- Reset menghapus seluruh data lokal (termasuk pasien/pemeriksaan, stok obat,
+  jadwal dokter, dan preferensi akun/locale), lalu menjalankan ulang seed
+  akun staf fiktif dalam satu transaksi dan mengembalikan akun default admin
+  demo serta locale Tetum. Data pasien/medis kembali kosong.
 - Reset tidak tersedia pada build release/production.
 
 ## 8. Kewajiban sebelum pilot dengan data nyata

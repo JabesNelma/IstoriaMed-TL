@@ -13,6 +13,7 @@ abstract final class IstoriaLabels {
       UserRole.doctor => l10n.roleDoctor,
       UserRole.nurse => l10n.roleNurse,
       UserRole.midwife => l10n.roleMidwife,
+      UserRole.admin => l10n.roleAdmin,
     };
   }
 

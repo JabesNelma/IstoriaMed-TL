@@ -1229,4 +1229,421 @@ class AppLocalizationsTet extends AppLocalizations {
   @override
   String get biometricFallbackHint =>
       'Se aparelhu/emulator la suporta impressaun fuan, uza simulasaun ho label SIMULASAUN.';
+
+  @override
+  String get roleAdmin => 'Administrador Ospitál';
+
+  @override
+  String get profileRoleSummaryAdmin =>
+      'Operasaun ospitál: rejista paziente, estoke ai-moruk, oráriu doutór, no konsulta ohin.';
+
+  @override
+  String get roleSelectionNoAccount =>
+      'Seidauk iha konta ba role ida ne\'e. Rejista paziente liu husi role Administrador.';
+
+  @override
+  String get adminTabOverview => 'Operasaun';
+
+  @override
+  String get adminTabConsultations => 'Konsulta Ohin';
+
+  @override
+  String get adminTabStock => 'Estoke Ai-moruk';
+
+  @override
+  String get adminTabSchedules => 'Oráriu Doutór';
+
+  @override
+  String get adminOverviewTitle => 'Operasaun Admin';
+
+  @override
+  String get adminOverviewSubtitle =>
+      'Jere rejistu paziente no operasaun ospitál. Admin la hakerek rekam médiku ka SOAP.';
+
+  @override
+  String get adminOverviewRegisterTitle => 'Rejista Paziente Foun';
+
+  @override
+  String get adminOverviewRegisterDescription =>
+      'Hatama paziente foun ba database lokál, inklui paziente la iha telefone.';
+
+  @override
+  String get adminOverviewRegisterButton => 'Rejista Paziente';
+
+  @override
+  String get adminOverviewPatientsNote =>
+      'Iha instalasaun foun, dadus paziente hahu mamuk. Rejista paziente liu husi butaun leten.';
+
+  @override
+  String get adminOverviewConsultationsNote =>
+      'Konsulta ohin: hare de\'it rekam médiku ne\'ebé kria ohin.';
+
+  @override
+  String get adminOverviewStockNote =>
+      'Estoke ai-moruk: aumenta, edita, ka hamenus estoke no haree indikador stok menipis.';
+
+  @override
+  String get adminOverviewSchedulesNote =>
+      'Oráriu doutór: hatama oráriu no marka hadir ka la hadir.';
+
+  @override
+  String get adminConsultationsTitle => 'Konsulta Ohin';
+
+  @override
+  String get adminConsultationsSubtitle =>
+      'Lista konsulta ne\'ebé rejista ohin (data lokál). Hare de\'it — admin la bele muda ka hamoos rekam médiku.';
+
+  @override
+  String get adminConsultationsLoading => 'Karega konsulta ohin...';
+
+  @override
+  String get adminConsultationsError =>
+      'Konsulta ohin fui karega husi database lokál.';
+
+  @override
+  String get adminConsultationsEmptyTitle => 'Seidauk iha konsulta ohin';
+
+  @override
+  String get adminConsultationsEmptyMessage =>
+      'Rekam médiku ne\'ebé kria ohin sei mosu iha ne\'e.';
+
+  @override
+  String adminConsultationsCount(int count) {
+    return '$count konsulta ohin';
+  }
+
+  @override
+  String get adminConsultationPatientLabel => 'Paziente';
+
+  @override
+  String get adminConsultationExaminerLabel => 'Doutór/Pemeriksa';
+
+  @override
+  String get adminConsultationTimeLabel => 'Oras';
+
+  @override
+  String get adminConsultationComplaintLabel => 'Keluhan';
+
+  @override
+  String get adminConsultationDiagnosisLabel => 'Diagnóstiku';
+
+  @override
+  String get adminConsultationFacilityLabel => 'Fasilidade';
+
+  @override
+  String adminConsultationsDateLabel(String date) {
+    return 'Data ohin: $date';
+  }
+
+  @override
+  String get adminStockTitle => 'Estoke Ai-moruk';
+
+  @override
+  String get adminStockSubtitle =>
+      'Jere estoke ai-moruk ospitál no haree indikador stok menipis.';
+
+  @override
+  String get adminStockLoading => 'Karega estoke ai-moruk...';
+
+  @override
+  String get adminStockError =>
+      'Estoke ai-moruk fui karega husi database lokál.';
+
+  @override
+  String get adminStockEmptyTitle => 'Seidauk iha estoke ai-moruk';
+
+  @override
+  String get adminStockEmptyMessage =>
+      'Hatama ai-moruk foun atu hahu jere estoke.';
+
+  @override
+  String get adminStockAddButton => 'Aumenta Ai-moruk';
+
+  @override
+  String get adminStockAddSemantics => 'Aumenta ai-moruk foun';
+
+  @override
+  String get adminStockDialogAddTitle => 'Aumenta Ai-moruk';
+
+  @override
+  String get adminStockDialogEditTitle => 'Edita Ai-moruk';
+
+  @override
+  String get adminStockNameLabel => 'Naran ai-moruk *';
+
+  @override
+  String get adminStockNameHint => 'Ez: Paracetamol';
+
+  @override
+  String get adminStockQuantityLabel => 'Kuantidade stok *';
+
+  @override
+  String get adminStockUnitLabel => 'Unidade *';
+
+  @override
+  String get adminStockUnitHint => 'Ez: tablete, frasku';
+
+  @override
+  String get adminStockMinimumLabel => 'Batas mínimu *';
+
+  @override
+  String get adminStockSave => 'Rai';
+
+  @override
+  String get adminStockLowBadge => 'Stok menipis';
+
+  @override
+  String get adminStockNormalBadge => 'Stok seguru';
+
+  @override
+  String adminStockQuantityValue(int quantity, String unit) {
+    return '$quantity $unit';
+  }
+
+  @override
+  String adminStockMinimumValue(int minimum, String unit) {
+    return 'Mín. $minimum $unit';
+  }
+
+  @override
+  String get adminStockIncrease => 'Aumenta stok';
+
+  @override
+  String get adminStockDecrease => 'Hamenus stok';
+
+  @override
+  String get adminStockEdit => 'Edita ai-moruk';
+
+  @override
+  String get adminStockDelete => 'Hamoos ai-moruk';
+
+  @override
+  String adminStockIncreaseSemantics(String name) {
+    return 'Aumenta stok $name';
+  }
+
+  @override
+  String adminStockDecreaseSemantics(String name) {
+    return 'Hamenus stok $name';
+  }
+
+  @override
+  String adminStockEditSemantics(String name) {
+    return 'Edita ai-moruk $name';
+  }
+
+  @override
+  String adminStockDeleteSemantics(String name) {
+    return 'Hamoos ai-moruk $name';
+  }
+
+  @override
+  String get adminStockDeleteTitle => 'Hamoos ai-moruk?';
+
+  @override
+  String adminStockDeleteMessage(String name) {
+    return 'Ai-moruk $name sei hamoos husi estoke. Asaun ida ne\'e la bele fila fali.';
+  }
+
+  @override
+  String get adminStockDeleteConfirm => 'Hamoos';
+
+  @override
+  String get adminStockValidationName => 'Naran ai-moruk obrigatóriu';
+
+  @override
+  String get adminStockValidationQuantity =>
+      'Kuantidade tenke númeru inteiru 0 ka liu';
+
+  @override
+  String get adminStockValidationUnit => 'Unidade obrigatória';
+
+  @override
+  String get adminStockValidationMinimum =>
+      'Batas mínimu tenke númeru inteiru 0 ka liu';
+
+  @override
+  String get adminStockSaveError => 'Estoke fui rai ba database lokál.';
+
+  @override
+  String get adminStockDeleteError => 'Estoke fui hamoos husi database lokál.';
+
+  @override
+  String get adminStockAdjustError => 'Kuantidade estoke fui muda.';
+
+  @override
+  String adminStockCreatedSuccess(String name) {
+    return 'Ai-moruk $name rai ona.';
+  }
+
+  @override
+  String adminStockUpdatedSuccess(String name) {
+    return 'Ai-moruk $name update ona.';
+  }
+
+  @override
+  String adminStockDeletedSuccess(String name) {
+    return 'Ai-moruk $name hamoos ona.';
+  }
+
+  @override
+  String get adminStockInsufficientMessage => 'Stok la naton atu hamenus.';
+
+  @override
+  String get adminSchedulesTitle => 'Oráriu Doutór';
+
+  @override
+  String get adminSchedulesSubtitle =>
+      'Jere oráriu no hadir doutór. Filtra data no oras atu haree doutór ne\'ebé serbisu ka la hadir.';
+
+  @override
+  String get adminSchedulesFilterTitle => 'Filtra data no oras';
+
+  @override
+  String get adminSchedulesDateLabel => 'Data';
+
+  @override
+  String get adminSchedulesTimeLabel => 'Oras';
+
+  @override
+  String get adminSchedulesPickDate => 'Hili data oráriu';
+
+  @override
+  String get adminSchedulesPickTime => 'Hili oras filtru';
+
+  @override
+  String get adminSchedulesLoading => 'Karega oráriu doutór...';
+
+  @override
+  String get adminSchedulesError =>
+      'Oráriu doutór fui karega husi database lokál.';
+
+  @override
+  String get adminSchedulesEmptyTitle => 'Laiha oráriu doutór';
+
+  @override
+  String get adminSchedulesEmptyMessage =>
+      'Seidauk iha oráriu doutór ba data no oras ne\'e.';
+
+  @override
+  String adminSchedulesCount(int count) {
+    return '$count oráriu';
+  }
+
+  @override
+  String adminSchedulesListHeading(String date, String time) {
+    return 'Oráriu ativu $date oras $time';
+  }
+
+  @override
+  String get adminSchedulesAddButton => 'Aumenta Oráriu';
+
+  @override
+  String get adminSchedulesDialogAddTitle => 'Aumenta Oráriu Doutór';
+
+  @override
+  String get adminSchedulesDialogEditTitle => 'Edita Oráriu Doutór';
+
+  @override
+  String get adminSchedulesDoctorLabel => 'Doutór *';
+
+  @override
+  String get adminSchedulesStartTimeLabel => 'Oras hahu (HH:mm) *';
+
+  @override
+  String get adminSchedulesEndTimeLabel => 'Oras remata (HH:mm) *';
+
+  @override
+  String get adminSchedulesPresentLabel => 'Hadir';
+
+  @override
+  String get adminSchedulesPresentYes => 'Hadir';
+
+  @override
+  String get adminSchedulesPresentNo => 'La hadir';
+
+  @override
+  String get adminSchedulesSave => 'Rai';
+
+  @override
+  String get adminSchedulesPresentBadge => 'Hadir';
+
+  @override
+  String get adminSchedulesAbsentBadge => 'La hadir / absen';
+
+  @override
+  String adminSchedulesShiftValue(String start, String end) {
+    return '$start–$end';
+  }
+
+  @override
+  String get adminSchedulesDelete => 'Hamoos oráriu';
+
+  @override
+  String get adminSchedulesDeleteTitle => 'Hamoos oráriu?';
+
+  @override
+  String adminSchedulesDeleteMessage(String name) {
+    return 'Oráriu $name sei hamoos. Asaun ida ne\'e la bele fila fali.';
+  }
+
+  @override
+  String get adminSchedulesDeleteConfirm => 'Hamoos';
+
+  @override
+  String get adminSchedulesMarkPresent => 'Marka hadir';
+
+  @override
+  String get adminSchedulesMarkAbsent => 'Marka la hadir';
+
+  @override
+  String adminSchedulesAttendanceSemantics(String name, String status) {
+    return '$name: $status';
+  }
+
+  @override
+  String get adminSchedulesValidationDoctor => 'Doutór obrigatóriu';
+
+  @override
+  String get adminSchedulesValidationTime => 'Oras tenke formatu HH:mm';
+
+  @override
+  String get adminSchedulesValidationStartEnd =>
+      'Oras hahu tenke antes oras remata';
+
+  @override
+  String get adminSchedulesNoDoctors => 'Seidauk iha akun doutór.';
+
+  @override
+  String get adminSchedulesSaveError => 'Oráriu fui rai ba database lokál.';
+
+  @override
+  String get adminSchedulesDeleteError =>
+      'Oráriu fui hamoos husi database lokál.';
+
+  @override
+  String get adminSchedulesAttendanceError => 'Estadu hadir fui update.';
+
+  @override
+  String adminSchedulesSavedSuccess(String name) {
+    return 'Oráriu $name rai ona.';
+  }
+
+  @override
+  String get adminSchedulesDeletedSuccess => 'Oráriu hamoos ona.';
+
+  @override
+  String adminSchedulesAttendanceUpdated(String name, String status) {
+    return '$name: $status';
+  }
+
+  @override
+  String adminSchedulesDeleteSemantics(String name) {
+    return 'Hamoos oráriu $name';
+  }
+
+  @override
+  String adminSchedulesEditSemantics(String name) {
+    return 'Edita oráriu $name';
+  }
 }

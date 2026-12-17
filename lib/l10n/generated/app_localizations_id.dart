@@ -699,7 +699,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get registrationDeniedMessage =>
-      'Pendaftaran pasien baru hanya tersedia untuk dokter, perawat, dan bidan.';
+      'Pendaftaran pasien baru hanya tersedia untuk dokter, perawat, bidan, dan admin rumah sakit.';
 
   @override
   String get registrationIntro =>
@@ -1238,4 +1238,423 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get biometricFallbackHint =>
       'Jika perangkat/emulator tidak mendukung sidik jari, gunakan simulasi berlabel SIMULASI.';
+
+  @override
+  String get roleAdmin => 'Admin Rumah Sakit';
+
+  @override
+  String get profileRoleSummaryAdmin =>
+      'Operasional rumah sakit: daftar pasien, stok obat, jadwal dokter, dan konsultasi hari ini.';
+
+  @override
+  String get roleSelectionNoAccount =>
+      'Belum ada akun untuk role ini. Daftarkan pasien terlebih dahulu melalui role Admin.';
+
+  @override
+  String get adminTabOverview => 'Operasional';
+
+  @override
+  String get adminTabConsultations => 'Konsultasi Hari Ini';
+
+  @override
+  String get adminTabStock => 'Stok Obat';
+
+  @override
+  String get adminTabSchedules => 'Jadwal Dokter';
+
+  @override
+  String get adminOverviewTitle => 'Operasional Admin';
+
+  @override
+  String get adminOverviewSubtitle =>
+      'Kelola pendaftaran pasien dan operasional rumah sakit. Admin tidak menulis rekam medis atau SOAP.';
+
+  @override
+  String get adminOverviewRegisterTitle => 'Daftarkan Pasien Baru';
+
+  @override
+  String get adminOverviewRegisterDescription =>
+      'Tambahkan pasien baru ke database lokal, termasuk pasien tanpa telepon.';
+
+  @override
+  String get adminOverviewRegisterButton => 'Daftarkan Pasien';
+
+  @override
+  String get adminOverviewPatientsNote =>
+      'Pada instalasi baru, data pasien mulai kosong. Daftarkan pasien melalui tombol di atas.';
+
+  @override
+  String get adminOverviewConsultationsNote =>
+      'Konsultasi hari ini: lihat saja rekam medis yang dibuat hari ini.';
+
+  @override
+  String get adminOverviewStockNote =>
+      'Stok obat: tambah, edit, atau kurangi stok dan lihat indikator stok menipis.';
+
+  @override
+  String get adminOverviewSchedulesNote =>
+      'Jadwal dokter: atur jadwal dan tandai hadir atau tidak hadir.';
+
+  @override
+  String get adminConsultationsTitle => 'Konsultasi Hari Ini';
+
+  @override
+  String get adminConsultationsSubtitle =>
+      'Daftar konsultasi yang dicatat hari ini (tanggal lokal). Hanya baca — admin tidak dapat mengubah atau menghapus rekam medis.';
+
+  @override
+  String get adminConsultationsLoading => 'Memuat konsultasi hari ini...';
+
+  @override
+  String get adminConsultationsError =>
+      'Gagal memuat konsultasi hari ini dari database lokal.';
+
+  @override
+  String get adminConsultationsEmptyTitle => 'Belum ada konsultasi hari ini';
+
+  @override
+  String get adminConsultationsEmptyMessage =>
+      'Rekam medis yang dibuat hari ini akan tampil di sini.';
+
+  @override
+  String adminConsultationsCount(int count) {
+    return '$count konsultasi hari ini';
+  }
+
+  @override
+  String get adminConsultationPatientLabel => 'Pasien';
+
+  @override
+  String get adminConsultationExaminerLabel => 'Dokter/Pemeriksa';
+
+  @override
+  String get adminConsultationTimeLabel => 'Waktu';
+
+  @override
+  String get adminConsultationComplaintLabel => 'Keluhan';
+
+  @override
+  String get adminConsultationDiagnosisLabel => 'Diagnosis';
+
+  @override
+  String get adminConsultationFacilityLabel => 'Fasilitas';
+
+  @override
+  String adminConsultationsDateLabel(String date) {
+    return 'Tanggal hari ini: $date';
+  }
+
+  @override
+  String get adminStockTitle => 'Stok Obat';
+
+  @override
+  String get adminStockSubtitle =>
+      'Kelola stok obat rumah sakit dan lihat indikator stok menipis.';
+
+  @override
+  String get adminStockLoading => 'Memuat stok obat...';
+
+  @override
+  String get adminStockError => 'Gagal memuat stok obat dari database lokal.';
+
+  @override
+  String get adminStockEmptyTitle => 'Belum ada stok obat';
+
+  @override
+  String get adminStockEmptyMessage =>
+      'Tambahkan obat baru untuk mulai mengelola stok.';
+
+  @override
+  String get adminStockAddButton => 'Tambah Obat';
+
+  @override
+  String get adminStockAddSemantics => 'Tambah obat baru';
+
+  @override
+  String get adminStockDialogAddTitle => 'Tambah Obat';
+
+  @override
+  String get adminStockDialogEditTitle => 'Edit Obat';
+
+  @override
+  String get adminStockNameLabel => 'Nama obat *';
+
+  @override
+  String get adminStockNameHint => 'Contoh: Paracetamol';
+
+  @override
+  String get adminStockQuantityLabel => 'Jumlah stok *';
+
+  @override
+  String get adminStockUnitLabel => 'Satuan *';
+
+  @override
+  String get adminStockUnitHint => 'Contoh: tablet, botol';
+
+  @override
+  String get adminStockMinimumLabel => 'Batas minimum *';
+
+  @override
+  String get adminStockSave => 'Simpan';
+
+  @override
+  String get adminStockLowBadge => 'Stok menipis';
+
+  @override
+  String get adminStockNormalBadge => 'Stok aman';
+
+  @override
+  String adminStockQuantityValue(int quantity, String unit) {
+    return '$quantity $unit';
+  }
+
+  @override
+  String adminStockMinimumValue(int minimum, String unit) {
+    return 'Min. $minimum $unit';
+  }
+
+  @override
+  String get adminStockIncrease => 'Tambah stok';
+
+  @override
+  String get adminStockDecrease => 'Kurangi stok';
+
+  @override
+  String get adminStockEdit => 'Edit obat';
+
+  @override
+  String get adminStockDelete => 'Hapus obat';
+
+  @override
+  String adminStockIncreaseSemantics(String name) {
+    return 'Tambah stok $name';
+  }
+
+  @override
+  String adminStockDecreaseSemantics(String name) {
+    return 'Kurangi stok $name';
+  }
+
+  @override
+  String adminStockEditSemantics(String name) {
+    return 'Edit obat $name';
+  }
+
+  @override
+  String adminStockDeleteSemantics(String name) {
+    return 'Hapus obat $name';
+  }
+
+  @override
+  String get adminStockDeleteTitle => 'Hapus obat?';
+
+  @override
+  String adminStockDeleteMessage(String name) {
+    return 'Obat $name akan dihapus dari stok. Tindakan ini tidak dapat dibatalkan.';
+  }
+
+  @override
+  String get adminStockDeleteConfirm => 'Hapus';
+
+  @override
+  String get adminStockValidationName => 'Nama obat wajib diisi';
+
+  @override
+  String get adminStockValidationQuantity =>
+      'Jumlah stok harus bilangan bulat 0 atau lebih';
+
+  @override
+  String get adminStockValidationUnit => 'Satuan wajib diisi';
+
+  @override
+  String get adminStockValidationMinimum =>
+      'Batas minimum harus bilangan bulat 0 atau lebih';
+
+  @override
+  String get adminStockSaveError => 'Stok gagal disimpan ke database lokal.';
+
+  @override
+  String get adminStockDeleteError => 'Stok gagal dihapus dari database lokal.';
+
+  @override
+  String get adminStockAdjustError => 'Jumlah stok gagal diubah.';
+
+  @override
+  String adminStockCreatedSuccess(String name) {
+    return 'Obat $name disimpan.';
+  }
+
+  @override
+  String adminStockUpdatedSuccess(String name) {
+    return 'Obat $name diperbarui.';
+  }
+
+  @override
+  String adminStockDeletedSuccess(String name) {
+    return 'Obat $name dihapus.';
+  }
+
+  @override
+  String get adminStockInsufficientMessage =>
+      'Stok tidak mencukupi untuk dikurangi.';
+
+  @override
+  String get adminSchedulesTitle => 'Jadwal Dokter';
+
+  @override
+  String get adminSchedulesSubtitle =>
+      'Kelola jadwal dan kehadiran dokter. Filter tanggal dan jam untuk melihat dokter yang bertugas atau tidak hadir.';
+
+  @override
+  String get adminSchedulesFilterTitle => 'Filter tanggal dan jam';
+
+  @override
+  String get adminSchedulesDateLabel => 'Tanggal';
+
+  @override
+  String get adminSchedulesTimeLabel => 'Jam';
+
+  @override
+  String get adminSchedulesPickDate => 'Pilih tanggal jadwal';
+
+  @override
+  String get adminSchedulesPickTime => 'Pilih jam filter';
+
+  @override
+  String get adminSchedulesLoading => 'Memuat jadwal dokter...';
+
+  @override
+  String get adminSchedulesError =>
+      'Gagal memuat jadwal dokter dari database lokal.';
+
+  @override
+  String get adminSchedulesEmptyTitle => 'Belum ada jadwal dokter';
+
+  @override
+  String get adminSchedulesEmptyMessage =>
+      'Belum ada jadwal dokter untuk tanggal dan jam ini.';
+
+  @override
+  String adminSchedulesCount(int count) {
+    return '$count jadwal';
+  }
+
+  @override
+  String adminSchedulesListHeading(String date, String time) {
+    return 'Jadwal aktif $date pukul $time';
+  }
+
+  @override
+  String get adminSchedulesAddButton => 'Tambah Jadwal';
+
+  @override
+  String get adminSchedulesDialogAddTitle => 'Tambah Jadwal Dokter';
+
+  @override
+  String get adminSchedulesDialogEditTitle => 'Edit Jadwal Dokter';
+
+  @override
+  String get adminSchedulesDoctorLabel => 'Dokter *';
+
+  @override
+  String get adminSchedulesStartTimeLabel => 'Jam mulai (HH:mm) *';
+
+  @override
+  String get adminSchedulesEndTimeLabel => 'Jam selesai (HH:mm) *';
+
+  @override
+  String get adminSchedulesPresentLabel => 'Hadir';
+
+  @override
+  String get adminSchedulesPresentYes => 'Hadir';
+
+  @override
+  String get adminSchedulesPresentNo => 'Tidak hadir';
+
+  @override
+  String get adminSchedulesSave => 'Simpan';
+
+  @override
+  String get adminSchedulesPresentBadge => 'Hadir';
+
+  @override
+  String get adminSchedulesAbsentBadge => 'Tidak hadir / absen';
+
+  @override
+  String adminSchedulesShiftValue(String start, String end) {
+    return '$start–$end';
+  }
+
+  @override
+  String get adminSchedulesDelete => 'Hapus jadwal';
+
+  @override
+  String get adminSchedulesDeleteTitle => 'Hapus jadwal?';
+
+  @override
+  String adminSchedulesDeleteMessage(String name) {
+    return 'Jadwal $name akan dihapus. Tindakan ini tidak dapat dibatalkan.';
+  }
+
+  @override
+  String get adminSchedulesDeleteConfirm => 'Hapus';
+
+  @override
+  String get adminSchedulesMarkPresent => 'Tandai hadir';
+
+  @override
+  String get adminSchedulesMarkAbsent => 'Tandai tidak hadir';
+
+  @override
+  String adminSchedulesAttendanceSemantics(String name, String status) {
+    return '$name: $status';
+  }
+
+  @override
+  String get adminSchedulesValidationDoctor => 'Dokter wajib dipilih';
+
+  @override
+  String get adminSchedulesValidationTime => 'Jam harus berformat HH:mm';
+
+  @override
+  String get adminSchedulesValidationStartEnd =>
+      'Jam mulai harus lebih awal dari jam selesai';
+
+  @override
+  String get adminSchedulesNoDoctors => 'Belum ada akun dokter.';
+
+  @override
+  String get adminSchedulesSaveError =>
+      'Jadwal gagal disimpan ke database lokal.';
+
+  @override
+  String get adminSchedulesDeleteError =>
+      'Jadwal gagal dihapus dari database lokal.';
+
+  @override
+  String get adminSchedulesAttendanceError =>
+      'Status kehadiran gagal diperbarui.';
+
+  @override
+  String adminSchedulesSavedSuccess(String name) {
+    return 'Jadwal $name disimpan.';
+  }
+
+  @override
+  String get adminSchedulesDeletedSuccess => 'Jadwal dihapus.';
+
+  @override
+  String adminSchedulesAttendanceUpdated(String name, String status) {
+    return '$name: $status';
+  }
+
+  @override
+  String adminSchedulesDeleteSemantics(String name) {
+    return 'Hapus jadwal $name';
+  }
+
+  @override
+  String adminSchedulesEditSemantics(String name) {
+    return 'Edit jadwal $name';
+  }
 }

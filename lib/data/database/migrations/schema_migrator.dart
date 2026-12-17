@@ -5,8 +5,8 @@ typedef SchemaMigration = Future<void> Function(Database db);
 
 /// Menjalankan migration schema secara berurutan berdasarkan versi target.
 ///
-/// Versi schema v1 adalah baseline fase 1 sehingga registry produksi saat ini
-/// kosong. Runner ini tetap diuji dengan migration sintetis agar penambahan
+/// Versi schema v1 adalah baseline fase 1. Migration produksi dimulai pada
+/// versi 2; runner ini juga diuji dengan migration sintetis agar penambahan
 /// versi berikutnya aman dan terverifikasi.
 class SchemaMigrator {
   const SchemaMigrator(this.migrations);

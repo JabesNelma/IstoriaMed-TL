@@ -45,6 +45,11 @@ docs/
   pendaftaran pasien tanpa telepon, ringkasan pra-pemeriksaan + biometrik mock,
   form SOAP sesuai role (perawat/bidan hanya S/O), penyimpanan atomik dengan
   audit immutable di level aplikasi/repository.
+- Admin Rumah Sakit (v0.2.0): shell admin non-klinis untuk mendaftarkan
+  pasien, mengelola stok obat (indikator stok menipis), mengatur jadwal &
+  kehadiran dokter dengan filter tanggal/jam, dan melihat konsultasi hari ini
+  secara read-only. Seeder hanya membuat akun staf demo (admin/dokter/
+  perawat/bidan); data pasien/medis mulai kosong dan diinput lewat admin.
 - Tiga bahasa: Tetum (default), Português, Indonesia, dapat diganti tanpa
   restart dan tersimpan setelah restart.
 - Offline-first, local-only: SQLite lokal, tanpa backend/API/izin jaringan.
@@ -77,6 +82,7 @@ internet untuk alur inti aplikasi.
 - [docs/PHASE1_ACCEPTANCE_MATRIX.md](docs/PHASE1_ACCEPTANCE_MATRIX.md) — Pemetaan acceptance criteria ke test
 - [docs/SECURITY_LIMITS.md](docs/SECURITY_LIMITS.md) — Batasan keamanan dan privasi fase 1
 - [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) — Known issues dan risiko fase 1
+- [docs/releases/v0.2.0.md](docs/releases/v0.2.0.md) — Laporan rilis v0.2.0 (role Admin Rumah Sakit)
 - [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md) — Laporan release candidate lokal v0.1.0
 - [docs/BASELINE_AUDIT.md](docs/BASELINE_AUDIT.md) — Hasil audit baseline v0.0.1
 - [CHANGELOG.md](CHANGELOG.md) — Catatan perubahan per versi

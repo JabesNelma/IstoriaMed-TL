@@ -121,18 +121,19 @@ void main() {
   }
 
   test(
-    'database baru dibuat dengan nama stabil dan schema version 1',
+    'database baru dibuat dengan nama stabil dan schema version 2',
     () async {
       expect(AppConstants.databaseName, 'istoriamed_tl.db');
       expect(File(dbPath).existsSync(), isTrue);
 
-      expect(await db.getVersion(), 1);
+      expect(await db.getVersion(), DatabaseSchema.version);
+      expect(await db.getVersion(), 2);
       final rows = await db.rawQuery('PRAGMA user_version');
-      expect(rows.single['user_version'], 1);
+      expect(rows.single['user_version'], 2);
     },
   );
 
-  test('semua tabel dan kolom schema v1 tersedia', () async {
+  test('semua tabel dan kolom schema v2 tersedia', () async {
     final tableRows = await db.rawQuery(
       "SELECT name FROM sqlite_master WHERE type = 'table' "
       "AND name NOT LIKE 'sqlite_%'",
@@ -206,6 +207,23 @@ void main() {
         'created_at',
       ],
       'app_settings': <String>['setting_key', 'setting_value', 'updated_at'],
+      'medicine_stocks': <String>[
+        'id',
+        'medicine_name',
+        'quantity',
+        'unit',
+        'minimum_quantity',
+        'updated_at',
+      ],
+      'doctor_schedules': <String>[
+        'id',
+        'doctor_id',
+        'schedule_date',
+        'start_time',
+        'end_time',
+        'is_present',
+        'updated_at',
+      ],
     };
 
     for (final entry in expectedColumns.entries) {
@@ -241,6 +259,9 @@ void main() {
         'idx_notifications_user_schedule',
         'idx_notifications_user_status',
         'idx_notifications_type',
+        'idx_medicine_stocks_name',
+        'idx_doctor_schedules_date',
+        'idx_doctor_schedules_doctor_date',
       ]),
     );
 
@@ -372,7 +393,7 @@ void main() {
     addTearDown(reopened.close);
     final reopenedDb = await reopened.open();
 
-    expect(await reopenedDb.getVersion(), 1);
+    expect(await reopenedDb.getVersion(), DatabaseSchema.version);
     final pragma = await reopenedDb.rawQuery('PRAGMA foreign_keys');
     expect(pragma.single['foreign_keys'], 1);
 
@@ -435,8 +456,22 @@ void main() {
 
   test('constraint CHECK penting menolak data invalid', () async {
     await expectLater(
-      db.insert('users', _userRow(role: 'admin')),
+      db.insert('users', _userRow(role: 'superadmin')),
       throwsA(isA<DatabaseException>()),
+    );
+    await db.insert('users', _userRow(id: 'user-admin-valid', role: 'admin'));
+    expect(
+      await db.query(
+        'users',
+        where: 'id = ?',
+        whereArgs: <Object?>['user-admin-valid'],
+      ),
+      hasLength(1),
+    );
+    await db.delete(
+      'users',
+      where: 'id = ?',
+      whereArgs: <Object?>['user-admin-valid'],
     );
     await expectLater(
       db.insert('users', _userRow(gender: 'invalid')),

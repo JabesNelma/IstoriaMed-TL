@@ -105,7 +105,8 @@ class ProfileHeader extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   if (user.isDemo) const DemoBadge(),
-                  if (user.role.isMedicalStaff) _RoleBadge(role: user.role),
+                  if (user.role != UserRole.patient)
+                    _RoleBadge(role: user.role),
                 ],
               ),
             ],
@@ -126,6 +127,7 @@ class _RoleBadge extends StatelessWidget {
       UserRole.doctor => Icons.medical_services_outlined,
       UserRole.nurse => Icons.health_and_safety_outlined,
       UserRole.midwife => Icons.favorite_border,
+      UserRole.admin => Icons.admin_panel_settings_outlined,
       UserRole.patient => Icons.person_outline,
     };
   }

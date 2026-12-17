@@ -11,7 +11,8 @@ import '../../data/repositories/user_repository.dart';
 class MockBiometricIdentifier {
   const MockBiometricIdentifier({this.demoToken = defaultDemoToken});
 
-  /// Token dummy yang dipetakan ke `demo-patient-001` pada seeder demo.
+  /// Token dummy yang dipetakan ke pasien demo fixture (`demo-patient-001`).
+  /// Seeder produksi v0.2.0 tidak lagi membuat pasien fiktif.
   static const String defaultDemoToken = 'demo-fingerprint-patient-001';
 
   final String demoToken;

@@ -6,7 +6,7 @@ import 'package:istoriamed_tl/app/app.dart';
 import 'package:istoriamed_tl/app/localization/l10n.dart';
 import 'package:istoriamed_tl/app/shell/app_tab.dart';
 import 'package:istoriamed_tl/data/database/app_database.dart';
-import 'package:istoriamed_tl/data/database/seed/demo_seed_data.dart';
+import '../helpers/demo_fixtures.dart';
 import 'package:istoriamed_tl/data/models/enums.dart';
 import 'package:istoriamed_tl/data/providers/active_account_controller.dart';
 import 'package:istoriamed_tl/data/providers/locale_controller.dart';
@@ -32,7 +32,8 @@ void main() {
       path: p.join(tempDir.path, AppDatabase.databaseName),
       clock: () => DateTime(2026, 12, 17, 9, 0),
     );
-    await appDatabase.open();
+    final seedDb = await appDatabase.open();
+    await DemoFixtures.seedLegacyDemoData(seedDb);
     controller = ActiveAccountController(database: appDatabase);
     await controller.load();
     localeController = LocaleController(initialLocale: const Locale('tet'));
@@ -156,7 +157,7 @@ void main() {
       await expectNoOverflow(tester, 'kembali dari pendaftaran pada $size');
 
       final resultCard = find.byKey(
-        ValueKey<String>('patient-result-${DemoSeedData.patient1Id}'),
+        ValueKey<String>('patient-result-${DemoFixtures.patient1Id}'),
       );
       await tester.ensureVisible(resultCard);
       await tester.tap(resultCard);

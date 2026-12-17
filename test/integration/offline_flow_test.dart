@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/data/database/app_database.dart';
-import 'package:istoriamed_tl/data/database/seed/demo_seed_data.dart';
+import '../helpers/demo_fixtures.dart';
 import 'package:istoriamed_tl/data/models/enums.dart';
 import 'package:istoriamed_tl/data/providers/active_account_controller.dart';
 import 'package:istoriamed_tl/data/repositories/examination_repository.dart';
@@ -38,29 +38,30 @@ void main() {
       );
 
       var database = openDatabase();
-      await database.open();
+      final db = await database.open();
+      await DemoFixtures.seedLegacyDemoData(db, now: clock);
       final controller = ActiveAccountController(database: database);
       await controller.load();
-      expect(controller.activeUserId, DemoSeedData.patient1Id);
+      expect(controller.activeUserId, DemoFixtures.patient1Id);
       expect(controller.role, UserRole.patient);
 
       // Alur pasien: Beranda, Istoria, dan Notifikasi.
       final home = await HomeRepository(
         database,
         clock: () => clock,
-      ).loadSummaryForPatient(DemoSeedData.patient1Id);
+      ).loadSummaryForPatient(DemoFixtures.patient1Id);
       expect(home.medicationDoses, isNotEmpty);
       final timeline = await IstoriaRepository(
         database,
-      ).loadTimelineForPatient(DemoSeedData.patient1Id);
+      ).loadTimelineForPatient(DemoFixtures.patient1Id);
       expect(timeline, isNotEmpty);
       await ReminderScheduler(
         database,
         clock: () => clock,
-      ).ensureScheduledForPatient(DemoSeedData.patient1Id);
+      ).ensureScheduledForPatient(DemoFixtures.patient1Id);
       final notifications = await NotificationRepository(
         database,
-      ).listByUser(DemoSeedData.patient1Id);
+      ).listByUser(DemoFixtures.patient1Id);
       expect(notifications, isNotEmpty);
       await NotificationRepository(
         database,
@@ -71,9 +72,9 @@ void main() {
       // telepon, lalu simpan pemeriksaan.
       await controller.switchToRole(UserRole.doctor);
       final users = UserRepository(database);
-      final doctor = await users.requireById(DemoSeedData.doctorId);
+      final doctor = await users.requireById(DemoFixtures.doctorId);
       final found = await users.searchPatients(query: 'maria');
-      expect(found.map((u) => u.id), contains(DemoSeedData.patient1Id));
+      expect(found.map((u) => u.id), contains(DemoFixtures.patient1Id));
 
       final patient = await users.registerPatient(
         fullName: 'Pasien Offline Demo',

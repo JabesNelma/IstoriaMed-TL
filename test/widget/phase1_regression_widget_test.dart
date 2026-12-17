@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/app/app.dart';
 import 'package:istoriamed_tl/data/database/app_database.dart';
-import 'package:istoriamed_tl/data/database/seed/demo_seed_data.dart';
+import '../helpers/demo_fixtures.dart';
 import 'package:istoriamed_tl/data/models/enums.dart';
 import 'package:istoriamed_tl/data/providers/active_account_controller.dart';
 import 'package:istoriamed_tl/data/providers/locale_controller.dart';
@@ -42,13 +42,24 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<AppDatabase> launchData(WidgetTester tester) async {
+  Future<AppDatabase> launchData(
+    WidgetTester tester, {
+    bool seedFixtures = true,
+  }) async {
     final database = AppDatabase(
       factory: databaseFactoryFfiNoIsolate,
       path: dbPath,
       clock: () => DateTime(2026, 12, 17, 9, 0),
     );
-    await tester.runAsync(database.open);
+    await tester.runAsync(() async {
+      final db = await database.open();
+      if (seedFixtures) {
+        await DemoFixtures.seedLegacyDemoData(
+          db,
+          now: DateTime(2026, 12, 17, 9),
+        );
+      }
+    });
     return database;
   }
 
@@ -73,7 +84,7 @@ void main() {
     await settle(tester);
 
     // Cold start pertama: akun pasien default, locale Tetum, tanpa tombol +.
-    expect(account.activeUserId, DemoSeedData.patient1Id);
+    expect(account.activeUserId, DemoFixtures.patient1Id);
     expect(locale.locale, const Locale('tet'));
     expect(
       find.byKey(const ValueKey<String>('medical-exam-button')),
@@ -141,7 +152,7 @@ void main() {
     await settle(tester);
 
     expect(account.role, UserRole.doctor);
-    expect(account.activeUserId, DemoSeedData.doctorId);
+    expect(account.activeUserId, DemoFixtures.doctorId);
     expect(
       find.byKey(const ValueKey<String>('medical-exam-button')),
       findsOneWidget,
@@ -161,7 +172,7 @@ void main() {
     });
 
     // Cold start ulang dari file database yang sama.
-    final reopenedDatabase = await launchData(tester);
+    final reopenedDatabase = await launchData(tester, seedFixtures: false);
     addTearDown(() async {
       if (reopenedDatabase.isOpen) {
         await reopenedDatabase.close();
@@ -188,7 +199,7 @@ void main() {
 
     expect(reopenedLocale.locale, const Locale('id'));
     expect(reopenedAccount.role, UserRole.doctor);
-    expect(reopenedAccount.activeUserId, DemoSeedData.doctorId);
+    expect(reopenedAccount.activeUserId, DemoFixtures.doctorId);
     expect(
       find.byKey(const ValueKey<String>('medical-exam-button')),
       findsOneWidget,
@@ -197,13 +208,13 @@ void main() {
     // Profil akun dokter tetap tampil setelah reopen.
     await tester.tap(find.byKey(const ValueKey<String>('medical-nav-profile')));
     await settle(tester);
-    expect(find.text(DemoSeedData.doctorName), findsWidgets);
+    expect(find.text(DemoFixtures.doctorName), findsWidgets);
     expect(find.text('Maria da Costa Demo'), findsNothing);
 
     // Akun pasien seed tidak berubah menjadi dokter.
     final originalPatient = await tester.runAsync(
       () =>
-          UserRepository(reopenedDatabase).requireById(DemoSeedData.patient1Id),
+          UserRepository(reopenedDatabase).requireById(DemoFixtures.patient1Id),
     );
     expect(originalPatient?.role, UserRole.patient);
 

@@ -4,13 +4,19 @@
 /// Migration berikutnya ditambahkan sebagai file terpisah dan tidak mengubah
 /// statement v1 yang sudah dirilis.
 abstract final class DatabaseSchema {
-  static const int version = 1;
+  /// Versi schema aktif. Nilai `1` adalah baseline fase 1; `2` menambahkan
+  /// role admin dan tabel operasional admin.
+  static const int version = 2;
+
+  static const int baselineVersion = 1;
 
   static const String usersTable = 'users';
   static const String medicalRecordsTable = 'medical_records';
   static const String prescriptionsTable = 'prescriptions';
   static const String notificationsTable = 'notifications';
   static const String appSettingsTable = 'app_settings';
+  static const String medicineStocksTable = 'medicine_stocks';
+  static const String doctorSchedulesTable = 'doctor_schedules';
 
   static const List<String> tableNames = <String>[
     usersTable,
@@ -18,6 +24,8 @@ abstract final class DatabaseSchema {
     prescriptionsTable,
     notificationsTable,
     appSettingsTable,
+    medicineStocksTable,
+    doctorSchedulesTable,
   ];
 
   static const List<String> createTableStatements = <String>[
@@ -146,8 +154,73 @@ CREATE INDEX idx_notifications_user_status
   ];
 
   /// Seluruh statement pembuatan schema v1 dalam urutan eksekusi.
+  ///
+  /// Statement v1 dipertahankan apa adanya untuk migration dari database lama.
+  /// Pembuatan database baru menjalankan v1 lalu migration berurutan hingga
+  /// [version].
   static List<String> get createStatements => <String>[
     ...createTableStatements,
     ...createIndexStatements,
+  ];
+
+  /// Statement tambahan schema v2 (di luar rebuild tabel `users`).
+  static const List<String> v2CreateStatements = <String>[
+    '''
+CREATE TABLE IF NOT EXISTS medicine_stocks (
+  id TEXT PRIMARY KEY NOT NULL,
+  medicine_name TEXT NOT NULL,
+  quantity INTEGER NOT NULL CHECK (quantity >= 0),
+  unit TEXT NOT NULL,
+  minimum_quantity INTEGER NOT NULL DEFAULT 0 CHECK (minimum_quantity >= 0),
+  updated_at TEXT NOT NULL
+)''',
+    '''
+CREATE TABLE IF NOT EXISTS doctor_schedules (
+  id TEXT PRIMARY KEY NOT NULL,
+  doctor_id TEXT NOT NULL,
+  schedule_date TEXT NOT NULL,
+  start_time TEXT NOT NULL CHECK (
+    length(start_time) = 5 AND start_time GLOB '[0-2][0-9]:[0-5][0-9]'
+  ),
+  end_time TEXT NOT NULL CHECK (
+    length(end_time) = 5 AND end_time GLOB '[0-2][0-9]:[0-5][0-9]'
+  ),
+  is_present INTEGER NOT NULL DEFAULT 0 CHECK (is_present IN (0, 1)),
+  updated_at TEXT NOT NULL,
+  FOREIGN KEY (doctor_id) REFERENCES users(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  CHECK (length(schedule_date) = 10),
+  CHECK (start_time < end_time),
+  UNIQUE (doctor_id, schedule_date, start_time)
+)''',
+    'CREATE INDEX IF NOT EXISTS idx_medicine_stocks_name '
+        'ON medicine_stocks(medicine_name COLLATE NOCASE)',
+    'CREATE INDEX IF NOT EXISTS idx_doctor_schedules_date '
+        'ON doctor_schedules(schedule_date, start_time)',
+    'CREATE INDEX IF NOT EXISTS idx_doctor_schedules_doctor_date '
+        'ON doctor_schedules(doctor_id, schedule_date)',
+  ];
+
+  /// Daftar kolom tabel `users` versi 2 untuk rebuild table pada migration.
+  static const List<String> userColumns = <String>[
+    'id',
+    'full_name',
+    'birth_date',
+    'birth_year',
+    'gender',
+    'blood_type',
+    'allergies',
+    'municipality',
+    'postu',
+    'suco',
+    'aldeia',
+    'phone',
+    'fingerprint_token',
+    'role',
+    'medical_license_no',
+    'facility_name',
+    'is_demo',
+    'created_at',
+    'updated_at',
   ];
 }

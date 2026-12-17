@@ -57,8 +57,12 @@ void main() {
 
     test('role tidak valid dan nilai enum/numerik tidak valid ditolak', () {
       expect(
-        () => User.fromMap(<String, Object?>{...fullRow, 'role': 'admin'}),
+        () => User.fromMap(<String, Object?>{...fullRow, 'role': 'superadmin'}),
         throwsA(isA<FormatException>()),
+      );
+      expect(
+        User.fromMap(<String, Object?>{...fullRow, 'role': 'admin'}).role,
+        UserRole.admin,
       );
       expect(
         () => User.fromMap(<String, Object?>{...fullRow, 'gender': 'x'}),
@@ -77,7 +81,7 @@ void main() {
         throwsA(isA<FormatException>()),
       );
       expect(UserRole.parse('doctor'), UserRole.doctor);
-      expect(UserRole.tryParse('admin'), isNull);
+      expect(UserRole.tryParse('admin'), UserRole.admin);
     });
   });
 
@@ -178,7 +182,7 @@ void main() {
             ...row,
             'examiner_role': 'admin',
           }),
-          throwsA(isA<FormatException>()),
+          throwsA(isA<ArgumentError>()),
         );
       },
     );

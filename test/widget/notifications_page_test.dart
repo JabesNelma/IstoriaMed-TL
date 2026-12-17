@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/app/providers/active_account_scope.dart';
 import 'package:istoriamed_tl/app/theme/app_theme.dart';
 import 'package:istoriamed_tl/data/database/app_database.dart';
-import 'package:istoriamed_tl/data/database/seed/demo_seed_data.dart';
+import '../helpers/demo_fixtures.dart';
 import 'package:istoriamed_tl/data/providers/active_account_controller.dart';
 import 'package:istoriamed_tl/data/repositories/medical_record_repository.dart';
 import 'package:istoriamed_tl/data/repositories/notification_repository.dart';
@@ -35,7 +35,8 @@ void main() {
       path: p.join(tempDir.path, AppDatabase.databaseName),
       clock: () => _seedTime,
     );
-    await appDatabase.open();
+    final seedDb = await appDatabase.open();
+    await DemoFixtures.seedLegacyDemoData(seedDb);
     controller = ActiveAccountController(database: appDatabase);
     await controller.load();
   });
@@ -119,7 +120,7 @@ void main() {
         of: find.byKey(
           const ValueKey<String>('notification-card-$_seededCheckupId'),
         ),
-        matching: find.textContaining(DemoSeedData.nurseFacility),
+        matching: find.textContaining(DemoFixtures.nurseFacility),
       ),
       findsOneWidget,
     );
@@ -174,7 +175,7 @@ void main() {
       expect(after.completedAt, isNotNull);
 
       final totalBeforeRestart = await repository.listByUser(
-        DemoSeedData.patient1Id,
+        DemoFixtures.patient1Id,
       );
 
       // Simulasikan restart: lepas widget, tutup dan buka ulang database.
@@ -191,7 +192,7 @@ void main() {
       expect(
         await NotificationRepository(
           appDatabase,
-        ).listByUser(DemoSeedData.patient1Id),
+        ).listByUser(DemoFixtures.patient1Id),
         hasLength(totalBeforeRestart.length),
       );
 
@@ -223,14 +224,14 @@ void main() {
     tester,
   ) async {
     final repository = NotificationRepository(appDatabase);
-    final before = await repository.listByUser(DemoSeedData.patient1Id);
+    final before = await repository.listByUser(DemoFixtures.patient1Id);
 
     await pumpNotifications(tester);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpAndSettle();
     await pumpNotifications(tester);
 
-    final after = await repository.listByUser(DemoSeedData.patient1Id);
+    final after = await repository.listByUser(DemoFixtures.patient1Id);
     expect(after, hasLength(before.length));
   });
 
@@ -239,10 +240,10 @@ void main() {
     (tester) async {
       final patient = await UserRepository(
         appDatabase,
-      ).requireById(DemoSeedData.patient3Id);
+      ).requireById(DemoFixtures.patient3Id);
       final doctor = await UserRepository(
         appDatabase,
-      ).requireById(DemoSeedData.doctorId);
+      ).requireById(DemoFixtures.doctorId);
       await MedicalRecordRepository(
         appDatabase,
         clock: () => _seedTime,
@@ -255,7 +256,7 @@ void main() {
         createdAt: DateTime.utc(2026, 12, 17, 8, 0),
       );
       await tester.runAsync(
-        () => controller.setActiveUser(DemoSeedData.patient3Id),
+        () => controller.setActiveUser(DemoFixtures.patient3Id),
       );
 
       await pumpNotifications(tester);
@@ -272,7 +273,7 @@ void main() {
       expect(
         find.descendant(
           of: card,
-          matching: find.textContaining(DemoSeedData.doctorFacility),
+          matching: find.textContaining(DemoFixtures.doctorFacility),
         ),
         findsOneWidget,
       );
@@ -293,7 +294,7 @@ void main() {
       await pumpNotifications(tester);
       final stored = await NotificationRepository(
         appDatabase,
-      ).listByUser(DemoSeedData.patient3Id);
+      ).listByUser(DemoFixtures.patient3Id);
       expect(stored, hasLength(1));
       expect(stored.single.type.dbValue, 'checkup');
     },
@@ -303,7 +304,7 @@ void main() {
     tester,
   ) async {
     await tester.runAsync(
-      () => controller.setActiveUser(DemoSeedData.patient2Id),
+      () => controller.setActiveUser(DemoFixtures.patient2Id),
     );
     await pumpNotifications(tester);
 

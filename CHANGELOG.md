@@ -4,6 +4,68 @@ Semua perubahan penting pada IstoriaMed-TL dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 versi mengikuti Semantic Versioning.
 
+## [0.2.0] - 2026-12-17
+
+### Added
+- **Role Admin Rumah Sakit (`UserRole.admin`)**: role non-klinis pada model
+  enum, `RolePolicy`, layar pemilihan role (Pasien, Dokter, Perawat, Bidan,
+  Admin), role switcher demo, badge profil, dan akun demo
+  `demo-admin-001` dengan teks terlokalisasi Tetum/Português/Indonesia.
+  Admin tidak memiliki tombol `+` pemeriksaan, tidak dapat menulis SOAP/A/P
+  atau rekam medis, dan tidak dapat mengakses pemeriksaan sebagai tenaga
+  medis.
+- **Shell admin lima tab** (`AdminShell`): Operasional/Admin, Konsultasi Hari
+  Ini, Stok Obat, Jadwal Dokter, dan Profil. Shell pasien/tenaga medis tetap
+  tidak berubah; `RoleHomeShell` memilih shell sesuai role aktif.
+- **Pendaftaran pasien oleh admin** dari halaman Operasional dengan memakai
+  ulang form pendaftaran pasien yang sudah ada (tanpa telepon, `birth_year`
+  derivasi dari tanggal lahir, peringatan duplikasi).
+- **Stok obat rumah sakit**: tabel `medicine_stocks`, model
+  `MedicineStock`, repository CRUD + tambah/kurangi stok
+  (`MedicineStockRepository`), halaman admin dengan indikator stok menipis.
+- **Konsultasi hari ini**: `MedicalRecordRepository.listConsultationsOnLocalDay`
+  dan model `ConsultationEntry`; halaman admin read-only tanpa tombol
+  edit/hapus berisi pasien, dokter/pemeriksa, waktu, keluhan, diagnosis, dan
+  fasilitas.
+- **Jadwal & kehadiran dokter**: tabel `doctor_schedules`, model
+  `DoctorSchedule`, repository CRUD + filter tanggal/jam + penanda
+  hadir/tidak hadir (`DoctorScheduleRepository`), halaman admin dengan
+  pemilih dokter, tanggal, jam mulai/selesai, status hadir, dan filter
+  tanggal + jam.
+- **Schema v2** (`DatabaseSchema.version = 2`) dengan migration nyata v1 → v2
+  (`migration_v2.dart`): rebuild tabel `users` untuk CHECK role `admin` dan
+  pembuatan tabel/index operasional. Migration aman untuk database lama
+  dengan data/foreign key anak dan diuji pada `migration_test.dart`.
+- Test baru: matriks role admin, ARB tiga locale, repository operasional
+  admin, widget test shell/operasi admin, dan role selection admin/data
+  pasien kosong.
+
+### Changed
+- **Seeder demo tidak lagi mengisi data pasien/medis fiktif** (pasien,
+  `medical_records`, `prescriptions`, `notifications`). Seeder hanya membuat
+  akun staf minimal `admin`, `doctor`, `nurse`, dan `midwife`; data
+  pasien/medis/stok/jadwal mulai kosong dan diinput lewat admin.
+  `medicine_stocks` dan `doctor_schedules` juga tidak di-seed. Marker seed
+  menjadi versi `2`.
+- Akun aktif default instalasi baru berganti ke `demo-admin-001` karena data
+  pasien kosong. `ActiveAccountController` menyediakan fallback ke akun staf
+  yang tersedia bila akun aktif lama hilang; layar pemilihan role menampilkan
+  pesan jelas bila belum ada akun pasien.
+- Reset demo menghapus juga `medicine_stocks` dan `doctor_schedules`, lalu
+  mengembalikan seed akun staf, akun admin default, dan locale Tetum.
+- `PatientRegistrationPage` mengizinkan admin (capability `registerPatient`)
+  selain tenaga medis.
+- `docs/PRD.md`, `docs/SCHEMA.md`, `docs/SECURITY_LIMITS.md`,
+  `docs/KNOWN_ISSUES.md`, `docs/ROADMAP.md`, dan `README.md` diperbarui untuk
+  role admin, operasional admin, schema v2, dan keputusan data pasien kosong.
+- `pubspec.yaml`: versi aplikasi `0.2.0+23`.
+
+### Validasi
+- `dart format .`: bersih (163 file).
+- `flutter analyze`: `No issues found!`.
+- `flutter test`: 268 test lulus (unit, widget, integration).
+- `flutter build apk --debug`: berhasil (`build/app/outputs/flutter-apk/app-debug.apk`).
+
 ## [0.1.2] - 2026-12-17
 
 ### Changed

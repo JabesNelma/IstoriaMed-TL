@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/data/database/app_database.dart';
 import 'package:istoriamed_tl/data/database/database_schema.dart';
-import 'package:istoriamed_tl/data/database/seed/demo_seed_data.dart';
+import '../helpers/demo_fixtures.dart';
 import 'package:istoriamed_tl/features/examination/mock_biometric_identifier.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -23,7 +23,8 @@ void main() {
       path: p.join(tempDir.path, AppDatabase.databaseName),
       clock: () => DateTime(2026, 12, 17, 9, 0),
     );
-    await appDatabase.open();
+    final seedDb = await appDatabase.open();
+    await DemoFixtures.seedLegacyDemoData(seedDb);
   });
 
   tearDown(() async {
@@ -38,7 +39,7 @@ void main() {
     final patient = await identifier.identifyMappedDemoPatient(appDatabase);
 
     expect(patient, isNotNull);
-    expect(patient!.id, DemoSeedData.patient1Id);
+    expect(patient!.id, DemoFixtures.patient1Id);
     expect(patient.role.dbValue, 'patient');
     expect(patient.isDemo, isTrue);
     expect(patient.fingerprintToken, MockBiometricIdentifier.defaultDemoToken);

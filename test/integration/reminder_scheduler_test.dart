@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/core/constants/reminder_constants.dart';
 import 'package:istoriamed_tl/data/database/app_database.dart';
-import 'package:istoriamed_tl/data/database/seed/demo_seed_data.dart';
+import '../helpers/demo_fixtures.dart';
 import 'package:istoriamed_tl/data/models/enums.dart';
 import 'package:istoriamed_tl/data/models/prescription.dart';
 import 'package:istoriamed_tl/data/repositories/medical_record_repository.dart';
@@ -38,7 +38,8 @@ void main() {
       path: dbPath,
       clock: () => _seedTime,
     );
-    await appDatabase.open();
+    final seedDb = await appDatabase.open();
+    await DemoFixtures.seedLegacyDemoData(seedDb);
     scheduler = ReminderScheduler(appDatabase, clock: () => _seedTime);
     notificationRepository = NotificationRepository(
       appDatabase,
@@ -61,16 +62,16 @@ void main() {
 
   test('seed yang sudah lengkap tidak menghasilkan reminder duplikat', () async {
     final before = await notificationRepository.listByUser(
-      DemoSeedData.patient1Id,
+      DemoFixtures.patient1Id,
     );
     final inserted = await scheduler.ensureScheduledForPatient(
-      DemoSeedData.patient1Id,
+      DemoFixtures.patient1Id,
       now: _seedTime,
     );
     expect(inserted, 0);
 
     final after = await notificationRepository.listByUser(
-      DemoSeedData.patient1Id,
+      DemoFixtures.patient1Id,
     );
     expect(after, hasLength(before.length));
 
@@ -93,8 +94,8 @@ void main() {
       await prescriptionRepository.insert(
         Prescription(
           id: 'rx-horizon-demo',
-          medicalRecordId: DemoSeedData.record3Id,
-          patientId: DemoSeedData.patient2Id,
+          medicalRecordId: DemoFixtures.record3Id,
+          patientId: DemoFixtures.patient2Id,
           medicineName: 'Obat Horizon (demo)',
           dosage: '1 tablet (demo)',
           frequencyPerDay: 2,
@@ -106,13 +107,13 @@ void main() {
       );
 
       final inserted = await scheduler.ensureScheduledForPatient(
-        DemoSeedData.patient2Id,
+        DemoFixtures.patient2Id,
         now: _seedTime,
       );
       expect(inserted, horizon * 2);
 
       final notifications = await notificationRepository.listByUser(
-        DemoSeedData.patient2Id,
+        DemoFixtures.patient2Id,
       );
       expect(notifications, hasLength(horizon * 2));
       expect(
@@ -120,7 +121,7 @@ void main() {
         isTrue,
       );
       expect(
-        notifications.every((n) => n.userId == DemoSeedData.patient2Id),
+        notifications.every((n) => n.userId == DemoFixtures.patient2Id),
         isTrue,
       );
       expect(
@@ -142,18 +143,18 @@ void main() {
 
       // Pembukaan ulang layar tidak membuat duplikat.
       final secondRun = await scheduler.ensureScheduledForPatient(
-        DemoSeedData.patient2Id,
+        DemoFixtures.patient2Id,
         now: _seedTime,
       );
       expect(secondRun, 0);
       expect(
-        await notificationRepository.listByUser(DemoSeedData.patient2Id),
+        await notificationRepository.listByUser(DemoFixtures.patient2Id),
         hasLength(horizon * 2),
       );
 
       // Data pasien lain tidak ikut terpengaruh.
       final patient1 = await notificationRepository.listByUser(
-        DemoSeedData.patient1Id,
+        DemoFixtures.patient1Id,
       );
       expect(
         patient1.any((n) => n.prescriptionId == 'rx-horizon-demo'),
@@ -166,8 +167,8 @@ void main() {
     await prescriptionRepository.insert(
       Prescription(
         id: 'rx-no-times-demo',
-        medicalRecordId: DemoSeedData.record3Id,
-        patientId: DemoSeedData.patient2Id,
+        medicalRecordId: DemoFixtures.record3Id,
+        patientId: DemoFixtures.patient2Id,
         medicineName: 'Tanpa Pengingat (demo)',
         dosage: '1 tablet',
         frequencyPerDay: 1,
@@ -180,8 +181,8 @@ void main() {
     await prescriptionRepository.insert(
       Prescription(
         id: 'rx-empty-times-demo',
-        medicalRecordId: DemoSeedData.record3Id,
-        patientId: DemoSeedData.patient2Id,
+        medicalRecordId: DemoFixtures.record3Id,
+        patientId: DemoFixtures.patient2Id,
         medicineName: 'Array Kosong (demo)',
         dosage: '1 tablet',
         frequencyPerDay: 1,
@@ -193,12 +194,12 @@ void main() {
     );
 
     final inserted = await scheduler.ensureScheduledForPatient(
-      DemoSeedData.patient2Id,
+      DemoFixtures.patient2Id,
       now: _seedTime,
     );
     expect(inserted, 0);
     expect(
-      await notificationRepository.listByUser(DemoSeedData.patient2Id),
+      await notificationRepository.listByUser(DemoFixtures.patient2Id),
       isEmpty,
     );
   });
@@ -206,8 +207,8 @@ void main() {
   test(
     'reminder kontrol terbentuk dari next_checkup_date tanpa duplikat',
     () async {
-      final patient = await userRepository.requireById(DemoSeedData.patient3Id);
-      final doctor = await userRepository.requireById(DemoSeedData.doctorId);
+      final patient = await userRepository.requireById(DemoFixtures.patient3Id);
+      final doctor = await userRepository.requireById(DemoFixtures.doctorId);
       await medicalRecordRepository.createExamination(
         id: 'record-checkup-demo',
         patient: patient,
@@ -218,33 +219,33 @@ void main() {
       );
 
       final inserted = await scheduler.ensureScheduledForPatient(
-        DemoSeedData.patient3Id,
+        DemoFixtures.patient3Id,
         now: _seedTime,
       );
       expect(inserted, 1);
 
       final notifications = await notificationRepository.listByUser(
-        DemoSeedData.patient3Id,
+        DemoFixtures.patient3Id,
       );
       expect(notifications, hasLength(1));
       final checkup = notifications.single;
       expect(checkup.type, NotificationType.checkup);
-      expect(checkup.userId, DemoSeedData.patient3Id);
+      expect(checkup.userId, DemoFixtures.patient3Id);
       expect(checkup.medicalRecordId, 'record-checkup-demo');
       expect(checkup.prescriptionId, isNull);
       expect(checkup.isCompleted, isFalse);
       final scheduledLocal = checkup.scheduledTime.toLocal();
       expect(scheduledLocal, DateTime(2026, 12, 21, 9, 0));
-      expect(checkup.body, contains(DemoSeedData.doctorFacility));
+      expect(checkup.body, contains(DemoFixtures.doctorFacility));
       expect(checkup.body, contains('21/12/2026'));
 
       final secondRun = await scheduler.ensureScheduledForPatient(
-        DemoSeedData.patient3Id,
+        DemoFixtures.patient3Id,
         now: _seedTime,
       );
       expect(secondRun, 0);
       expect(
-        await notificationRepository.listByUser(DemoSeedData.patient3Id),
+        await notificationRepository.listByUser(DemoFixtures.patient3Id),
         hasLength(1),
       );
     },
@@ -254,7 +255,7 @@ void main() {
     'reminder lampau tidak auto-complete dan status selesai tidak direset',
     () async {
       final pending = await notificationRepository.listByUser(
-        DemoSeedData.patient1Id,
+        DemoFixtures.patient1Id,
         isCompleted: false,
       );
       final completedTarget = pending.lastWhere(
@@ -265,7 +266,7 @@ void main() {
       // Jalankan ulang pada hari berikutnya: reminder lama tetap apa adanya.
       final later = _seedTime.add(const Duration(days: 1));
       final inserted = await scheduler.ensureScheduledForPatient(
-        DemoSeedData.patient1Id,
+        DemoFixtures.patient1Id,
         now: later,
       );
       expect(inserted, 0);
@@ -275,7 +276,7 @@ void main() {
       expect(stored.completedAt, isNotNull);
 
       final remainingIncomplete = await notificationRepository.listByUser(
-        DemoSeedData.patient1Id,
+        DemoFixtures.patient1Id,
         isCompleted: false,
       );
       final pastIncomplete = remainingIncomplete.where(
@@ -292,7 +293,7 @@ void main() {
     'status selesai dan jadwal bertahan setelah database dibuka ulang',
     () async {
       final before = await notificationRepository.listByUser(
-        DemoSeedData.patient1Id,
+        DemoFixtures.patient1Id,
       );
       final target = before.firstWhere(
         (n) => n.type == NotificationType.medication && !n.isCompleted,
@@ -325,25 +326,25 @@ void main() {
         clock: () => _seedTime,
       );
       expect(
-        await schedulerAgain.ensureScheduledForPatient(DemoSeedData.patient1Id),
+        await schedulerAgain.ensureScheduledForPatient(DemoFixtures.patient1Id),
         0,
       );
-      final after = await reopenedRepo.listByUser(DemoSeedData.patient1Id);
+      final after = await reopenedRepo.listByUser(DemoFixtures.patient1Id);
       expect(after, hasLength(before.length));
     },
   );
 
   test('semua reminder tetap milik patient yang diminta', () async {
     final notifications = await notificationRepository.listByUser(
-      DemoSeedData.patient2Id,
+      DemoFixtures.patient2Id,
     );
     expect(
-      notifications.every((n) => n.userId == DemoSeedData.patient2Id),
+      notifications.every((n) => n.userId == DemoFixtures.patient2Id),
       isTrue,
     );
     final patient1 = await notificationRepository.listByUser(
-      DemoSeedData.patient1Id,
+      DemoFixtures.patient1Id,
     );
-    expect(patient1.every((n) => n.userId == DemoSeedData.patient1Id), isTrue);
+    expect(patient1.every((n) => n.userId == DemoFixtures.patient1Id), isTrue);
   });
 }

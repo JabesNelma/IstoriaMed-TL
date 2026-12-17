@@ -12,6 +12,7 @@ abstract final class ProfileLabels {
       UserRole.doctor => l10n.roleDoctor,
       UserRole.nurse => l10n.roleNurse,
       UserRole.midwife => l10n.roleMidwife,
+      UserRole.admin => l10n.roleAdmin,
     };
   }
 
@@ -21,6 +22,7 @@ abstract final class ProfileLabels {
       UserRole.doctor => l10n.profileRoleSummaryDoctor,
       UserRole.nurse => l10n.profileRoleSummaryNurse,
       UserRole.midwife => l10n.profileRoleSummaryMidwife,
+      UserRole.admin => l10n.profileRoleSummaryAdmin,
     };
   }
 

@@ -1,11 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:istoriamed_tl/core/constants/app_constants.dart';
 import 'package:istoriamed_tl/core/constants/app_settings_keys.dart';
 import 'package:istoriamed_tl/data/database/app_database.dart';
 import 'package:istoriamed_tl/data/database/database_schema.dart';
-import 'package:istoriamed_tl/data/database/seed/demo_seed_data.dart';
+import '../helpers/demo_fixtures.dart';
 import 'package:istoriamed_tl/data/models/enums.dart';
 import 'package:istoriamed_tl/data/models/notification.dart';
 import 'package:istoriamed_tl/data/models/prescription.dart';
@@ -43,6 +42,7 @@ void main() {
       clock: () => _seedTime,
     );
     db = await appDatabase.open();
+    await DemoFixtures.seedLegacyDemoData(db);
     userRepository = UserRepository(appDatabase);
     medicalRecordRepository = MedicalRecordRepository(
       appDatabase,
@@ -93,7 +93,7 @@ void main() {
   group('UserRepository', () {
     test('membaca user seed, nullability, dan tipe enum typed', () async {
       final patient1 = await userRepository.requireById(
-        DemoSeedData.patient1Id,
+        DemoFixtures.patient1Id,
       );
       expect(patient1.fullName, 'Maria da Costa Demo');
       expect(patient1.role, UserRole.patient);
@@ -103,21 +103,21 @@ void main() {
       expect(patient1.isDemo, isTrue);
 
       final patient2 = await userRepository.requireById(
-        DemoSeedData.patient2Id,
+        DemoFixtures.patient2Id,
       );
       expect(patient2.allergies, isNull);
       expect(patient2.birthYear, 1954);
 
       final patient3 = await userRepository.requireById(
-        DemoSeedData.patient3Id,
+        DemoFixtures.patient3Id,
       );
       expect(patient3.bloodType, isNull);
       expect(patient3.allergies, isNotNull);
 
-      final doctor = await userRepository.requireById(DemoSeedData.doctorId);
+      final doctor = await userRepository.requireById(DemoFixtures.doctorId);
       expect(doctor.role, UserRole.doctor);
       expect(doctor.isMedicalStaff, isTrue);
-      expect(doctor.facilityName, DemoSeedData.doctorFacility);
+      expect(doctor.facilityName, DemoFixtures.doctorFacility);
       expect(await userRepository.findById('tidak-ada'), isNull);
 
       final patients = await userRepository.findByRole(UserRole.patient);
@@ -130,19 +130,19 @@ void main() {
       'pencarian parsial nama case-insensitive dan filter tahun lahir',
       () async {
         final byPartial = await userRepository.searchPatients(query: 'mar');
-        expect(byPartial.map((u) => u.id), <String>[DemoSeedData.patient1Id]);
+        expect(byPartial.map((u) => u.id), <String>[DemoFixtures.patient1Id]);
 
         final byUpperCase = await userRepository.searchPatients(query: 'MAR');
-        expect(byUpperCase.map((u) => u.id), <String>[DemoSeedData.patient1Id]);
+        expect(byUpperCase.map((u) => u.id), <String>[DemoFixtures.patient1Id]);
 
         final byYear = await userRepository.searchPatients(birthYear: 1954);
-        expect(byYear.map((u) => u.id), <String>[DemoSeedData.patient2Id]);
+        expect(byYear.map((u) => u.id), <String>[DemoFixtures.patient2Id]);
 
         final both = await userRepository.searchPatients(
           query: 'dom',
           birthYear: 1954,
         );
-        expect(both.map((u) => u.id), <String>[DemoSeedData.patient2Id]);
+        expect(both.map((u) => u.id), <String>[DemoFixtures.patient2Id]);
 
         final noMatch = await userRepository.searchPatients(query: 'domingos');
         expect(noMatch, hasLength(1));
@@ -182,14 +182,14 @@ void main() {
       final byExactDate = await userRepository.searchPatients(
         birthDate: DateTime(2005, 2, 20),
       );
-      expect(byExactDate.map((u) => u.id), <String>[DemoSeedData.patient3Id]);
+      expect(byExactDate.map((u) => u.id), <String>[DemoFixtures.patient3Id]);
 
       final combined = await userRepository.searchPatients(
         query: 'mar',
         birthYear: 1998,
         birthDate: DateTime(1998, 4, 12),
       );
-      expect(combined.map((u) => u.id), <String>[DemoSeedData.patient1Id]);
+      expect(combined.map((u) => u.id), <String>[DemoFixtures.patient1Id]);
 
       final dateMismatch = await userRepository.searchPatients(
         query: 'mar',
@@ -263,13 +263,17 @@ void main() {
     );
 
     test(
-      'role tidak valid ditolak oleh model dan constraint database',
+      'role admin valid, role tidak dikenal ditolak model dan constraint',
       () async {
-        expect(() => UserRole.parse('admin'), throwsA(isA<FormatException>()));
+        expect(UserRole.parse('admin'), UserRole.admin);
+        expect(
+          () => UserRole.parse('superadmin'),
+          throwsA(isA<FormatException>()),
+        );
         final rawUser = <String, Object?>{
           'id': 'invalid-role-user',
           'full_name': 'Invalid Role',
-          'role': 'admin',
+          'role': 'superadmin',
           'is_demo': 0,
           'created_at': '2026-12-17T08:00:00.000Z',
           'updated_at': '2026-12-17T08:00:00.000Z',
@@ -277,6 +281,17 @@ void main() {
         expect(
           () => db.insert(DatabaseSchema.usersTable, rawUser),
           throwsA(isA<DatabaseException>()),
+        );
+        await db.insert(DatabaseSchema.usersTable, <String, Object?>{
+          ...rawUser,
+          'id': 'valid-admin-user',
+          'role': 'admin',
+        });
+        expect(
+          (await UserRepository(
+            appDatabase,
+          ).requireById('valid-admin-user')).role,
+          UserRole.admin,
         );
       },
     );
@@ -287,9 +302,9 @@ void main() {
       'createExamination mengisi metadata audit dari akun pemeriksa',
       () async {
         final patient = await userRepository.requireById(
-          DemoSeedData.patient1Id,
+          DemoFixtures.patient1Id,
         );
-        final doctor = await userRepository.requireById(DemoSeedData.doctorId);
+        final doctor = await userRepository.requireById(DemoFixtures.doctorId);
 
         final record = await medicalRecordRepository.createExamination(
           id: 'record-new-001',
@@ -328,23 +343,23 @@ void main() {
         expect(patientRecords.first.id, 'record-new-001');
         expect(patientRecords.map((r) => r.id).toList(), <String>[
           'record-new-001',
-          DemoSeedData.record2Id,
-          DemoSeedData.record1Id,
+          DemoFixtures.record2Id,
+          DemoFixtures.record1Id,
         ]);
 
         final otherPatientRecords = await medicalRecordRepository.listByPatient(
-          DemoSeedData.patient2Id,
+          DemoFixtures.patient2Id,
         );
         expect(otherPatientRecords.map((r) => r.id), <String>[
-          DemoSeedData.record3Id,
+          DemoFixtures.record3Id,
         ]);
         expect(
           (await medicalRecordRepository.listByExaminer(
             doctor.id,
           )).map((r) => r.id),
           containsAll(<String>[
-            DemoSeedData.record1Id,
-            DemoSeedData.record3Id,
+            DemoFixtures.record1Id,
+            DemoFixtures.record3Id,
             'record-new-001',
           ]),
         );
@@ -355,11 +370,11 @@ void main() {
       'perawat/bidan hanya S/O; A/P ditolak; pasien tidak boleh menjadi pemeriksa',
       () async {
         final patient = await userRepository.requireById(
-          DemoSeedData.patient1Id,
+          DemoFixtures.patient1Id,
         );
-        final nurse = await userRepository.requireById(DemoSeedData.nurseId);
+        final nurse = await userRepository.requireById(DemoFixtures.nurseId);
         final midwife = await userRepository.requireById(
-          DemoSeedData.midwifeId,
+          DemoFixtures.midwifeId,
         );
 
         final nurseRecord = await medicalRecordRepository.createExamination(
@@ -429,7 +444,7 @@ void main() {
           fullName: 'Pasien Belum Tersimpan',
           role: UserRole.patient,
         );
-        final doctor = await userRepository.requireById(DemoSeedData.doctorId);
+        final doctor = await userRepository.requireById(DemoFixtures.doctorId);
         await expectLater(
           medicalRecordRepository.createExamination(
             patient: orphanPatient,
@@ -445,14 +460,14 @@ void main() {
   group('PrescriptionRepository', () {
     test('insert, mapping reminder times, find, dan urutan list', () async {
       final record = (await medicalRecordRepository.listByPatient(
-        DemoSeedData.patient1Id,
-      )).lastWhere((r) => r.id == DemoSeedData.record1Id);
-      expect(record.id, DemoSeedData.record1Id);
+        DemoFixtures.patient1Id,
+      )).lastWhere((r) => r.id == DemoFixtures.record1Id);
+      expect(record.id, DemoFixtures.record1Id);
 
       final prescription = Prescription(
         id: 'rx-new-001',
-        medicalRecordId: DemoSeedData.record1Id,
-        patientId: DemoSeedData.patient1Id,
+        medicalRecordId: DemoFixtures.record1Id,
+        patientId: DemoFixtures.patient1Id,
         medicineName: 'Obat Demo',
         dosage: '1 tablet',
         frequencyPerDay: 2,
@@ -470,8 +485,8 @@ void main() {
 
       final withoutReminder = Prescription(
         id: 'rx-new-002',
-        medicalRecordId: DemoSeedData.record1Id,
-        patientId: DemoSeedData.patient1Id,
+        medicalRecordId: DemoFixtures.record1Id,
+        patientId: DemoFixtures.patient1Id,
         medicineName: 'Obat Tanpa Reminder Demo',
         dosage: '1 tablet',
         frequencyPerDay: 1,
@@ -487,16 +502,16 @@ void main() {
       expect(storedNoReminder!.reminderTimes, isNull);
 
       final byRecord = await prescriptionRepository.listByMedicalRecord(
-        DemoSeedData.record1Id,
+        DemoFixtures.record1Id,
       );
       expect(byRecord.map((r) => r.id).toList(), <String>[
-        DemoSeedData.prescription1Id,
+        DemoFixtures.prescription1Id,
         'rx-new-001',
         'rx-new-002',
       ]);
 
       final byPatient = await prescriptionRepository.listByPatient(
-        DemoSeedData.patient1Id,
+        DemoFixtures.patient1Id,
       );
       expect(byPatient.map((r) => r.id), contains('rx-new-001'));
       expect(await prescriptionRepository.findById('tidak-ada'), isNull);
@@ -508,7 +523,7 @@ void main() {
       'list terurut, filter status, markCompleted, update, delete',
       () async {
         final all = await notificationRepository.listByUser(
-          DemoSeedData.patient1Id,
+          DemoFixtures.patient1Id,
         );
         expect(all, isNotEmpty);
         final schedules = all.map((n) => n.scheduledTime).toList();
@@ -516,23 +531,23 @@ void main() {
         expect(schedules, sorted);
 
         final completed = await notificationRepository.listByUser(
-          DemoSeedData.patient1Id,
+          DemoFixtures.patient1Id,
           isCompleted: true,
         );
         expect(completed, hasLength(1));
         expect(completed.single.completedAt, isNotNull);
 
         final incomplete = await notificationRepository.listIncompleteByUser(
-          DemoSeedData.patient1Id,
+          DemoFixtures.patient1Id,
         );
         expect(incomplete.every((n) => !n.isCompleted), isTrue);
         expect(incomplete, hasLength(all.length - 1));
 
         final temp = Notification(
           id: 'notif-temp-001',
-          userId: DemoSeedData.patient1Id,
-          prescriptionId: DemoSeedData.prescription1Id,
-          medicalRecordId: DemoSeedData.record1Id,
+          userId: DemoFixtures.patient1Id,
+          prescriptionId: DemoFixtures.prescription1Id,
+          medicalRecordId: DemoFixtures.record1Id,
           type: NotificationType.medication,
           title: 'Pengingat sementara',
           body: 'Demo',
@@ -587,7 +602,7 @@ void main() {
     test('CRUD setting dan setting akun aktif', () async {
       expect(
         await settingsRepository.getActiveUserId(),
-        AppConstants.defaultActiveUserId,
+        DemoFixtures.patient1Id,
       );
       await settingsRepository.setValue('theme_mode', 'dark');
       expect(await settingsRepository.getValue('theme_mode'), 'dark');
@@ -596,11 +611,11 @@ void main() {
       await settingsRepository.deleteValue('theme_mode');
       expect(await settingsRepository.getValue('theme_mode'), isNull);
 
-      await settingsRepository.setActiveUserId(DemoSeedData.doctorId);
-      expect(await settingsRepository.getActiveUserId(), DemoSeedData.doctorId);
+      await settingsRepository.setActiveUserId(DemoFixtures.doctorId);
+      expect(await settingsRepository.getActiveUserId(), DemoFixtures.doctorId);
       expect(
         await settingsRepository.getValue(AppSettingsKeys.activeUserId),
-        DemoSeedData.doctorId,
+        DemoFixtures.doctorId,
       );
     });
 
@@ -631,7 +646,7 @@ void main() {
           'Pasien Persisten Demo',
         );
         expect(await reopenedSettings.getActiveUserId(), 'patient-persist-001');
-        expect((await reopenedDb.query(DatabaseSchema.usersTable)).length, 7);
+        expect((await reopenedDb.query(DatabaseSchema.usersTable)).length, 8);
         await reopened.close();
       },
     );

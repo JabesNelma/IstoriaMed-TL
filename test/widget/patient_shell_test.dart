@@ -163,7 +163,7 @@ void main() {
   testWidgets('IstoriaMedApp menampilkan empat tab untuk akun pasien default', (
     tester,
   ) async {
-    expect(AppConstants.defaultActiveUserId, 'demo-patient-001');
+    expect(AppConstants.defaultActiveUserId, 'demo-admin-001');
 
     await tester.pumpWidget(
       IstoriaMedApp(

@@ -2252,6 +2252,714 @@ abstract class AppLocalizations {
   /// In tet, this message translates to:
   /// **'Se aparelhu/emulator la suporta impressaun fuan, uza simulasaun ho label SIMULASAUN.'**
   String get biometricFallbackHint;
+
+  /// No description provided for @roleAdmin.
+  ///
+  /// In tet, this message translates to:
+  /// **'Administrador Ospitál'**
+  String get roleAdmin;
+
+  /// No description provided for @profileRoleSummaryAdmin.
+  ///
+  /// In tet, this message translates to:
+  /// **'Operasaun ospitál: rejista paziente, estoke ai-moruk, oráriu doutór, no konsulta ohin.'**
+  String get profileRoleSummaryAdmin;
+
+  /// No description provided for @roleSelectionNoAccount.
+  ///
+  /// In tet, this message translates to:
+  /// **'Seidauk iha konta ba role ida ne\'e. Rejista paziente liu husi role Administrador.'**
+  String get roleSelectionNoAccount;
+
+  /// No description provided for @adminTabOverview.
+  ///
+  /// In tet, this message translates to:
+  /// **'Operasaun'**
+  String get adminTabOverview;
+
+  /// No description provided for @adminTabConsultations.
+  ///
+  /// In tet, this message translates to:
+  /// **'Konsulta Ohin'**
+  String get adminTabConsultations;
+
+  /// No description provided for @adminTabStock.
+  ///
+  /// In tet, this message translates to:
+  /// **'Estoke Ai-moruk'**
+  String get adminTabStock;
+
+  /// No description provided for @adminTabSchedules.
+  ///
+  /// In tet, this message translates to:
+  /// **'Oráriu Doutór'**
+  String get adminTabSchedules;
+
+  /// No description provided for @adminOverviewTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Operasaun Admin'**
+  String get adminOverviewTitle;
+
+  /// No description provided for @adminOverviewSubtitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Jere rejistu paziente no operasaun ospitál. Admin la hakerek rekam médiku ka SOAP.'**
+  String get adminOverviewSubtitle;
+
+  /// No description provided for @adminOverviewRegisterTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Rejista Paziente Foun'**
+  String get adminOverviewRegisterTitle;
+
+  /// No description provided for @adminOverviewRegisterDescription.
+  ///
+  /// In tet, this message translates to:
+  /// **'Hatama paziente foun ba database lokál, inklui paziente la iha telefone.'**
+  String get adminOverviewRegisterDescription;
+
+  /// No description provided for @adminOverviewRegisterButton.
+  ///
+  /// In tet, this message translates to:
+  /// **'Rejista Paziente'**
+  String get adminOverviewRegisterButton;
+
+  /// No description provided for @adminOverviewPatientsNote.
+  ///
+  /// In tet, this message translates to:
+  /// **'Iha instalasaun foun, dadus paziente hahu mamuk. Rejista paziente liu husi butaun leten.'**
+  String get adminOverviewPatientsNote;
+
+  /// No description provided for @adminOverviewConsultationsNote.
+  ///
+  /// In tet, this message translates to:
+  /// **'Konsulta ohin: hare de\'it rekam médiku ne\'ebé kria ohin.'**
+  String get adminOverviewConsultationsNote;
+
+  /// No description provided for @adminOverviewStockNote.
+  ///
+  /// In tet, this message translates to:
+  /// **'Estoke ai-moruk: aumenta, edita, ka hamenus estoke no haree indikador stok menipis.'**
+  String get adminOverviewStockNote;
+
+  /// No description provided for @adminOverviewSchedulesNote.
+  ///
+  /// In tet, this message translates to:
+  /// **'Oráriu doutór: hatama oráriu no marka hadir ka la hadir.'**
+  String get adminOverviewSchedulesNote;
+
+  /// No description provided for @adminConsultationsTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Konsulta Ohin'**
+  String get adminConsultationsTitle;
+
+  /// No description provided for @adminConsultationsSubtitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Lista konsulta ne\'ebé rejista ohin (data lokál). Hare de\'it — admin la bele muda ka hamoos rekam médiku.'**
+  String get adminConsultationsSubtitle;
+
+  /// No description provided for @adminConsultationsLoading.
+  ///
+  /// In tet, this message translates to:
+  /// **'Karega konsulta ohin...'**
+  String get adminConsultationsLoading;
+
+  /// No description provided for @adminConsultationsError.
+  ///
+  /// In tet, this message translates to:
+  /// **'Konsulta ohin fui karega husi database lokál.'**
+  String get adminConsultationsError;
+
+  /// No description provided for @adminConsultationsEmptyTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Seidauk iha konsulta ohin'**
+  String get adminConsultationsEmptyTitle;
+
+  /// No description provided for @adminConsultationsEmptyMessage.
+  ///
+  /// In tet, this message translates to:
+  /// **'Rekam médiku ne\'ebé kria ohin sei mosu iha ne\'e.'**
+  String get adminConsultationsEmptyMessage;
+
+  /// No description provided for @adminConsultationsCount.
+  ///
+  /// In tet, this message translates to:
+  /// **'{count} konsulta ohin'**
+  String adminConsultationsCount(int count);
+
+  /// No description provided for @adminConsultationPatientLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Paziente'**
+  String get adminConsultationPatientLabel;
+
+  /// No description provided for @adminConsultationExaminerLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Doutór/Pemeriksa'**
+  String get adminConsultationExaminerLabel;
+
+  /// No description provided for @adminConsultationTimeLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Oras'**
+  String get adminConsultationTimeLabel;
+
+  /// No description provided for @adminConsultationComplaintLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Keluhan'**
+  String get adminConsultationComplaintLabel;
+
+  /// No description provided for @adminConsultationDiagnosisLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Diagnóstiku'**
+  String get adminConsultationDiagnosisLabel;
+
+  /// No description provided for @adminConsultationFacilityLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Fasilidade'**
+  String get adminConsultationFacilityLabel;
+
+  /// No description provided for @adminConsultationsDateLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Data ohin: {date}'**
+  String adminConsultationsDateLabel(String date);
+
+  /// No description provided for @adminStockTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Estoke Ai-moruk'**
+  String get adminStockTitle;
+
+  /// No description provided for @adminStockSubtitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Jere estoke ai-moruk ospitál no haree indikador stok menipis.'**
+  String get adminStockSubtitle;
+
+  /// No description provided for @adminStockLoading.
+  ///
+  /// In tet, this message translates to:
+  /// **'Karega estoke ai-moruk...'**
+  String get adminStockLoading;
+
+  /// No description provided for @adminStockError.
+  ///
+  /// In tet, this message translates to:
+  /// **'Estoke ai-moruk fui karega husi database lokál.'**
+  String get adminStockError;
+
+  /// No description provided for @adminStockEmptyTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Seidauk iha estoke ai-moruk'**
+  String get adminStockEmptyTitle;
+
+  /// No description provided for @adminStockEmptyMessage.
+  ///
+  /// In tet, this message translates to:
+  /// **'Hatama ai-moruk foun atu hahu jere estoke.'**
+  String get adminStockEmptyMessage;
+
+  /// No description provided for @adminStockAddButton.
+  ///
+  /// In tet, this message translates to:
+  /// **'Aumenta Ai-moruk'**
+  String get adminStockAddButton;
+
+  /// No description provided for @adminStockAddSemantics.
+  ///
+  /// In tet, this message translates to:
+  /// **'Aumenta ai-moruk foun'**
+  String get adminStockAddSemantics;
+
+  /// No description provided for @adminStockDialogAddTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Aumenta Ai-moruk'**
+  String get adminStockDialogAddTitle;
+
+  /// No description provided for @adminStockDialogEditTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Edita Ai-moruk'**
+  String get adminStockDialogEditTitle;
+
+  /// No description provided for @adminStockNameLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Naran ai-moruk *'**
+  String get adminStockNameLabel;
+
+  /// No description provided for @adminStockNameHint.
+  ///
+  /// In tet, this message translates to:
+  /// **'Ez: Paracetamol'**
+  String get adminStockNameHint;
+
+  /// No description provided for @adminStockQuantityLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Kuantidade stok *'**
+  String get adminStockQuantityLabel;
+
+  /// No description provided for @adminStockUnitLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Unidade *'**
+  String get adminStockUnitLabel;
+
+  /// No description provided for @adminStockUnitHint.
+  ///
+  /// In tet, this message translates to:
+  /// **'Ez: tablete, frasku'**
+  String get adminStockUnitHint;
+
+  /// No description provided for @adminStockMinimumLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Batas mínimu *'**
+  String get adminStockMinimumLabel;
+
+  /// No description provided for @adminStockSave.
+  ///
+  /// In tet, this message translates to:
+  /// **'Rai'**
+  String get adminStockSave;
+
+  /// No description provided for @adminStockLowBadge.
+  ///
+  /// In tet, this message translates to:
+  /// **'Stok menipis'**
+  String get adminStockLowBadge;
+
+  /// No description provided for @adminStockNormalBadge.
+  ///
+  /// In tet, this message translates to:
+  /// **'Stok seguru'**
+  String get adminStockNormalBadge;
+
+  /// No description provided for @adminStockQuantityValue.
+  ///
+  /// In tet, this message translates to:
+  /// **'{quantity} {unit}'**
+  String adminStockQuantityValue(int quantity, String unit);
+
+  /// No description provided for @adminStockMinimumValue.
+  ///
+  /// In tet, this message translates to:
+  /// **'Mín. {minimum} {unit}'**
+  String adminStockMinimumValue(int minimum, String unit);
+
+  /// No description provided for @adminStockIncrease.
+  ///
+  /// In tet, this message translates to:
+  /// **'Aumenta stok'**
+  String get adminStockIncrease;
+
+  /// No description provided for @adminStockDecrease.
+  ///
+  /// In tet, this message translates to:
+  /// **'Hamenus stok'**
+  String get adminStockDecrease;
+
+  /// No description provided for @adminStockEdit.
+  ///
+  /// In tet, this message translates to:
+  /// **'Edita ai-moruk'**
+  String get adminStockEdit;
+
+  /// No description provided for @adminStockDelete.
+  ///
+  /// In tet, this message translates to:
+  /// **'Hamoos ai-moruk'**
+  String get adminStockDelete;
+
+  /// No description provided for @adminStockIncreaseSemantics.
+  ///
+  /// In tet, this message translates to:
+  /// **'Aumenta stok {name}'**
+  String adminStockIncreaseSemantics(String name);
+
+  /// No description provided for @adminStockDecreaseSemantics.
+  ///
+  /// In tet, this message translates to:
+  /// **'Hamenus stok {name}'**
+  String adminStockDecreaseSemantics(String name);
+
+  /// No description provided for @adminStockEditSemantics.
+  ///
+  /// In tet, this message translates to:
+  /// **'Edita ai-moruk {name}'**
+  String adminStockEditSemantics(String name);
+
+  /// No description provided for @adminStockDeleteSemantics.
+  ///
+  /// In tet, this message translates to:
+  /// **'Hamoos ai-moruk {name}'**
+  String adminStockDeleteSemantics(String name);
+
+  /// No description provided for @adminStockDeleteTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Hamoos ai-moruk?'**
+  String get adminStockDeleteTitle;
+
+  /// No description provided for @adminStockDeleteMessage.
+  ///
+  /// In tet, this message translates to:
+  /// **'Ai-moruk {name} sei hamoos husi estoke. Asaun ida ne\'e la bele fila fali.'**
+  String adminStockDeleteMessage(String name);
+
+  /// No description provided for @adminStockDeleteConfirm.
+  ///
+  /// In tet, this message translates to:
+  /// **'Hamoos'**
+  String get adminStockDeleteConfirm;
+
+  /// No description provided for @adminStockValidationName.
+  ///
+  /// In tet, this message translates to:
+  /// **'Naran ai-moruk obrigatóriu'**
+  String get adminStockValidationName;
+
+  /// No description provided for @adminStockValidationQuantity.
+  ///
+  /// In tet, this message translates to:
+  /// **'Kuantidade tenke númeru inteiru 0 ka liu'**
+  String get adminStockValidationQuantity;
+
+  /// No description provided for @adminStockValidationUnit.
+  ///
+  /// In tet, this message translates to:
+  /// **'Unidade obrigatória'**
+  String get adminStockValidationUnit;
+
+  /// No description provided for @adminStockValidationMinimum.
+  ///
+  /// In tet, this message translates to:
+  /// **'Batas mínimu tenke númeru inteiru 0 ka liu'**
+  String get adminStockValidationMinimum;
+
+  /// No description provided for @adminStockSaveError.
+  ///
+  /// In tet, this message translates to:
+  /// **'Estoke fui rai ba database lokál.'**
+  String get adminStockSaveError;
+
+  /// No description provided for @adminStockDeleteError.
+  ///
+  /// In tet, this message translates to:
+  /// **'Estoke fui hamoos husi database lokál.'**
+  String get adminStockDeleteError;
+
+  /// No description provided for @adminStockAdjustError.
+  ///
+  /// In tet, this message translates to:
+  /// **'Kuantidade estoke fui muda.'**
+  String get adminStockAdjustError;
+
+  /// No description provided for @adminStockCreatedSuccess.
+  ///
+  /// In tet, this message translates to:
+  /// **'Ai-moruk {name} rai ona.'**
+  String adminStockCreatedSuccess(String name);
+
+  /// No description provided for @adminStockUpdatedSuccess.
+  ///
+  /// In tet, this message translates to:
+  /// **'Ai-moruk {name} update ona.'**
+  String adminStockUpdatedSuccess(String name);
+
+  /// No description provided for @adminStockDeletedSuccess.
+  ///
+  /// In tet, this message translates to:
+  /// **'Ai-moruk {name} hamoos ona.'**
+  String adminStockDeletedSuccess(String name);
+
+  /// No description provided for @adminStockInsufficientMessage.
+  ///
+  /// In tet, this message translates to:
+  /// **'Stok la naton atu hamenus.'**
+  String get adminStockInsufficientMessage;
+
+  /// No description provided for @adminSchedulesTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Oráriu Doutór'**
+  String get adminSchedulesTitle;
+
+  /// No description provided for @adminSchedulesSubtitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Jere oráriu no hadir doutór. Filtra data no oras atu haree doutór ne\'ebé serbisu ka la hadir.'**
+  String get adminSchedulesSubtitle;
+
+  /// No description provided for @adminSchedulesFilterTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Filtra data no oras'**
+  String get adminSchedulesFilterTitle;
+
+  /// No description provided for @adminSchedulesDateLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Data'**
+  String get adminSchedulesDateLabel;
+
+  /// No description provided for @adminSchedulesTimeLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Oras'**
+  String get adminSchedulesTimeLabel;
+
+  /// No description provided for @adminSchedulesPickDate.
+  ///
+  /// In tet, this message translates to:
+  /// **'Hili data oráriu'**
+  String get adminSchedulesPickDate;
+
+  /// No description provided for @adminSchedulesPickTime.
+  ///
+  /// In tet, this message translates to:
+  /// **'Hili oras filtru'**
+  String get adminSchedulesPickTime;
+
+  /// No description provided for @adminSchedulesLoading.
+  ///
+  /// In tet, this message translates to:
+  /// **'Karega oráriu doutór...'**
+  String get adminSchedulesLoading;
+
+  /// No description provided for @adminSchedulesError.
+  ///
+  /// In tet, this message translates to:
+  /// **'Oráriu doutór fui karega husi database lokál.'**
+  String get adminSchedulesError;
+
+  /// No description provided for @adminSchedulesEmptyTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Laiha oráriu doutór'**
+  String get adminSchedulesEmptyTitle;
+
+  /// No description provided for @adminSchedulesEmptyMessage.
+  ///
+  /// In tet, this message translates to:
+  /// **'Seidauk iha oráriu doutór ba data no oras ne\'e.'**
+  String get adminSchedulesEmptyMessage;
+
+  /// No description provided for @adminSchedulesCount.
+  ///
+  /// In tet, this message translates to:
+  /// **'{count} oráriu'**
+  String adminSchedulesCount(int count);
+
+  /// No description provided for @adminSchedulesListHeading.
+  ///
+  /// In tet, this message translates to:
+  /// **'Oráriu ativu {date} oras {time}'**
+  String adminSchedulesListHeading(String date, String time);
+
+  /// No description provided for @adminSchedulesAddButton.
+  ///
+  /// In tet, this message translates to:
+  /// **'Aumenta Oráriu'**
+  String get adminSchedulesAddButton;
+
+  /// No description provided for @adminSchedulesDialogAddTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Aumenta Oráriu Doutór'**
+  String get adminSchedulesDialogAddTitle;
+
+  /// No description provided for @adminSchedulesDialogEditTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Edita Oráriu Doutór'**
+  String get adminSchedulesDialogEditTitle;
+
+  /// No description provided for @adminSchedulesDoctorLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Doutór *'**
+  String get adminSchedulesDoctorLabel;
+
+  /// No description provided for @adminSchedulesStartTimeLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Oras hahu (HH:mm) *'**
+  String get adminSchedulesStartTimeLabel;
+
+  /// No description provided for @adminSchedulesEndTimeLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Oras remata (HH:mm) *'**
+  String get adminSchedulesEndTimeLabel;
+
+  /// No description provided for @adminSchedulesPresentLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Hadir'**
+  String get adminSchedulesPresentLabel;
+
+  /// No description provided for @adminSchedulesPresentYes.
+  ///
+  /// In tet, this message translates to:
+  /// **'Hadir'**
+  String get adminSchedulesPresentYes;
+
+  /// No description provided for @adminSchedulesPresentNo.
+  ///
+  /// In tet, this message translates to:
+  /// **'La hadir'**
+  String get adminSchedulesPresentNo;
+
+  /// No description provided for @adminSchedulesSave.
+  ///
+  /// In tet, this message translates to:
+  /// **'Rai'**
+  String get adminSchedulesSave;
+
+  /// No description provided for @adminSchedulesPresentBadge.
+  ///
+  /// In tet, this message translates to:
+  /// **'Hadir'**
+  String get adminSchedulesPresentBadge;
+
+  /// No description provided for @adminSchedulesAbsentBadge.
+  ///
+  /// In tet, this message translates to:
+  /// **'La hadir / absen'**
+  String get adminSchedulesAbsentBadge;
+
+  /// No description provided for @adminSchedulesShiftValue.
+  ///
+  /// In tet, this message translates to:
+  /// **'{start}–{end}'**
+  String adminSchedulesShiftValue(String start, String end);
+
+  /// No description provided for @adminSchedulesDelete.
+  ///
+  /// In tet, this message translates to:
+  /// **'Hamoos oráriu'**
+  String get adminSchedulesDelete;
+
+  /// No description provided for @adminSchedulesDeleteTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Hamoos oráriu?'**
+  String get adminSchedulesDeleteTitle;
+
+  /// No description provided for @adminSchedulesDeleteMessage.
+  ///
+  /// In tet, this message translates to:
+  /// **'Oráriu {name} sei hamoos. Asaun ida ne\'e la bele fila fali.'**
+  String adminSchedulesDeleteMessage(String name);
+
+  /// No description provided for @adminSchedulesDeleteConfirm.
+  ///
+  /// In tet, this message translates to:
+  /// **'Hamoos'**
+  String get adminSchedulesDeleteConfirm;
+
+  /// No description provided for @adminSchedulesMarkPresent.
+  ///
+  /// In tet, this message translates to:
+  /// **'Marka hadir'**
+  String get adminSchedulesMarkPresent;
+
+  /// No description provided for @adminSchedulesMarkAbsent.
+  ///
+  /// In tet, this message translates to:
+  /// **'Marka la hadir'**
+  String get adminSchedulesMarkAbsent;
+
+  /// No description provided for @adminSchedulesAttendanceSemantics.
+  ///
+  /// In tet, this message translates to:
+  /// **'{name}: {status}'**
+  String adminSchedulesAttendanceSemantics(String name, String status);
+
+  /// No description provided for @adminSchedulesValidationDoctor.
+  ///
+  /// In tet, this message translates to:
+  /// **'Doutór obrigatóriu'**
+  String get adminSchedulesValidationDoctor;
+
+  /// No description provided for @adminSchedulesValidationTime.
+  ///
+  /// In tet, this message translates to:
+  /// **'Oras tenke formatu HH:mm'**
+  String get adminSchedulesValidationTime;
+
+  /// No description provided for @adminSchedulesValidationStartEnd.
+  ///
+  /// In tet, this message translates to:
+  /// **'Oras hahu tenke antes oras remata'**
+  String get adminSchedulesValidationStartEnd;
+
+  /// No description provided for @adminSchedulesNoDoctors.
+  ///
+  /// In tet, this message translates to:
+  /// **'Seidauk iha akun doutór.'**
+  String get adminSchedulesNoDoctors;
+
+  /// No description provided for @adminSchedulesSaveError.
+  ///
+  /// In tet, this message translates to:
+  /// **'Oráriu fui rai ba database lokál.'**
+  String get adminSchedulesSaveError;
+
+  /// No description provided for @adminSchedulesDeleteError.
+  ///
+  /// In tet, this message translates to:
+  /// **'Oráriu fui hamoos husi database lokál.'**
+  String get adminSchedulesDeleteError;
+
+  /// No description provided for @adminSchedulesAttendanceError.
+  ///
+  /// In tet, this message translates to:
+  /// **'Estadu hadir fui update.'**
+  String get adminSchedulesAttendanceError;
+
+  /// No description provided for @adminSchedulesSavedSuccess.
+  ///
+  /// In tet, this message translates to:
+  /// **'Oráriu {name} rai ona.'**
+  String adminSchedulesSavedSuccess(String name);
+
+  /// No description provided for @adminSchedulesDeletedSuccess.
+  ///
+  /// In tet, this message translates to:
+  /// **'Oráriu hamoos ona.'**
+  String get adminSchedulesDeletedSuccess;
+
+  /// No description provided for @adminSchedulesAttendanceUpdated.
+  ///
+  /// In tet, this message translates to:
+  /// **'{name}: {status}'**
+  String adminSchedulesAttendanceUpdated(String name, String status);
+
+  /// No description provided for @adminSchedulesDeleteSemantics.
+  ///
+  /// In tet, this message translates to:
+  /// **'Hamoos oráriu {name}'**
+  String adminSchedulesDeleteSemantics(String name);
+
+  /// No description provided for @adminSchedulesEditSemantics.
+  ///
+  /// In tet, this message translates to:
+  /// **'Edita oráriu {name}'**
+  String adminSchedulesEditSemantics(String name);
 }
 
 class _AppLocalizationsDelegate

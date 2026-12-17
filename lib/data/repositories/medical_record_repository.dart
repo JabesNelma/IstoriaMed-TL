@@ -2,9 +2,12 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../core/policy/role_policy.dart';
 import '../../core/utils/id_generator.dart';
+import '../../core/utils/date_codec.dart';
 import '../database/database_schema.dart';
+import '../models/consultation_entry.dart';
 import '../models/enums.dart';
 import '../models/medical_record.dart';
+import '../models/mapping_helpers.dart';
 import '../models/user.dart';
 import 'base_repository.dart';
 
@@ -139,6 +142,37 @@ class MedicalRecordRepository extends BaseRepository {
       orderBy: 'created_at DESC',
     );
     return _sortedNewestFirst(rows);
+  }
+
+  /// Daftar konsultasi yang `created_at`-nya jatuh pada tanggal lokal [day]
+  /// beserta nama pasien. Hanya untuk tampilan read-only admin.
+  Future<List<ConsultationEntry>> listConsultationsOnLocalDay(
+    DateTime day,
+  ) async {
+    final startLocal = DateTime(day.year, day.month, day.day);
+    final endLocal = startLocal.add(const Duration(days: 1));
+    final db = await this.db;
+    final rows = await db.rawQuery(
+      '''
+SELECT m.*, u.full_name AS patient_full_name
+FROM ${DatabaseSchema.medicalRecordsTable} m
+INNER JOIN ${DatabaseSchema.usersTable} u ON u.id = m.patient_id
+WHERE m.created_at >= ? AND m.created_at < ?
+ORDER BY m.created_at DESC, m.id ASC
+''',
+      <Object?>[
+        DateCodec.formatTimestamp(startLocal.toUtc()),
+        DateCodec.formatTimestamp(endLocal.toUtc()),
+      ],
+    );
+    return rows
+        .map(
+          (row) => ConsultationEntry(
+            record: MedicalRecord.fromMap(row),
+            patientName: requireString(row, 'patient_full_name'),
+          ),
+        )
+        .toList(growable: false);
   }
 
   Future<List<MedicalRecord>> listByExaminer(String examinerId) async {

@@ -6,7 +6,7 @@ import '../database/seed/demo_seeder.dart';
 ///
 /// Hanya dipanggil dari UI debug/demo setelah konfirmasi pengguna. Seluruh
 /// data lokal (termasuk data yang dibuat pengguna dan preferensi akun/locale)
-/// dihapus lalu seed fiktif dijalankan ulang.
+/// dihapus lalu seed akun staf demo dijalankan ulang.
 class DemoResetService {
   DemoResetService(this.database, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
@@ -19,6 +19,8 @@ class DemoResetService {
     DatabaseSchema.notificationsTable,
     DatabaseSchema.prescriptionsTable,
     DatabaseSchema.medicalRecordsTable,
+    DatabaseSchema.doctorSchedulesTable,
+    DatabaseSchema.medicineStocksTable,
     DatabaseSchema.usersTable,
     DatabaseSchema.appSettingsTable,
   ];

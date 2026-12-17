@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/app/app.dart';
 import 'package:istoriamed_tl/core/constants/app_settings_keys.dart';
 import 'package:istoriamed_tl/data/database/app_database.dart';
-import 'package:istoriamed_tl/data/database/seed/demo_seed_data.dart';
+import '../helpers/demo_fixtures.dart';
 import 'package:istoriamed_tl/data/models/enums.dart';
 import 'package:istoriamed_tl/data/providers/active_account_controller.dart';
 import 'package:istoriamed_tl/data/providers/locale_controller.dart';
@@ -31,7 +31,8 @@ void main() {
       path: p.join(tempDir.path, AppDatabase.databaseName),
       clock: () => DateTime(2026, 12, 17, 9, 0),
     );
-    await appDatabase.open();
+    final seedDb = await appDatabase.open();
+    await DemoFixtures.seedLegacyDemoData(seedDb);
     accountController = ActiveAccountController(database: appDatabase);
     await accountController.load();
     localeController = LocaleController(
@@ -201,7 +202,7 @@ void main() {
     // Nama dan data seed tetap persis sama di semua locale.
     await tester.tap(find.byKey(const ValueKey<String>('medical-nav-profile')));
     await settle(tester);
-    expect(find.text(DemoSeedData.doctorName), findsWidgets);
+    expect(find.text(DemoFixtures.doctorName), findsWidgets);
     expect(find.text('Maria da Costa Demo'), findsNothing);
 
     final settingsButton = find.byKey(
@@ -218,6 +219,6 @@ void main() {
 
     await tester.tap(find.byType(BackButton));
     await settle(tester);
-    expect(find.text(DemoSeedData.doctorName), findsWidgets);
+    expect(find.text(DemoFixtures.doctorName), findsWidgets);
   });
 }

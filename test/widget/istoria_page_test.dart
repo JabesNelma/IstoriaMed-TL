@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/app/providers/active_account_scope.dart';
 import 'package:istoriamed_tl/app/theme/app_theme.dart';
 import 'package:istoriamed_tl/data/database/app_database.dart';
-import 'package:istoriamed_tl/data/database/seed/demo_seed_data.dart';
+import '../helpers/demo_fixtures.dart';
 import 'package:istoriamed_tl/data/providers/active_account_controller.dart';
 import 'package:istoriamed_tl/data/repositories/medical_record_repository.dart';
 import 'package:istoriamed_tl/data/repositories/user_repository.dart';
@@ -31,7 +31,8 @@ void main() {
       path: p.join(tempDir.path, AppDatabase.databaseName),
       clock: () => DateTime(2026, 12, 17, 8, 0),
     );
-    await appDatabase.open();
+    final seedDb = await appDatabase.open();
+    await DemoFixtures.seedLegacyDemoData(seedDb);
     controller = ActiveAccountController(database: appDatabase);
     await controller.load();
   });
@@ -80,10 +81,10 @@ void main() {
       );
 
       final newest = find.byKey(
-        const ValueKey<String>('istoria-item-${DemoSeedData.record2Id}'),
+        const ValueKey<String>('istoria-item-${DemoFixtures.record2Id}'),
       );
       final older = find.byKey(
-        const ValueKey<String>('istoria-item-${DemoSeedData.record1Id}'),
+        const ValueKey<String>('istoria-item-${DemoFixtures.record1Id}'),
       );
       expect(newest, findsOneWidget);
       expect(older, findsOneWidget);
@@ -97,14 +98,14 @@ void main() {
             .widget<Text>(
               find.byKey(
                 const ValueKey<String>(
-                  'istoria-item-date-${DemoSeedData.record2Id}',
+                  'istoria-item-date-${DemoFixtures.record2Id}',
                 ),
               ),
             )
             .data,
         IstoriaLabels.dateTime(
           lookupAppLocalizations(const Locale('id')),
-          DateTime.parse(DemoSeedData.record2CreatedAt),
+          DateTime.parse(DemoFixtures.record2CreatedAt),
         ),
       );
       expect(
@@ -141,7 +142,7 @@ void main() {
       expect(find.textContaining('Domingos'), findsNothing);
       expect(
         find.byKey(
-          const ValueKey<String>('istoria-item-${DemoSeedData.record3Id}'),
+          const ValueKey<String>('istoria-item-${DemoFixtures.record3Id}'),
         ),
         findsNothing,
       );
@@ -155,7 +156,7 @@ void main() {
 
       await tester.tap(
         find.byKey(
-          const ValueKey<String>('istoria-item-${DemoSeedData.record2Id}'),
+          const ValueKey<String>('istoria-item-${DemoFixtures.record2Id}'),
         ),
       );
       await tester.pumpAndSettle();
@@ -167,7 +168,7 @@ void main() {
               find.byKey(const ValueKey<String>('istoria-detail-examiner')),
             )
             .data,
-        '${DemoSeedData.nurseName} (Perawat)',
+        '${DemoFixtures.nurseName} (Perawat)',
       );
       expect(
         tester
@@ -175,7 +176,7 @@ void main() {
               find.byKey(const ValueKey<String>('istoria-detail-facility')),
             )
             .data,
-        DemoSeedData.nurseFacility,
+        DemoFixtures.nurseFacility,
       );
       expect(
         tester
@@ -185,7 +186,7 @@ void main() {
             .data,
         IstoriaLabels.dateTime(
           lookupAppLocalizations(const Locale('id')),
-          DateTime.parse(DemoSeedData.record2CreatedAt),
+          DateTime.parse(DemoFixtures.record2CreatedAt),
         ),
       );
       expect(
@@ -267,8 +268,8 @@ void main() {
 
   testWidgets('field kosong ditampilkan sebagai Tidak dicatat', (tester) async {
     final userRepository = UserRepository(appDatabase);
-    final patient = await userRepository.requireById(DemoSeedData.patient3Id);
-    final doctor = await userRepository.requireById(DemoSeedData.doctorId);
+    final patient = await userRepository.requireById(DemoFixtures.patient3Id);
+    final doctor = await userRepository.requireById(DemoFixtures.doctorId);
     await MedicalRecordRepository(
       appDatabase,
       clock: () => DateTime.utc(2026, 12, 17, 9, 0),
@@ -280,7 +281,7 @@ void main() {
       createdAt: DateTime.utc(2026, 12, 17, 9, 0),
     );
 
-    await controller.setActiveUser(DemoSeedData.patient3Id);
+    await controller.setActiveUser(DemoFixtures.patient3Id);
     await pumpIstoria(tester);
 
     await tester.tap(
@@ -324,7 +325,7 @@ void main() {
             find.byKey(const ValueKey<String>('istoria-detail-examiner')),
           )
           .data,
-      '${DemoSeedData.doctorName} (Dokter)',
+      '${DemoFixtures.doctorName} (Dokter)',
     );
   });
 
@@ -335,7 +336,7 @@ void main() {
     expect(find.textContaining('Paracetamol'), findsOneWidget);
 
     await tester.runAsync(
-      () => controller.setActiveUser(DemoSeedData.patient2Id),
+      () => controller.setActiveUser(DemoFixtures.patient2Id),
     );
     await settleAsync(tester);
 
@@ -343,14 +344,14 @@ void main() {
     expect(find.textContaining('Amlodipine'), findsNothing);
     expect(
       find.byKey(
-        const ValueKey<String>('istoria-item-${DemoSeedData.record3Id}'),
+        const ValueKey<String>('istoria-item-${DemoFixtures.record3Id}'),
       ),
       findsOneWidget,
     );
     expect(find.textContaining('Malaria'), findsOneWidget);
 
     await tester.runAsync(
-      () => controller.setActiveUser(DemoSeedData.patient3Id),
+      () => controller.setActiveUser(DemoFixtures.patient3Id),
     );
     await settleAsync(tester);
     expect(find.text('Belum ada riwayat pemeriksaan'), findsOneWidget);
@@ -360,7 +361,7 @@ void main() {
   testWidgets('akun medis melihat istoria pribadinya yang kosong', (
     tester,
   ) async {
-    await controller.setActiveUser(DemoSeedData.doctorId);
+    await controller.setActiveUser(DemoFixtures.doctorId);
     await pumpIstoria(tester);
 
     expect(find.text('Belum ada riwayat pemeriksaan'), findsOneWidget);
@@ -400,7 +401,7 @@ void main() {
 
       await tester.tap(
         find.byKey(
-          const ValueKey<String>('istoria-item-${DemoSeedData.record2Id}'),
+          const ValueKey<String>('istoria-item-${DemoFixtures.record2Id}'),
         ),
       );
       await tester.pumpAndSettle();

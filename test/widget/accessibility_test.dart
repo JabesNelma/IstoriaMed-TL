@@ -15,6 +15,8 @@ import 'package:istoriamed_tl/features/patient_search/patient_search_page.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import '../helpers/demo_fixtures.dart';
+
 void main() {
   sqfliteFfiInit();
 
@@ -31,7 +33,8 @@ void main() {
       path: p.join(tempDir.path, AppDatabase.databaseName),
       clock: () => DateTime(2026, 12, 17, 9, 0),
     );
-    await appDatabase.open();
+    final seedDb = await appDatabase.open();
+    await DemoFixtures.seedLegacyDemoData(seedDb);
     controller = ActiveAccountController(database: appDatabase);
     await controller.load();
   });

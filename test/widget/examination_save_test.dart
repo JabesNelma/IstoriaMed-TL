@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/app/providers/active_account_scope.dart';
 import 'package:istoriamed_tl/app/theme/app_theme.dart';
 import 'package:istoriamed_tl/data/database/app_database.dart';
-import 'package:istoriamed_tl/data/database/seed/demo_seed_data.dart';
+import '../helpers/demo_fixtures.dart';
 import 'package:istoriamed_tl/data/models/enums.dart';
 import 'package:istoriamed_tl/data/models/user.dart';
 import 'package:istoriamed_tl/data/providers/active_account_controller.dart';
@@ -36,7 +36,8 @@ void main() {
       path: p.join(tempDir.path, AppDatabase.databaseName),
       clock: () => DateTime(2026, 12, 17, 9, 0),
     );
-    await appDatabase.open();
+    final seedDb = await appDatabase.open();
+    await DemoFixtures.seedLegacyDemoData(seedDb);
     controller = ActiveAccountController(database: appDatabase);
     await controller.load();
   });
@@ -96,7 +97,7 @@ void main() {
     'dokter menyimpan pemeriksaan dengan audit, resep, dan notifikasi',
     (tester) async {
       await controller.switchToRole(UserRole.doctor);
-      final patient = await loadPatient(tester, DemoSeedData.patient1Id);
+      final patient = await loadPatient(tester, DemoFixtures.patient1Id);
       await pumpExaminationPage(tester, patient);
 
       await tester.enterText(
@@ -178,7 +179,7 @@ void main() {
       final stored = await tester.runAsync(() async {
         final doctor = await UserRepository(
           appDatabase,
-        ).requireById(DemoSeedData.doctorId);
+        ).requireById(DemoFixtures.doctorId);
         final records = await MedicalRecordRepository(
           appDatabase,
         ).listByPatient(patient.id);
@@ -250,7 +251,7 @@ void main() {
     tester,
   ) async {
     await controller.switchToRole(UserRole.nurse);
-    final patient = await loadPatient(tester, DemoSeedData.patient2Id);
+    final patient = await loadPatient(tester, DemoFixtures.patient2Id);
     await pumpExaminationPage(tester, patient);
 
     await tester.enterText(
@@ -277,7 +278,7 @@ void main() {
     final stored = await tester.runAsync(() async {
       final nurse = await UserRepository(
         appDatabase,
-      ).requireById(DemoSeedData.nurseId);
+      ).requireById(DemoFixtures.nurseId);
       final records = await MedicalRecordRepository(
         appDatabase,
       ).listByPatient(patient.id);

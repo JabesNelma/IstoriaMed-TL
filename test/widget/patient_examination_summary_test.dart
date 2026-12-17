@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/app/providers/active_account_scope.dart';
 import 'package:istoriamed_tl/app/theme/app_theme.dart';
 import 'package:istoriamed_tl/data/database/app_database.dart';
-import 'package:istoriamed_tl/data/database/seed/demo_seed_data.dart';
+import '../helpers/demo_fixtures.dart';
 import 'package:istoriamed_tl/data/models/enums.dart';
 import 'package:istoriamed_tl/data/models/user.dart';
 import 'package:istoriamed_tl/data/providers/active_account_controller.dart';
@@ -35,7 +35,8 @@ void main() {
       path: p.join(tempDir.path, AppDatabase.databaseName),
       clock: () => DateTime(2026, 12, 17, 9, 0),
     );
-    await appDatabase.open();
+    final seedDb = await appDatabase.open();
+    await DemoFixtures.seedLegacyDemoData(seedDb);
     controller = ActiveAccountController(database: appDatabase);
     await controller.load();
   });
@@ -110,7 +111,7 @@ void main() {
     tester,
   ) async {
     await controller.switchToRole(UserRole.doctor);
-    final patient = await loadPatient(tester, DemoSeedData.patient1Id);
+    final patient = await loadPatient(tester, DemoFixtures.patient1Id);
     await pumpExaminationPage(tester, patient);
 
     expect(
@@ -132,47 +133,47 @@ void main() {
     tester,
   ) async {
     await controller.switchToRole(UserRole.doctor);
-    final patient1 = await loadPatient(tester, DemoSeedData.patient1Id);
+    final patient1 = await loadPatient(tester, DemoFixtures.patient1Id);
     await pumpExaminationPage(tester, patient1);
 
     expect(
       find.byKey(
-        ValueKey<String>('pre-exam-history-${DemoSeedData.record1Id}'),
+        ValueKey<String>('pre-exam-history-${DemoFixtures.record1Id}'),
       ),
       findsOneWidget,
     );
     expect(
       find.byKey(
-        ValueKey<String>('pre-exam-history-${DemoSeedData.record2Id}'),
+        ValueKey<String>('pre-exam-history-${DemoFixtures.record2Id}'),
       ),
       findsOneWidget,
     );
     // record3 milik patient2 tidak boleh bocor ke patient1.
     expect(
       find.byKey(
-        ValueKey<String>('pre-exam-history-${DemoSeedData.record3Id}'),
+        ValueKey<String>('pre-exam-history-${DemoFixtures.record3Id}'),
       ),
       findsNothing,
     );
 
     expect(
       find.byKey(
-        ValueKey<String>('pre-exam-examiner-${DemoSeedData.doctorId}'),
+        ValueKey<String>('pre-exam-examiner-${DemoFixtures.doctorId}'),
       ),
       findsOneWidget,
     );
     expect(
-      find.byKey(ValueKey<String>('pre-exam-examiner-${DemoSeedData.nurseId}')),
+      find.byKey(ValueKey<String>('pre-exam-examiner-${DemoFixtures.nurseId}')),
       findsOneWidget,
     );
     expect(
       find.byKey(
-        ValueKey<String>('pre-exam-examiner-${DemoSeedData.midwifeId}'),
+        ValueKey<String>('pre-exam-examiner-${DemoFixtures.midwifeId}'),
       ),
       findsNothing,
     );
-    expect(find.textContaining(DemoSeedData.doctorName), findsWidgets);
-    expect(find.textContaining(DemoSeedData.nurseName), findsWidgets);
+    expect(find.textContaining(DemoFixtures.doctorName), findsWidgets);
+    expect(find.textContaining(DemoFixtures.nurseName), findsWidgets);
     expect(find.text('Dokter • HNGV Dili'), findsOneWidget);
     expect(find.text('Perawat • Sentru Saúde Formosa'), findsOneWidget);
     expect(
@@ -185,31 +186,31 @@ void main() {
     final newerTop = tester
         .getTopLeft(
           find.byKey(
-            ValueKey<String>('pre-exam-history-${DemoSeedData.record2Id}'),
+            ValueKey<String>('pre-exam-history-${DemoFixtures.record2Id}'),
           ),
         )
         .dy;
     final olderTop = tester
         .getTopLeft(
           find.byKey(
-            ValueKey<String>('pre-exam-history-${DemoSeedData.record1Id}'),
+            ValueKey<String>('pre-exam-history-${DemoFixtures.record1Id}'),
           ),
         )
         .dy;
     expect(newerTop, lessThan(olderTop));
 
     // Pasien kedua menampilkan riwayat Malaria miliknya sendiri saja.
-    final patient2 = await loadPatient(tester, DemoSeedData.patient2Id);
+    final patient2 = await loadPatient(tester, DemoFixtures.patient2Id);
     await pumpExaminationPage(tester, patient2);
     expect(
       find.byKey(
-        ValueKey<String>('pre-exam-history-${DemoSeedData.record3Id}'),
+        ValueKey<String>('pre-exam-history-${DemoFixtures.record3Id}'),
       ),
       findsOneWidget,
     );
     expect(
       find.byKey(
-        ValueKey<String>('pre-exam-history-${DemoSeedData.record1Id}'),
+        ValueKey<String>('pre-exam-history-${DemoFixtures.record1Id}'),
       ),
       findsNothing,
     );
@@ -229,7 +230,7 @@ void main() {
     'pasien tanpa alergi diketahui dibedakan dari alergi belum diketahui',
     (tester) async {
       await controller.switchToRole(UserRole.doctor);
-      final patient3 = await loadPatient(tester, DemoSeedData.patient3Id);
+      final patient3 = await loadPatient(tester, DemoFixtures.patient3Id);
       await pumpExaminationPage(tester, patient3);
 
       expect(
@@ -332,7 +333,7 @@ void main() {
         findsOneWidget,
       );
       // Akun aktif tetap akun tenaga medis, bukan pasien terpilih.
-      expect(controller.activeUserId, DemoSeedData.doctorId);
+      expect(controller.activeUserId, DemoFixtures.doctorId);
       expect(controller.role, UserRole.doctor);
     },
   );
@@ -358,7 +359,7 @@ void main() {
     tester.view.physicalSize = const Size(320, 480);
 
     await controller.switchToRole(UserRole.doctor);
-    final patient = await loadPatient(tester, DemoSeedData.patient1Id);
+    final patient = await loadPatient(tester, DemoFixtures.patient1Id);
     await pumpExaminationPage(tester, patient, theme: AppTheme.dark);
     expect(tester.takeException(), isNull);
 

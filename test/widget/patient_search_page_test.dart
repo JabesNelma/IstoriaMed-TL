@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/app/providers/active_account_scope.dart';
 import 'package:istoriamed_tl/app/theme/app_theme.dart';
 import 'package:istoriamed_tl/data/database/app_database.dart';
-import 'package:istoriamed_tl/data/database/seed/demo_seed_data.dart';
+import '../helpers/demo_fixtures.dart';
 import 'package:istoriamed_tl/data/models/enums.dart';
 import 'package:istoriamed_tl/data/models/user.dart';
 import 'package:istoriamed_tl/data/providers/active_account_controller.dart';
@@ -31,7 +31,8 @@ void main() {
       path: p.join(tempDir.path, AppDatabase.databaseName),
       clock: () => DateTime(2026, 12, 17, 9, 0),
     );
-    await appDatabase.open();
+    final seedDb = await appDatabase.open();
+    await DemoFixtures.seedLegacyDemoData(seedDb);
     controller = ActiveAccountController(database: appDatabase);
     await controller.load();
   });
@@ -90,7 +91,7 @@ void main() {
       find.byKey(const ValueKey<String>('patient-search-name')),
       findsNothing,
     );
-    expect(resultById(DemoSeedData.patient1Id), findsNothing);
+    expect(resultById(DemoFixtures.patient1Id), findsNothing);
   });
 
   testWidgets('pencarian nama parsial, tahun lahir, dan tanggal lahir benar', (
@@ -101,19 +102,19 @@ void main() {
 
     // Pencarian awal menampilkan seluruh pasien demo.
     expect(find.text('3 pasien ditemukan'), findsOneWidget);
-    expect(resultById(DemoSeedData.patient1Id), findsOneWidget);
-    expect(resultById(DemoSeedData.patient2Id), findsOneWidget);
-    expect(resultById(DemoSeedData.patient3Id), findsOneWidget);
+    expect(resultById(DemoFixtures.patient1Id), findsOneWidget);
+    expect(resultById(DemoFixtures.patient2Id), findsOneWidget);
+    expect(resultById(DemoFixtures.patient3Id), findsOneWidget);
     expect(
       find.descendant(
-        of: resultById(DemoSeedData.patient1Id),
+        of: resultById(DemoFixtures.patient1Id),
         matching: find.textContaining('12 April 1998'),
       ),
       findsOneWidget,
     );
     expect(
       find.descendant(
-        of: resultById(DemoSeedData.patient1Id),
+        of: resultById(DemoFixtures.patient1Id),
         matching: find.textContaining('demo••••-001'),
       ),
       findsOneWidget,
@@ -126,9 +127,9 @@ void main() {
     await runSearch(tester, 'patient-search-submit');
 
     expect(find.text('1 pasien ditemukan'), findsOneWidget);
-    expect(resultById(DemoSeedData.patient1Id), findsOneWidget);
-    expect(resultById(DemoSeedData.patient2Id), findsNothing);
-    expect(resultById(DemoSeedData.patient3Id), findsNothing);
+    expect(resultById(DemoFixtures.patient1Id), findsOneWidget);
+    expect(resultById(DemoFixtures.patient2Id), findsNothing);
+    expect(resultById(DemoFixtures.patient3Id), findsNothing);
 
     await runSearch(tester, 'patient-search-reset');
     expect(find.text('3 pasien ditemukan'), findsOneWidget);
@@ -139,8 +140,8 @@ void main() {
     );
     await runSearch(tester, 'patient-search-submit');
     expect(find.text('1 pasien ditemukan'), findsOneWidget);
-    expect(resultById(DemoSeedData.patient2Id), findsOneWidget);
-    expect(resultById(DemoSeedData.patient1Id), findsNothing);
+    expect(resultById(DemoFixtures.patient2Id), findsOneWidget);
+    expect(resultById(DemoFixtures.patient1Id), findsNothing);
 
     await runSearch(tester, 'patient-search-reset');
     await tester.enterText(
@@ -149,7 +150,7 @@ void main() {
     );
     await runSearch(tester, 'patient-search-submit');
     expect(find.text('1 pasien ditemukan'), findsOneWidget);
-    expect(resultById(DemoSeedData.patient3Id), findsOneWidget);
+    expect(resultById(DemoFixtures.patient3Id), findsOneWidget);
 
     await runSearch(tester, 'patient-search-reset');
     await tester.enterText(
@@ -213,7 +214,7 @@ void main() {
         find.byKey(const ValueKey<String>('patient-search-ambiguous')),
         findsOneWidget,
       );
-      expect(resultById(DemoSeedData.patient1Id), findsOneWidget);
+      expect(resultById(DemoFixtures.patient1Id), findsOneWidget);
       expect(resultById('patient-dup-maria'), findsOneWidget);
       expect(
         find.byKey(const ValueKey<String>('examination-selected-patient-card')),
@@ -242,7 +243,7 @@ void main() {
       expect(find.textContaining('1 Januari 1990'), findsWidgets);
 
       // Akun aktif tetap dokter yang sedang login, bukan pasien terpilih.
-      expect(controller.activeUserId, DemoSeedData.doctorId);
+      expect(controller.activeUserId, DemoFixtures.doctorId);
       expect(controller.role, UserRole.doctor);
       expect(
         tester
@@ -250,7 +251,7 @@ void main() {
               find.byKey(const ValueKey<String>('examination-active-account')),
             )
             .data,
-        contains(DemoSeedData.doctorName),
+        contains(DemoFixtures.doctorName),
       );
     },
   );
@@ -261,20 +262,20 @@ void main() {
     await controller.switchToRole(UserRole.nurse);
     await pumpSearchPage(tester);
 
-    await tester.ensureVisible(resultById(DemoSeedData.patient2Id));
-    await tester.tap(resultById(DemoSeedData.patient2Id));
+    await tester.ensureVisible(resultById(DemoFixtures.patient2Id));
+    await tester.tap(resultById(DemoFixtures.patient2Id));
     await waitForDb(tester);
 
     expect(find.text('Domingos Freitas Demo'), findsWidgets);
-    expect(controller.activeUserId, DemoSeedData.nurseId);
-    expect(controller.activeUser!.fullName, DemoSeedData.nurseName);
+    expect(controller.activeUserId, DemoFixtures.nurseId);
+    expect(controller.activeUser!.fullName, DemoFixtures.nurseName);
     expect(
       tester
           .widget<Text>(
             find.byKey(const ValueKey<String>('examination-active-account')),
           )
           .data,
-      contains(DemoSeedData.nurseName),
+      contains(DemoFixtures.nurseName),
     );
   });
 
@@ -297,7 +298,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      final result = resultById(DemoSeedData.patient1Id);
+      final result = resultById(DemoFixtures.patient1Id);
       await tester.ensureVisible(result);
       await tester.pumpAndSettle();
       await tester.tap(result);

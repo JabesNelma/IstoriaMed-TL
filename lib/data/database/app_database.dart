@@ -3,6 +3,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../core/constants/app_constants.dart';
 import 'database_schema.dart';
+import 'migrations/migration_v2.dart';
 import 'migrations/schema_migrator.dart';
 import 'seed/demo_seeder.dart';
 
@@ -58,9 +59,10 @@ class AppDatabase {
       databasePath,
       options: OpenDatabaseOptions(
         version: schemaVersion,
-        onConfigure: configure,
+        onConfigure: _configureForOpen,
         onCreate: _onCreate,
         onUpgrade: upgradeSchema,
+        onOpen: _onOpen,
       ),
     );
     _database = db;
@@ -87,6 +89,25 @@ class AppDatabase {
     await db.execute('PRAGMA foreign_keys = ON');
   }
 
+  /// Sebelum upgrade schema, foreign key dimatikan sementara agar rebuild
+  /// tabel `users` aman bagi tabel anak. Setelah upgrade selesai, `onOpen`
+  /// mengaktifkannya kembali.
+  static Future<void> _configureForOpen(Database db) async {
+    final rows = await db.rawQuery('PRAGMA user_version');
+    final currentVersion = rows.isEmpty
+        ? 0
+        : (rows.first['user_version'] as int? ?? 0);
+    if (currentVersion >= 1 && currentVersion < schemaVersion) {
+      await db.execute('PRAGMA foreign_keys = OFF');
+      return;
+    }
+    await configure(db);
+  }
+
+  static Future<void> _onOpen(Database db) async {
+    await configure(db);
+  }
+
   /// Callback `onCreate`: membuat schema v1 lalu menjalankan seeder demo.
   Future<void> _onCreate(Database db, int version) async {
     await createSchema(db, version);
@@ -95,7 +116,8 @@ class AppDatabase {
     }
   }
 
-  /// Membuat seluruh tabel dan index schema v1.
+  /// Membuat schema awal (v1) lalu menjalankan migration berurutan hingga
+  /// [version].
   ///
   /// `sqflite` sudah membungkus pemanggilan `onCreate` dalam transaksi, sehingga
   /// kegagalan salah satu statement akan me-rollback seluruh pembuatan schema.
@@ -103,14 +125,16 @@ class AppDatabase {
     for (final statement in DatabaseSchema.createStatements) {
       await db.execute(statement);
     }
+    if (version > DatabaseSchema.baselineVersion) {
+      await _migrator.migrate(db, DatabaseSchema.baselineVersion, version);
+    }
   }
 
-  /// Kerangka migration berurutan. Belum ada migration untuk versi 2.
-  ///
-  /// Migration baru didaftarkan di [_migrations] dengan key versi target dan
-  /// dijalankan berurutan dari `oldVersion + 1` sampai `newVersion`.
+  /// Migration berurutan dari v1. Setiap versi target didaftarkan di
+  /// [_migrations] dan dijalankan berurutan dari `oldVersion + 1` sampai
+  /// `newVersion`.
   static final Map<int, SchemaMigration> _migrations = <int, SchemaMigration>{
-    // 2: _migrateToV2,
+    2: migrateToV2,
   };
 
   static final SchemaMigrator _migrator = SchemaMigrator(_migrations);

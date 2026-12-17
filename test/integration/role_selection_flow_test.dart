@@ -51,7 +51,7 @@ void main() {
       };
 
       const expectedAccounts = <UserRole, String>{
-        UserRole.patient: DemoSeedData.patient1Id,
+        UserRole.admin: DemoSeedData.adminId,
         UserRole.doctor: DemoSeedData.doctorId,
         UserRole.nurse: DemoSeedData.nurseId,
         UserRole.midwife: DemoSeedData.midwifeId,
@@ -65,22 +65,36 @@ void main() {
         expect(await settings.getActiveUserId(), entry.value);
       }
 
+      // Seed tidak membuat pasien fiktif; role pasien baru tersedia setelah
+      // admin mendaftarkan pasien.
+      await expectLater(
+        controller.switchToRole(UserRole.patient),
+        throwsA(isA<StateError>()),
+      );
+      final patient = await userRepository.registerPatient(
+        fullName: 'Pasien Role Selection Demo',
+        birthDate: DateTime(2000, 1, 1),
+      );
+      await controller.switchToRole(UserRole.patient);
+      expect(controller.role, UserRole.patient);
+      expect(controller.activeUserId, patient.id);
+
       final after = await userRepository.findAll();
-      expect(after.length, before.length);
-      for (final user in after) {
+      expect(after.length, before.length + 1);
+      for (final user in before) {
         expect(user.role, rolesBefore[user.id], reason: user.id);
       }
       expect(
-        (await userRepository.requireById(DemoSeedData.patient1Id)).role,
-        UserRole.patient,
+        (await userRepository.requireById(DemoSeedData.adminId)).role,
+        UserRole.admin,
       );
 
       // Pilihan role terakhir persisten setelah controller dimuat ulang.
       final reopened = ActiveAccountController(database: appDatabase);
       addTearDown(reopened.dispose);
       await reopened.load();
-      expect(reopened.role, UserRole.midwife);
-      expect(reopened.activeUserId, DemoSeedData.midwifeId);
+      expect(reopened.role, UserRole.patient);
+      expect(reopened.activeUserId, patient.id);
     },
   );
 }

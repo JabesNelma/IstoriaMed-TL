@@ -25,6 +25,7 @@ class _RoleSelectionPageState extends State<RoleSelectionPage> {
   UserRole? _selectedRole;
   bool _isSubmitting = false;
   bool _hasError = false;
+  bool _missingAccount = false;
 
   UserRole _effectiveRole(ActiveAccountController? controller) {
     return _selectedRole ?? controller?.role ?? UserRole.patient;
@@ -37,6 +38,7 @@ class _RoleSelectionPageState extends State<RoleSelectionPage> {
     setState(() {
       _selectedRole = role;
       _hasError = false;
+      _missingAccount = false;
     });
   }
 
@@ -50,8 +52,20 @@ class _RoleSelectionPageState extends State<RoleSelectionPage> {
     setState(() {
       _isSubmitting = true;
       _hasError = false;
+      _missingAccount = false;
     });
     try {
+      final available = await controller.hasAccountForRole(role);
+      if (!mounted) {
+        return;
+      }
+      if (!available) {
+        setState(() {
+          _isSubmitting = false;
+          _missingAccount = true;
+        });
+        return;
+      }
       await controller.switchToRole(role);
       if (!mounted) {
         return;
@@ -180,11 +194,13 @@ class _RoleSelectionPageState extends State<RoleSelectionPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (_hasError) ...[
+                  if (_missingAccount || _hasError) ...[
                     Semantics(
                       liveRegion: true,
                       child: Text(
-                        l10n.roleSelectionError,
+                        _missingAccount
+                            ? l10n.roleSelectionNoAccount
+                            : l10n.roleSelectionError,
                         key: const ValueKey<String>('role-selection-error'),
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colorScheme.error,
@@ -246,6 +262,7 @@ class _RoleOptionCard extends StatelessWidget {
       UserRole.doctor => Icons.medical_services_outlined,
       UserRole.nurse => Icons.health_and_safety_outlined,
       UserRole.midwife => Icons.pregnant_woman_outlined,
+      UserRole.admin => Icons.admin_panel_settings_outlined,
     };
   }
 

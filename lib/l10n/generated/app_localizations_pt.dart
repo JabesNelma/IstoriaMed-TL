@@ -701,7 +701,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get registrationDeniedMessage =>
-      'O registo de novo paciente só está disponível para médico, enfermeiro e parteira.';
+      'O registo de novo paciente só está disponível para médico, enfermeiro, parteira e administrador do hospital.';
 
   @override
   String get registrationIntro =>
@@ -1245,4 +1245,425 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get biometricFallbackHint =>
       'Se o dispositivo/emulador não suportar impressão digital, use a simulação com rótulo SIMULAÇÃO.';
+
+  @override
+  String get roleAdmin => 'Administrador do Hospital';
+
+  @override
+  String get profileRoleSummaryAdmin =>
+      'Operações hospitalares: registo de pacientes, stock de medicamentos, horários médicos e consultas de hoje.';
+
+  @override
+  String get roleSelectionNoAccount =>
+      'Ainda não existe conta para esta função. Registe um paciente através da função Administrador.';
+
+  @override
+  String get adminTabOverview => 'Operações';
+
+  @override
+  String get adminTabConsultations => 'Consultas de Hoje';
+
+  @override
+  String get adminTabStock => 'Stock de Medicamentos';
+
+  @override
+  String get adminTabSchedules => 'Horário de Médicos';
+
+  @override
+  String get adminOverviewTitle => 'Operações Admin';
+
+  @override
+  String get adminOverviewSubtitle =>
+      'Gerir o registo de pacientes e as operações do hospital. O admin não escreve registos médicos nem SOAP.';
+
+  @override
+  String get adminOverviewRegisterTitle => 'Registar Novo Paciente';
+
+  @override
+  String get adminOverviewRegisterDescription =>
+      'Adicione um novo paciente à base de dados local, incluindo pacientes sem telefone.';
+
+  @override
+  String get adminOverviewRegisterButton => 'Registar Paciente';
+
+  @override
+  String get adminOverviewPatientsNote =>
+      'Numa instalação nova, os dados de pacientes começam vazios. Registe pacientes através do botão acima.';
+
+  @override
+  String get adminOverviewConsultationsNote =>
+      'Consultas de hoje: ver apenas os registos médicos criados hoje.';
+
+  @override
+  String get adminOverviewStockNote =>
+      'Stock de medicamentos: adicionar, editar ou reduzir stock e ver o indicador de stock baixo.';
+
+  @override
+  String get adminOverviewSchedulesNote =>
+      'Horário de médicos: definir horários e marcar presença ou ausência.';
+
+  @override
+  String get adminConsultationsTitle => 'Consultas de Hoje';
+
+  @override
+  String get adminConsultationsSubtitle =>
+      'Lista de consultas registadas hoje (data local). Apenas leitura — o admin não pode alterar nem apagar registos médicos.';
+
+  @override
+  String get adminConsultationsLoading => 'A carregar consultas de hoje...';
+
+  @override
+  String get adminConsultationsError =>
+      'Falha ao carregar as consultas de hoje da base de dados local.';
+
+  @override
+  String get adminConsultationsEmptyTitle => 'Ainda não há consultas hoje';
+
+  @override
+  String get adminConsultationsEmptyMessage =>
+      'Os registos médicos criados hoje aparecerão aqui.';
+
+  @override
+  String adminConsultationsCount(int count) {
+    return '$count consultas hoje';
+  }
+
+  @override
+  String get adminConsultationPatientLabel => 'Paciente';
+
+  @override
+  String get adminConsultationExaminerLabel => 'Médico/Examinador';
+
+  @override
+  String get adminConsultationTimeLabel => 'Hora';
+
+  @override
+  String get adminConsultationComplaintLabel => 'Queixa';
+
+  @override
+  String get adminConsultationDiagnosisLabel => 'Diagnóstico';
+
+  @override
+  String get adminConsultationFacilityLabel => 'Unidade';
+
+  @override
+  String adminConsultationsDateLabel(String date) {
+    return 'Data de hoje: $date';
+  }
+
+  @override
+  String get adminStockTitle => 'Stock de Medicamentos';
+
+  @override
+  String get adminStockSubtitle =>
+      'Gerir o stock de medicamentos do hospital e ver o indicador de stock baixo.';
+
+  @override
+  String get adminStockLoading => 'A carregar stock de medicamentos...';
+
+  @override
+  String get adminStockError =>
+      'Falha ao carregar o stock de medicamentos da base de dados local.';
+
+  @override
+  String get adminStockEmptyTitle => 'Ainda não há stock de medicamentos';
+
+  @override
+  String get adminStockEmptyMessage =>
+      'Adicione um medicamento novo para começar a gerir o stock.';
+
+  @override
+  String get adminStockAddButton => 'Adicionar Medicamento';
+
+  @override
+  String get adminStockAddSemantics => 'Adicionar novo medicamento';
+
+  @override
+  String get adminStockDialogAddTitle => 'Adicionar Medicamento';
+
+  @override
+  String get adminStockDialogEditTitle => 'Editar Medicamento';
+
+  @override
+  String get adminStockNameLabel => 'Nome do medicamento *';
+
+  @override
+  String get adminStockNameHint => 'Ex: Paracetamol';
+
+  @override
+  String get adminStockQuantityLabel => 'Quantidade em stock *';
+
+  @override
+  String get adminStockUnitLabel => 'Unidade *';
+
+  @override
+  String get adminStockUnitHint => 'Ex: comprimido, frasco';
+
+  @override
+  String get adminStockMinimumLabel => 'Limite mínimo *';
+
+  @override
+  String get adminStockSave => 'Guardar';
+
+  @override
+  String get adminStockLowBadge => 'Stock baixo';
+
+  @override
+  String get adminStockNormalBadge => 'Stock seguro';
+
+  @override
+  String adminStockQuantityValue(int quantity, String unit) {
+    return '$quantity $unit';
+  }
+
+  @override
+  String adminStockMinimumValue(int minimum, String unit) {
+    return 'Mín. $minimum $unit';
+  }
+
+  @override
+  String get adminStockIncrease => 'Aumentar stock';
+
+  @override
+  String get adminStockDecrease => 'Reduzir stock';
+
+  @override
+  String get adminStockEdit => 'Editar medicamento';
+
+  @override
+  String get adminStockDelete => 'Apagar medicamento';
+
+  @override
+  String adminStockIncreaseSemantics(String name) {
+    return 'Aumentar stock de $name';
+  }
+
+  @override
+  String adminStockDecreaseSemantics(String name) {
+    return 'Reduzir stock de $name';
+  }
+
+  @override
+  String adminStockEditSemantics(String name) {
+    return 'Editar medicamento $name';
+  }
+
+  @override
+  String adminStockDeleteSemantics(String name) {
+    return 'Apagar medicamento $name';
+  }
+
+  @override
+  String get adminStockDeleteTitle => 'Apagar medicamento?';
+
+  @override
+  String adminStockDeleteMessage(String name) {
+    return 'O medicamento $name será removido do stock. Esta ação não pode ser revertida.';
+  }
+
+  @override
+  String get adminStockDeleteConfirm => 'Apagar';
+
+  @override
+  String get adminStockValidationName => 'Nome do medicamento é obrigatório';
+
+  @override
+  String get adminStockValidationQuantity =>
+      'A quantidade deve ser um número inteiro igual ou maior que 0';
+
+  @override
+  String get adminStockValidationUnit => 'Unidade é obrigatória';
+
+  @override
+  String get adminStockValidationMinimum =>
+      'O limite mínimo deve ser um número inteiro igual ou maior que 0';
+
+  @override
+  String get adminStockSaveError =>
+      'Falha ao guardar o stock na base de dados local.';
+
+  @override
+  String get adminStockDeleteError =>
+      'Falha ao apagar o stock da base de dados local.';
+
+  @override
+  String get adminStockAdjustError => 'Falha ao alterar a quantidade em stock.';
+
+  @override
+  String adminStockCreatedSuccess(String name) {
+    return 'Medicamento $name guardado.';
+  }
+
+  @override
+  String adminStockUpdatedSuccess(String name) {
+    return 'Medicamento $name atualizado.';
+  }
+
+  @override
+  String adminStockDeletedSuccess(String name) {
+    return 'Medicamento $name apagado.';
+  }
+
+  @override
+  String get adminStockInsufficientMessage =>
+      'Stock insuficiente para reduzir.';
+
+  @override
+  String get adminSchedulesTitle => 'Horário de Médicos';
+
+  @override
+  String get adminSchedulesSubtitle =>
+      'Gerir horários e presença dos médicos. Filtre data e hora para ver quais médicos estão de serviço ou ausentes.';
+
+  @override
+  String get adminSchedulesFilterTitle => 'Filtrar data e hora';
+
+  @override
+  String get adminSchedulesDateLabel => 'Data';
+
+  @override
+  String get adminSchedulesTimeLabel => 'Hora';
+
+  @override
+  String get adminSchedulesPickDate => 'Escolher data do horário';
+
+  @override
+  String get adminSchedulesPickTime => 'Escolher hora do filtro';
+
+  @override
+  String get adminSchedulesLoading => 'A carregar horários dos médicos...';
+
+  @override
+  String get adminSchedulesError =>
+      'Falha ao carregar os horários dos médicos da base de dados local.';
+
+  @override
+  String get adminSchedulesEmptyTitle => 'Sem horários de médicos';
+
+  @override
+  String get adminSchedulesEmptyMessage =>
+      'Ainda não há horários de médicos para esta data e hora.';
+
+  @override
+  String adminSchedulesCount(int count) {
+    return '$count horários';
+  }
+
+  @override
+  String adminSchedulesListHeading(String date, String time) {
+    return 'Horários ativos em $date às $time';
+  }
+
+  @override
+  String get adminSchedulesAddButton => 'Adicionar Horário';
+
+  @override
+  String get adminSchedulesDialogAddTitle => 'Adicionar Horário de Médico';
+
+  @override
+  String get adminSchedulesDialogEditTitle => 'Editar Horário de Médico';
+
+  @override
+  String get adminSchedulesDoctorLabel => 'Médico *';
+
+  @override
+  String get adminSchedulesStartTimeLabel => 'Hora de início (HH:mm) *';
+
+  @override
+  String get adminSchedulesEndTimeLabel => 'Hora de fim (HH:mm) *';
+
+  @override
+  String get adminSchedulesPresentLabel => 'Presente';
+
+  @override
+  String get adminSchedulesPresentYes => 'Presente';
+
+  @override
+  String get adminSchedulesPresentNo => 'Ausente';
+
+  @override
+  String get adminSchedulesSave => 'Guardar';
+
+  @override
+  String get adminSchedulesPresentBadge => 'Presente';
+
+  @override
+  String get adminSchedulesAbsentBadge => 'Não presente / ausente';
+
+  @override
+  String adminSchedulesShiftValue(String start, String end) {
+    return '$start–$end';
+  }
+
+  @override
+  String get adminSchedulesDelete => 'Apagar horário';
+
+  @override
+  String get adminSchedulesDeleteTitle => 'Apagar horário?';
+
+  @override
+  String adminSchedulesDeleteMessage(String name) {
+    return 'O horário de $name será apagado. Esta ação não pode ser revertida.';
+  }
+
+  @override
+  String get adminSchedulesDeleteConfirm => 'Apagar';
+
+  @override
+  String get adminSchedulesMarkPresent => 'Marcar presente';
+
+  @override
+  String get adminSchedulesMarkAbsent => 'Marcar ausente';
+
+  @override
+  String adminSchedulesAttendanceSemantics(String name, String status) {
+    return '$name: $status';
+  }
+
+  @override
+  String get adminSchedulesValidationDoctor => 'Médico é obrigatório';
+
+  @override
+  String get adminSchedulesValidationTime => 'Hora deve estar no formato HH:mm';
+
+  @override
+  String get adminSchedulesValidationStartEnd =>
+      'A hora de início deve ser anterior à hora de fim';
+
+  @override
+  String get adminSchedulesNoDoctors => 'Ainda não há contas de médico.';
+
+  @override
+  String get adminSchedulesSaveError =>
+      'Falha ao guardar o horário na base de dados local.';
+
+  @override
+  String get adminSchedulesDeleteError =>
+      'Falha ao apagar o horário da base de dados local.';
+
+  @override
+  String get adminSchedulesAttendanceError => 'Falha ao atualizar a presença.';
+
+  @override
+  String adminSchedulesSavedSuccess(String name) {
+    return 'Horário de $name guardado.';
+  }
+
+  @override
+  String get adminSchedulesDeletedSuccess => 'Horário apagado.';
+
+  @override
+  String adminSchedulesAttendanceUpdated(String name, String status) {
+    return '$name: $status';
+  }
+
+  @override
+  String adminSchedulesDeleteSemantics(String name) {
+    return 'Apagar horário de $name';
+  }
+
+  @override
+  String adminSchedulesEditSemantics(String name) {
+    return 'Editar horário de $name';
+  }
 }

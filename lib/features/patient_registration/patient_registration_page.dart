@@ -71,8 +71,7 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
     if (user == null) {
       return false;
     }
-    return RolePolicy.canAccessOtherPatients(user.role) &&
-        RolePolicy.can(user.role, AppCapability.registerPatient);
+    return RolePolicy.can(user.role, AppCapability.registerPatient);
   }
 
   Future<void> _pickBirthDate() async {

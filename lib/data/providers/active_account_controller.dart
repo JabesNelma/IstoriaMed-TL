@@ -52,7 +52,11 @@ class ActiveAccountController extends ChangeNotifier {
       final configuredId =
           await _settingsRepository.getActiveUserId() ??
           AppConstants.defaultActiveUserId;
-      final user = await _userRepository.findById(configuredId);
+      // Database lama atau reset dapat menunjuk akun yang sudah tidak ada.
+      // Fallback ke akun staf demo (admin lebih dulu) agar aplikasi tetap
+      // dapat dibuka; data pasien kosong disesuaikan lewat layar role.
+      var user = await _userRepository.findById(configuredId);
+      user ??= await _findFallbackAccount();
       if (user == null) {
         throw StateError('Akun aktif tidak ditemukan: $configuredId');
       }
@@ -76,6 +80,28 @@ class ActiveAccountController extends ChangeNotifier {
     _activeUser = user;
     _error = null;
     notifyListeners();
+  }
+
+  Future<User?> _findFallbackAccount() async {
+    for (final role in <UserRole>[
+      UserRole.admin,
+      UserRole.doctor,
+      UserRole.nurse,
+      UserRole.midwife,
+      UserRole.patient,
+    ]) {
+      final accounts = await _userRepository.findByRole(role);
+      if (accounts.isNotEmpty) {
+        return accounts.first;
+      }
+    }
+    return null;
+  }
+
+  /// Apakah tersedia setidaknya satu akun untuk [role].
+  Future<bool> hasAccountForRole(UserRole role) async {
+    final accounts = await _userRepository.findByRole(role);
+    return accounts.isNotEmpty;
   }
 
   /// Mengganti akun aktif ke akun dummy sesuai [role].

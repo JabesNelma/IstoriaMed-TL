@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/core/constants/reminder_constants.dart';
 import 'package:istoriamed_tl/data/database/app_database.dart';
-import 'package:istoriamed_tl/data/database/seed/demo_seed_data.dart';
+import '../helpers/demo_fixtures.dart';
 import 'package:istoriamed_tl/data/models/enums.dart';
 import 'package:istoriamed_tl/data/models/medical_record.dart';
 import 'package:istoriamed_tl/data/models/notification.dart';
@@ -37,7 +37,8 @@ void main() {
       path: p.join(tempDir.path, AppDatabase.databaseName),
       clock: () => _clock,
     );
-    await appDatabase.open();
+    final seedDb = await appDatabase.open();
+    await DemoFixtures.seedLegacyDemoData(seedDb);
     userRepository = UserRepository(appDatabase);
     medicalRecordRepository = MedicalRecordRepository(
       appDatabase,
@@ -64,8 +65,8 @@ void main() {
   test(
     'satu pemeriksaan menyimpan relasi record, resep, dan notifikasi atomik',
     () async {
-      final patient = await userRepository.requireById(DemoSeedData.patient1Id);
-      final doctor = await userRepository.requireById(DemoSeedData.doctorId);
+      final patient = await userRepository.requireById(DemoFixtures.patient1Id);
+      final doctor = await userRepository.requireById(DemoFixtures.doctorId);
       final beforeNotifications = await notificationRepository.listByUser(
         patient.id,
       );
@@ -161,8 +162,8 @@ void main() {
   test(
     'perawat/bidan menyimpan S/O tanpa A/P, resep, kontrol, atau notifikasi',
     () async {
-      final patient = await userRepository.requireById(DemoSeedData.patient2Id);
-      final nurse = await userRepository.requireById(DemoSeedData.nurseId);
+      final patient = await userRepository.requireById(DemoFixtures.patient2Id);
+      final nurse = await userRepository.requireById(DemoFixtures.nurseId);
       final beforeNotifications = await notificationRepository.listByUser(
         patient.id,
       );
@@ -234,8 +235,8 @@ void main() {
   test(
     'kegagalan insert resep me-rollback seluruh transaksi pemeriksaan',
     () async {
-      final patient = await userRepository.requireById(DemoSeedData.patient1Id);
-      final doctor = await userRepository.requireById(DemoSeedData.doctorId);
+      final patient = await userRepository.requireById(DemoFixtures.patient1Id);
+      final doctor = await userRepository.requireById(DemoFixtures.doctorId);
       final beforeRecords = await medicalRecordRepository.listByPatient(
         patient.id,
       );
@@ -285,8 +286,8 @@ void main() {
   );
 
   test('kegagalan insert notifikasi me-rollback record dan resep', () async {
-    final patient = await userRepository.requireById(DemoSeedData.patient1Id);
-    final doctor = await userRepository.requireById(DemoSeedData.doctorId);
+    final patient = await userRepository.requireById(DemoFixtures.patient1Id);
+    final doctor = await userRepository.requireById(DemoFixtures.doctorId);
     final beforeNotifications = await notificationRepository.listByUser(
       patient.id,
     );
@@ -297,7 +298,7 @@ void main() {
       Notification(
         id: 'notif-checkup-record-rollback-notif',
         userId: patient.id,
-        medicalRecordId: DemoSeedData.record1Id,
+        medicalRecordId: DemoFixtures.record1Id,
         type: NotificationType.checkup,
         title: 'Penghalang demo',
         body: 'Penghalang demo',
@@ -357,7 +358,7 @@ void main() {
     'repository menolak perubahan metadata audit dan delete pemeriksaan',
     () async {
       final original = await medicalRecordRepository.findById(
-        DemoSeedData.record1Id,
+        DemoFixtures.record1Id,
       );
       expect(original, isNotNull);
 
@@ -413,8 +414,8 @@ void main() {
   );
 
   test('validasi input pemeriksaan dan batas horizon reminder', () async {
-    final patient = await userRepository.requireById(DemoSeedData.patient1Id);
-    final doctor = await userRepository.requireById(DemoSeedData.doctorId);
+    final patient = await userRepository.requireById(DemoFixtures.patient1Id);
+    final doctor = await userRepository.requireById(DemoFixtures.doctorId);
 
     await expectLater(
       examinationRepository.saveExamination(

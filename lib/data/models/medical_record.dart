@@ -26,7 +26,7 @@ class MedicalRecord {
     this.nextCheckupDate,
     required this.createdAt,
   }) {
-    if (examinerRole == UserRole.patient) {
+    if (!examinerRole.isMedicalStaff) {
       throw ArgumentError.value(
         examinerRole,
         'examinerRole',

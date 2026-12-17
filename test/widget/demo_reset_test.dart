@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/app/app.dart';
 import 'package:istoriamed_tl/app/localization/l10n.dart';
 import 'package:istoriamed_tl/data/database/app_database.dart';
-import 'package:istoriamed_tl/data/database/seed/demo_seed_data.dart';
+import '../helpers/demo_fixtures.dart';
 import 'package:istoriamed_tl/data/models/enums.dart';
 import 'package:istoriamed_tl/data/models/user.dart';
 import 'package:istoriamed_tl/data/providers/active_account_controller.dart';
@@ -144,8 +144,8 @@ void main() {
       ),
       isNull,
     );
-    expect(account.activeUserId, DemoSeedData.patient1Id);
-    expect(account.role, UserRole.patient);
+    expect(account.activeUserId, DemoFixtures.adminId);
+    expect(account.role, UserRole.admin);
     expect(locale.locale, LocaleController.defaultLocale);
     expect(find.text('Data demo berhasil direset ke seed fiktif.'), findsOne);
   });

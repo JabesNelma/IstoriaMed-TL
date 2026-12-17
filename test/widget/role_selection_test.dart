@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/app/app.dart';
 import 'package:istoriamed_tl/core/widgets/demo_badge.dart';
 import 'package:istoriamed_tl/data/database/app_database.dart';
-import 'package:istoriamed_tl/data/database/seed/demo_seed_data.dart';
+import '../helpers/demo_fixtures.dart';
 import 'package:istoriamed_tl/data/models/enums.dart';
 import 'package:istoriamed_tl/data/providers/active_account_controller.dart';
 import 'package:istoriamed_tl/data/providers/locale_controller.dart';
@@ -30,7 +30,8 @@ void main() {
       path: p.join(tempDir.path, AppDatabase.databaseName),
       clock: () => DateTime(2026, 12, 17, 9, 0),
     );
-    await appDatabase.open();
+    final seedDb = await appDatabase.open();
+    await DemoFixtures.seedLegacyDemoData(seedDb);
     accountController = ActiveAccountController(database: appDatabase);
     await accountController.load();
   });
@@ -152,12 +153,47 @@ void main() {
     );
     expect(find.byType(NavigationBar), findsNothing);
     expect(accountController.role, UserRole.doctor);
-    expect(accountController.activeUserId, DemoSeedData.doctorId);
+    expect(accountController.activeUserId, DemoFixtures.doctorId);
 
     final patient = await tester.runAsync(
-      () => UserRepository(appDatabase).requireById(DemoSeedData.patient1Id),
+      () => UserRepository(appDatabase).requireById(DemoFixtures.patient1Id),
     );
     expect(patient?.role, UserRole.patient);
+  });
+
+  testWidgets('memilih admin membuka shell admin tanpa tombol +', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+
+    final adminOption = option(UserRole.admin);
+    await tester.ensureVisible(adminOption);
+    await tester.pumpAndSettle();
+    await tester.tap(adminOption);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey<String>('role-selection-continue')),
+    );
+    await settle(tester);
+
+    expect(accountController.role, UserRole.admin);
+    expect(accountController.activeUserId, DemoFixtures.adminId);
+    expect(
+      find.byKey(const ValueKey<String>('admin-overview-page')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('medical-exam-button')),
+      findsNothing,
+    );
+    expect(find.byIcon(Icons.add), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Operasional'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('memilih pasien membuka empat tab tanpa tombol +', (
@@ -199,7 +235,7 @@ void main() {
     );
     expect(find.byIcon(Icons.add), findsNothing);
     expect(accountController.role, UserRole.patient);
-    expect(accountController.activeUserId, DemoSeedData.patient1Id);
+    expect(accountController.activeUserId, DemoFixtures.patient1Id);
   });
 
   testWidgets('layar pemilihan role tidak overflow di layar kecil', (
@@ -277,6 +313,11 @@ void main() {
       );
       expect(
         find.text(l10n.roleMidwife),
+        findsOneWidget,
+        reason: locale.languageCode,
+      );
+      expect(
+        find.text(l10n.roleAdmin),
         findsOneWidget,
         reason: locale.languageCode,
       );

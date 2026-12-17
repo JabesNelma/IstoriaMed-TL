@@ -21,7 +21,10 @@ cloud pada fase ini.
 Aplikasi menyediakan pengalaman pasien untuk melihat identitas medis,
 riwayat pemeriksaan, pengingat obat, dan jadwal kontrol. Dokter,
 perawat, dan bidan memiliki seluruh fitur pasien serta alur pencatatan
-pemeriksaan pasien lain melalui tombol `+`.
+pemeriksaan pasien lain melalui tombol `+`. Sejak v0.2.0 terdapat role
+**Admin Rumah Sakit** non-klinis untuk mendaftarkan pasien dan mengelola
+operasional (stok obat, jadwal/kehadiran dokter, serta melihat konsultasi
+hari ini secara read-only).
 
 Fase 1 adalah prototipe fungsional lokal untuk validasi alur dan UX.
 Data dummy, pemindai sidik jari mock, serta role switcher tidak boleh
@@ -101,6 +104,17 @@ disalahartikan sebagai identitas atau rekam medis resmi.
                                                   pasien + mengisi S/O
                                                   dan bagian yang
                                                   diizinkan
+
+  `admin`                 Admin Rumah Sakit       Fitur pasien sendiri +
+                                                  mendaftarkan pasien baru +
+                                                  mengelola stok obat +
+                                                  mengelola jadwal/kehadiran
+                                                  dokter + melihat konsultasi
+                                                  hari ini (read-only). Tidak
+                                                  boleh menulis rekam
+                                                  medis/SOAP atau mengakses
+                                                  pemeriksaan sebagai tenaga
+                                                  medis.
   -----------------------------------------------------------------------
 
 ### 3.1 Aturan Role
@@ -122,21 +136,32 @@ disalahartikan sebagai identitas atau rekam medis resmi.
     Untuk fase ini, field klinis yang tidak berwenang harus
     disembunyikan atau read-only. Jangan mengasumsikan kewenangan klinis
     yang tidak ditentukan.
+8.  Admin rumah sakit bukan tenaga medis: tidak memiliki tombol `+`
+    pemeriksaan, tidak dapat membuka flow pemeriksaan pasien sebagai
+    tenaga medis, dan tidak dapat menulis A/P, resep, atau rekam medis.
+9.  Admin rumah sakit hanya dapat mendaftarkan pasien, mengelola stok
+    obat, mengelola jadwal & kehadiran dokter, dan melihat konsultasi
+    hari ini secara read-only (tanpa tombol edit/hapus rekam medis).
+10. Pasien tidak boleh mengakses fitur admin/staf; kapabilitas tersebut
+    ditolak oleh `RolePolicy` dan UI.
 
 ### 3.2 Matriks Akses
 
-  Fitur                            patient   doctor   nurse   midwife
-  ------------------------------- --------- -------- ------- ---------
-  Home, profil, istoria sendiri       ✓        ✓        ✓        ✓
-  Notifikasi sendiri                  ✓        ✓        ✓        ✓
-  QR identitas demo sendiri           ✓        ✓        ✓        ✓
-  Switch role (debug only)            ✓        ✓        ✓        ✓
-  Cari pasien lain                   ---       ✓        ✓        ✓
-  Daftarkan pasien baru              ---       ✓        ✓        ✓
-  Lihat riwayat pasien terpilih      ---       ✓        ✓        ✓
-  Isi SOAP                           ---       ✓        ✓        ✓
-  Ubah metadata audit                ---      ---      ---      ---
-  Hapus pemeriksaan tersimpan        ---      ---      ---      ---
+  Fitur                            patient   doctor   nurse   midwife   admin
+  ------------------------------- --------- -------- ------- --------- -------
+  Home, profil, istoria sendiri       ✓        ✓        ✓        ✓        ✓
+  Notifikasi sendiri                  ✓        ✓        ✓        ✓        ✓
+  QR identitas demo sendiri           ✓        ✓        ✓        ✓        ✓
+  Switch role (debug only)            ✓        ✓        ✓        ✓        ✓
+  Cari pasien lain                   ---       ✓        ✓        ✓       ---
+  Daftarkan pasien baru              ---       ✓        ✓        ✓        ✓
+  Lihat riwayat pasien terpilih      ---       ✓        ✓        ✓       ---
+  Isi SOAP                           ---       ✓        ✓        ✓       ---
+  Kelola stok obat                   ---      ---      ---      ---       ✓
+  Kelola jadwal & kehadiran dokter   ---      ---      ---      ---       ✓
+  Lihat konsultasi hari ini          ---      ---      ---      ---       ✓
+  Ubah metadata audit                ---      ---      ---      ---      ---
+  Hapus pemeriksaan tersimpan        ---      ---      ---      ---      ---
 
 Kewenangan field SOAP ditentukan terpisah: - Dokter: S, O, A, P sesuai
 alur prototipe. - Perawat/bidan: S dan O dapat diedit; A/P disembunyikan
@@ -297,11 +322,16 @@ disejajarkan secara merata.
 
 ### 6.1 Onboarding Demo dan Akun Aktif
 
-**FR-AUTH-01** Saat database pertama kali dibuat, seed minimal satu
-pasien dan satu akun untuk masing-masing role tenaga medis.
+**FR-AUTH-01** Saat database pertama kali dibuat, seed minimal satu akun
+staf untuk masing-masing role `admin`, `doctor`, `nurse`, dan `midwife`.
+Sejak v0.2.0 seeder tidak lagi mengisi pasien fiktif, medical records,
+prescriptions, atau notifications; data pasien/medis mulai kosong dan
+diinput melalui admin.
 
-**FR-AUTH-02** Aplikasi masuk ke akun demo pasien secara default pada
-instalasi baru.
+**FR-AUTH-02** Pada instalasi baru, data pasien masih kosong sehingga
+akun aktif default adalah akun admin demo. Pilihan role Pasien pada layar
+pemilihan role menampilkan pesan jelas bila belum ada akun pasien, dan
+baru tersedia setelah admin mendaftarkan pasien.
 
 **FR-AUTH-03** Profil menampilkan label DEMO selama data dummy
 digunakan.
@@ -395,8 +425,8 @@ selesai secara otomatis.
 **FR-PROF-01** Profil memiliki cover image dan foto profil. Gunakan
 placeholder lokal/asset, bukan gambar jaringan yang wajib diunduh.
 
-**FR-PROF-02** Tampilkan badge role tenaga medis untuk `doctor`,
-`nurse`, atau `midwife`.
+**FR-PROF-02** Tampilkan badge role untuk tenaga medis (`doctor`,
+`nurse`, `midwife`) dan Admin Rumah Sakit (`admin`).
 
 **FR-PROF-03** Tampilkan biodata: nama lengkap, tanggal lahir, jenis
 kelamin, município, postu, suku/suco, aldeia, dan nomor telepon bila
@@ -520,6 +550,37 @@ dan dosis wajib bila item resep dibuat. - Tanggal kontrol tidak boleh
 lebih awal dari tanggal pemeriksaan. - Validasi mencegah data rusak,
 bukan membuat penilaian klinis.
 
+### 6.7.1 Operasional Admin Rumah Sakit (v0.2.0)
+
+**FR-ADMIN-01** Admin rumah sakit dapat mendaftarkan pasien baru dari
+halaman Operasional menggunakan form pendaftaran pasien yang sama
+(nama, tanggal lahir, biodata opsional, telepon nullable, `birth_year`
+diturunkan dari `birth_date`, peringatan duplikasi tanpa auto-merge).
+Pasien baru selalu ber-role `patient`.
+
+**FR-ADMIN-02** Admin dapat melihat, menambah, mengedit, menghapus, serta
+menambah/mengurangi stok obat pada tabel `medicine_stocks` (nama obat,
+jumlah/stok, satuan, batas minimum, `updated_at`). UI wajib menampilkan
+indikator stok menipis bila jumlah stok mencapai atau di bawah batas
+minimum, bukan hanya mengandalkan warna.
+
+**FR-ADMIN-03** Admin dapat melihat daftar konsultasi yang dibuat pada
+tanggal lokal hari ini secara read-only: pasien, dokter/pemeriksa,
+waktu, keluhan, diagnosis, dan fasilitas. Tidak ada tombol edit/hapus
+rekam medis.
+
+**FR-ADMIN-04** Admin dapat mengelola jadwal dokter pada tabel
+`doctor_schedules` (dokter, tanggal, jam mulai/selesai `HH:mm`, status
+hadir) serta memfilter tanggal dan jam untuk melihat dokter yang sedang
+bertugas beserta status hadir/tidak hadir.
+
+**FR-ADMIN-05** Shell admin memiliki navigasi khusus (Operasional,
+Konsultasi Hari Ini, Stok Obat, Jadwal Dokter, Profil) tanpa tombol `+`
+pemeriksaan SOAP. Shell pasien dan tenaga medis tidak boleh berubah.
+
+**FR-ADMIN-06** Semua teks UI admin tersedia di Tetum, Português, dan
+Indonesia serta memiliki label aksesibilitas.
+
 ### 6.8 Audit Trail
 
 **FR-AUDIT-01** Saat pemeriksaan disimpan, aplikasi mengambil metadata
@@ -561,6 +622,8 @@ Entitas utama:
     pasien.
 -   `notifications`: pengingat obat/kontrol milik pasien.
 -   `app_settings`: bahasa, tema, dan akun aktif lokal (disarankan).
+-   `medicine_stocks`: stok obat rumah sakit (schema v2).
+-   `doctor_schedules`: jadwal & kehadiran dokter (schema v2).
 -   `schema_migrations` atau mekanisme `PRAGMA user_version`: versi
     schema.
 
@@ -659,7 +722,8 @@ Rilis fase 1 tidak dianggap selesai sampai:
 8.  Tidak ada role registration untuk tenaga medis.
 9.  Tidak ada fitur edit/hapus catatan pemeriksaan.
 10. Bahasa Tetum, Português, Indonesia dapat diganti tanpa restart.
-11. Semua data seed ditandai DEMO dan fiktif.
+11. Akun staf seed ditandai DEMO dan fiktif; tidak ada pasien/medis
+    fiktif yang di-seed. Pasien baru dibuat oleh admin atau tenaga medis.
 
 ## 13. Strategi Testing
 
@@ -687,7 +751,8 @@ Rilis fase 1 tidak dianggap selesai sampai:
 ### Integration/E2E Test
 
 1.  Fresh install → database dibuat → seeder berjalan satu kali → akun
-    pasien demo aktif.
+    staf demo (admin/dokter/perawat/bidan) tersedia, data pasien/medis
+    kosong, akun admin aktif.
 2.  Pasien membuka Home, Istoria, Notifikasi, Profil.
 3.  Ganti Tetum → Português → Indonesia tanpa restart.
 4.  Role switch ke dokter → tombol `+` muncul.

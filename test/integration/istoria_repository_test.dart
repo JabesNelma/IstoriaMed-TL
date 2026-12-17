@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/data/database/app_database.dart';
-import 'package:istoriamed_tl/data/database/seed/demo_seed_data.dart';
+import '../helpers/demo_fixtures.dart';
 import 'package:istoriamed_tl/data/models/enums.dart';
 import 'package:istoriamed_tl/data/models/prescription.dart';
 import 'package:istoriamed_tl/data/repositories/istoria_repository.dart';
@@ -34,7 +34,8 @@ void main() {
       path: p.join(tempDir.path, AppDatabase.databaseName),
       clock: () => _seedTime,
     );
-    await appDatabase.open();
+    final seedDb = await appDatabase.open();
+    await DemoFixtures.seedLegacyDemoData(seedDb);
     istoriaRepository = IstoriaRepository(appDatabase);
     medicalRecordRepository = MedicalRecordRepository(
       appDatabase,
@@ -55,34 +56,34 @@ void main() {
     'timeline pasien aktif memuat data sendiri terbaru ke terlama',
     () async {
       final timeline = await istoriaRepository.loadTimelineForPatient(
-        DemoSeedData.patient1Id,
+        DemoFixtures.patient1Id,
       );
 
       expect(timeline.map((entry) => entry.record.id).toList(), <String>[
-        DemoSeedData.record2Id,
-        DemoSeedData.record1Id,
+        DemoFixtures.record2Id,
+        DemoFixtures.record1Id,
       ]);
       expect(
         timeline.every(
-          (entry) => entry.record.patientId == DemoSeedData.patient1Id,
+          (entry) => entry.record.patientId == DemoFixtures.patient1Id,
         ),
         isTrue,
       );
-      expect(timeline[0].record.examinerName, DemoSeedData.nurseName);
+      expect(timeline[0].record.examinerName, DemoFixtures.nurseName);
       expect(timeline[0].record.examinerRole, UserRole.nurse);
-      expect(timeline[0].record.facilityName, DemoSeedData.nurseFacility);
+      expect(timeline[0].record.facilityName, DemoFixtures.nurseFacility);
       expect(
         timeline[0].prescriptions.map((item) => item.id).toList(),
-        <String>[DemoSeedData.prescription2Id],
+        <String>[DemoFixtures.prescription2Id],
       );
       expect(
         timeline[1].prescriptions.map((item) => item.id).toList(),
-        <String>[DemoSeedData.prescription1Id],
+        <String>[DemoFixtures.prescription1Id],
       );
 
       // Data pasien lain tidak boleh ikut masuk timeline.
       expect(
-        timeline.any((entry) => entry.record.id == DemoSeedData.record3Id),
+        timeline.any((entry) => entry.record.id == DemoFixtures.record3Id),
         isFalse,
       );
       expect(
@@ -97,21 +98,21 @@ void main() {
 
   test('pasien lain hanya melihat pemeriksaannya sendiri', () async {
     final patient2 = await istoriaRepository.loadTimelineForPatient(
-      DemoSeedData.patient2Id,
+      DemoFixtures.patient2Id,
     );
     expect(patient2.map((entry) => entry.record.id).toList(), <String>[
-      DemoSeedData.record3Id,
+      DemoFixtures.record3Id,
     ]);
     expect(patient2.single.record.assessmentDiagnosis, contains('Malaria'));
     expect(patient2.single.prescriptions, isEmpty);
 
     final patient3 = await istoriaRepository.loadTimelineForPatient(
-      DemoSeedData.patient3Id,
+      DemoFixtures.patient3Id,
     );
     expect(patient3, isEmpty);
 
     final doctor = await istoriaRepository.loadTimelineForPatient(
-      DemoSeedData.doctorId,
+      DemoFixtures.doctorId,
     );
     expect(doctor, isEmpty);
   });
@@ -119,8 +120,8 @@ void main() {
   test(
     'pemeriksaan baru muncul paling atas dan metadata tetap snapshot',
     () async {
-      final patient = await userRepository.requireById(DemoSeedData.patient3Id);
-      final midwife = await userRepository.requireById(DemoSeedData.midwifeId);
+      final patient = await userRepository.requireById(DemoFixtures.patient3Id);
+      final midwife = await userRepository.requireById(DemoFixtures.midwifeId);
 
       await medicalRecordRepository.createExamination(
         id: 'record-newest',
@@ -140,7 +141,7 @@ void main() {
         Prescription(
           id: 'rx-newest',
           medicalRecordId: 'record-newest',
-          patientId: DemoSeedData.patient3Id,
+          patientId: DemoFixtures.patient3Id,
           medicineName: 'Obat Demo Baru',
           dosage: '1 tablet',
           frequencyPerDay: 2,
@@ -152,16 +153,16 @@ void main() {
       );
 
       final timeline = await istoriaRepository.loadTimelineForPatient(
-        DemoSeedData.patient3Id,
+        DemoFixtures.patient3Id,
       );
       expect(timeline.map((entry) => entry.record.id).toList(), <String>[
         'record-newest',
         'record-older',
       ]);
       final newest = timeline.first;
-      expect(newest.record.examinerName, DemoSeedData.midwifeName);
+      expect(newest.record.examinerName, DemoFixtures.midwifeName);
       expect(newest.record.examinerRole, UserRole.midwife);
-      expect(newest.record.facilityName, DemoSeedData.midwifeFacility);
+      expect(newest.record.facilityName, DemoFixtures.midwifeFacility);
       expect(newest.prescriptions.map((item) => item.id).toList(), <String>[
         'rx-newest',
       ]);
@@ -171,13 +172,13 @@ void main() {
 
   test('resep milik pasien lain tidak ikut terpasang ke pemeriksaan', () async {
     final record = await medicalRecordRepository.findById(
-      DemoSeedData.record1Id,
+      DemoFixtures.record1Id,
     );
     await prescriptionRepository.insert(
       Prescription(
         id: 'rx-foreign',
         medicalRecordId: record!.id,
-        patientId: DemoSeedData.patient2Id,
+        patientId: DemoFixtures.patient2Id,
         medicineName: 'Obat Pasien Lain',
         dosage: '1 tablet',
         frequencyPerDay: 1,
@@ -188,10 +189,10 @@ void main() {
     );
 
     final timeline = await istoriaRepository.loadTimelineForPatient(
-      DemoSeedData.patient1Id,
+      DemoFixtures.patient1Id,
     );
     final record1 = timeline.singleWhere(
-      (entry) => entry.record.id == DemoSeedData.record1Id,
+      (entry) => entry.record.id == DemoFixtures.record1Id,
     );
     expect(
       record1.prescriptions.any((item) => item.id == 'rx-foreign'),

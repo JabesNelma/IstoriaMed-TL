@@ -95,6 +95,56 @@ void main() {
       }
     });
 
+    test('admin rumah sakit memiliki capability operasional non-klinis', () {
+      for (final capability in <AppCapability>[
+        AppCapability.viewOwnProfile,
+        AppCapability.viewOwnMedicalHistory,
+        AppCapability.viewOwnNotifications,
+        AppCapability.viewOwnDemoQr,
+        AppCapability.useDemoRoleSwitcher,
+        AppCapability.registerPatient,
+        AppCapability.manageMedicineStock,
+        AppCapability.manageDoctorSchedules,
+        AppCapability.viewTodayConsultations,
+      ]) {
+        expect(RolePolicy.can(UserRole.admin, capability), isTrue);
+      }
+      for (final capability in <AppCapability>[
+        AppCapability.searchPatients,
+        AppCapability.viewPatientHistory,
+        AppCapability.createExamination,
+        AppCapability.editSoapSubjective,
+        AppCapability.editSoapObjective,
+        AppCapability.editSoapAssessment,
+        AppCapability.editSoapPlan,
+        AppCapability.prescribeMedication,
+        AppCapability.setNextCheckupDate,
+        AppCapability.editAuditMetadata,
+        AppCapability.deleteMedicalRecord,
+      ]) {
+        expect(RolePolicy.can(UserRole.admin, capability), isFalse);
+      }
+      expect(RolePolicy.canAccessOtherPatients(UserRole.admin), isFalse);
+      expect(
+        RolePolicy.canAccessPatientData(
+          UserRole.admin,
+          activeUserId: 'admin-1',
+          targetPatientId: 'patient-1',
+        ),
+        isFalse,
+      );
+    });
+
+    test('pasien tidak memiliki capability operasional admin/staf', () {
+      for (final capability in <AppCapability>[
+        AppCapability.manageMedicineStock,
+        AppCapability.manageDoctorSchedules,
+        AppCapability.viewTodayConsultations,
+      ]) {
+        expect(RolePolicy.can(UserRole.patient, capability), isFalse);
+      }
+    });
+
     test('metadata audit dan hapus pemeriksaan ditolak untuk semua role', () {
       for (final role in UserRole.values) {
         expect(RolePolicy.can(role, AppCapability.editAuditMetadata), isFalse);

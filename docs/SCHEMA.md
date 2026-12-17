@@ -2,7 +2,7 @@
 
 > **Fase:** 1 --- Flutter lokal, offline-first\
 > **Database:** SQLite melalui `sqflite`\
-> **Schema awal:** Version 1\
+> **Schema awal:** Version 1 (baseline) → **Version 2** (v0.2.0: role admin + operasional admin)\
 > **Data:** Fiktif untuk simulasi, bukan data pasien nyata
 
 ------------------------------------------------------------------------
@@ -247,9 +247,67 @@ Key yang disarankan: - `active_user_id` - `locale` (default `tet`) -
 Gunakan SharedPreferences hanya jika sudah dipilih sebagai standar
 proyek. Jangan menyimpan setting yang sama di dua tempat tanpa alasan.
 
+### 3.6 Schema Version 2 (v0.2.0)
+
+Migration v1 → v2 diimplementasikan di
+`lib/data/database/migrations/migration_v2.dart` dan dijalankan berurutan
+oleh `SchemaMigrator` (`DatabaseSchema.version = 2`). Migration:
+
+-   me-rebuild tabel `users` agar CHECK `role` menerima nilai `admin`
+    (`role IN ('patient', 'doctor', 'nurse', 'midwife', 'admin')`), lalu
+    membuat ulang index `idx_users_*`; seluruh baris lama disalin utuh;
+-   menambahkan tabel dan index operasional admin.
+
+``` sql
+CREATE TABLE medicine_stocks (
+  id TEXT PRIMARY KEY NOT NULL,
+  medicine_name TEXT NOT NULL,
+  quantity INTEGER NOT NULL CHECK (quantity >= 0),
+  unit TEXT NOT NULL,
+  minimum_quantity INTEGER NOT NULL DEFAULT 0 CHECK (minimum_quantity >= 0),
+  updated_at TEXT NOT NULL
+);
+
+CREATE INDEX idx_medicine_stocks_name
+  ON medicine_stocks(medicine_name COLLATE NOCASE);
+
+CREATE TABLE doctor_schedules (
+  id TEXT PRIMARY KEY NOT NULL,
+  doctor_id TEXT NOT NULL,
+  schedule_date TEXT NOT NULL,
+  start_time TEXT NOT NULL CHECK (
+    length(start_time) = 5 AND start_time GLOB '[0-2][0-9]:[0-5][0-9]'
+  ),
+  end_time TEXT NOT NULL CHECK (
+    length(end_time) = 5 AND end_time GLOB '[0-2][0-9]:[0-5][0-9]'
+  ),
+  is_present INTEGER NOT NULL DEFAULT 0 CHECK (is_present IN (0, 1)),
+  updated_at TEXT NOT NULL,
+  FOREIGN KEY (doctor_id) REFERENCES users(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  CHECK (length(schedule_date) = 10),
+  CHECK (start_time < end_time),
+  UNIQUE (doctor_id, schedule_date, start_time)
+);
+
+CREATE INDEX idx_doctor_schedules_date
+  ON doctor_schedules(schedule_date, start_time);
+CREATE INDEX idx_doctor_schedules_doctor_date
+  ON doctor_schedules(doctor_id, schedule_date);
+```
+
+`doctor_schedules` hanya boleh menunjuk akun dengan role `doctor`
+(divalidasi repository). Rentang jadwal aktif pada filter jam memakai
+`[start_time, end_time)`.
+
 ## 4. SQLite Migration
 
--   `PRAGMA user_version = 1` menandakan schema awal.
+-   `PRAGMA user_version = 1` menandakan schema awal; `user_version = 2`
+    menambahkan role admin dan tabel operasional admin.
+-   Sebelum upgrade, `AppDatabase` menonaktifkan sementara
+    `foreign_keys` agar rebuild tabel `users` tidak melanggar FK tabel
+    anak, lalu mengaktifkannya kembali di `onOpen` dan memverifikasi
+    `PRAGMA foreign_key_check`.
 -   `onCreate` membuat semua tabel dan indeks dalam transaksi.
 -   `onUpgrade` menjalankan migration berurutan berdasarkan versi lama
     dan baru.
@@ -288,125 +346,46 @@ bukan hanya pada koneksi test yang berbeda.
 3.  Setiap row demo memiliki `is_demo = 1` pada tabel users.
 4.  Seed dilakukan dalam satu transaksi.
 5.  Seeder idempotent: menjalankan ulang tidak membuat duplikasi.
-6.  Default active account adalah `demo-patient-001`.
-7.  Akun dokter/perawat/bidan adalah akun terpisah, bukan mengubah role
-    pasien.
+6.  Sejak v0.2.0 default active account adalah `demo-admin-001`
+    (akun admin demo). Seeder tidak lagi mengisi pasien fiktif, medical
+    records, prescriptions, atau notifications; data pasien/medis mulai
+    kosong dan diinput lewat halaman admin.
+7.  Akun staf (`admin`, `doctor`, `nurse`, `midwife`) adalah akun
+    terpisah, bukan mengubah role pasien. Akun staf demo tetap
+    disediakan minimal untuk role selection dan pengujian.
 8.  Jangan menggunakan nomor telepon nyata. Gunakan nomor placeholder
     yang jelas tidak untuk dihubungi atau biarkan NULL.
 9.  `fingerprint_token` hanya token dummy seperti
     `demo-fingerprint-patient-001`.
 10. Data demo tidak boleh dipakai untuk keputusan klinis.
 
-### 5.2 Seed Users
+### 5.2 Seed Users (v0.2.0)
 
-Contoh tanggal dan timestamp berikut adalah data simulasi statis.
-Implementasi boleh membuat timestamp relatif terhadap waktu seed agar
-jadwal "hari ini" tetap relevan. Jangan mengubah timestamp pemeriksaan
-lama menjadi waktu sekarang.
+Seeder hanya membuat empat akun staf fiktif:
 
   -------------------------------------------------------------------------------------------
-  ID                   Nama       Role       Tanggal      Gol. darah Alergi       Fasilitas
-                       fiktif                lahir                                
-  -------------------- ---------- ---------- ------------ ---------- ------------ -----------
-  `demo-patient-001`   Maria da   patient    1998-04-12   O+         Penicillin   ---
-                       Costa Demo                                    (demo)       
-
-  `demo-patient-002`   Domingos   patient    1954-09-03   A+         NULL (belum  ---
-                       Freitas                                       diketahui)   
-                       Demo                                                       
-
-  `demo-patient-003`   Ana Soares patient    2005-02-20   NULL       Tidak ada    ---
-                       Demo                                          alergi yang  
-                                                                     diketahui    
-                                                                     (demo)       
-
-  `demo-doctor-001`    Dr. Rui    doctor     1985-06-10   A+         NULL         HNGV Dili
-                       Martins                                                    
-                       Demo                                                       
-
-  `demo-nurse-001`     Nurse      nurse      1990-01-18   O+         NULL         Sentru
-                       Isabel                                                     Saúde
-                       Guterres                                                   Formosa
-                       Demo                                                       
-
-  `demo-midwife-001`   Midwife    midwife    1988-11-22   B+         NULL         Sentru
-                       Teresa                                                     Saúde
-                       Amaral                                                     Formosa
-                       Demo                                                       
+  ID                  Nama fiktif                  Role      Fasilitas
+  ------------------- ---------------------------- --------- -------------------------------
+  `demo-admin-001`    Admin Rumah Sakit Demo       admin     HNGV Dili
+  `demo-doctor-001`   Dr. Rui Martins Demo         doctor    HNGV Dili
+  `demo-nurse-001`    Nurse Isabel Guterres Demo   nurse     Sentru Saúde Formosa
+  `demo-midwife-001`  Midwife Teresa Amaral Demo   midwife   Sentru Saúde Formosa
   -------------------------------------------------------------------------------------------
 
-`municipality`, `postu`, `suco`, dan `aldeia` dapat diisi dengan lokasi
-fiktif yang diberi suffix `Demo`, atau dibiarkan NULL. Jangan
-menyiratkan bahwa data lokasi merupakan alamat orang nyata.
+Semua akun memakai `is_demo = 1`, biodata/lokasi fiktif, dan
+`fingerprint_token` dummy. Admin tidak memiliki lisensi medis. Seed marker
+versi diperbarui ke `2`.
 
-### 5.3 Seed Medical Records
+### 5.3 Data Pasien dan Medis
 
-Gunakan contoh berikut sebagai data fiktif:
-
-  ----------------------------------------------------------------------------------------------------------------------------
-  ID                  Patient              Examiner            Facility   Keluhan      Diagnosis    Created
-  ------------------- -------------------- ------------------- ---------- ------------ ------------ --------------------------
-  `demo-record-001`   `demo-patient-001`   `demo-doctor-001`   HNGV Dili  Demam dan    ISPA (demo)  2026-12-10T02:00:00.000Z
-                                                                          batuk sejak               
-                                                                          dua hari                  
-
-  `demo-record-002`   `demo-patient-001`   `demo-nurse-001`    Sentru     Kontrol dan  Hipertensi   2026-12-14T01:30:00.000Z
-                                                               Saúde      pemantauan   (riwayat     
-                                                               Formosa    tekanan      demo)        
-                                                                          darah                     
-
-  `demo-record-003`   `demo-patient-002`   `demo-doctor-001`   HNGV Dili  Demam dan    Malaria      2026-12-12T03:00:00.000Z
-                                                                          lemas        (demo)       
-  ----------------------------------------------------------------------------------------------------------------------------
-
-Untuk tiap record, simpan metadata snapshot: - `examiner_name` sama
-dengan nama akun pada waktu pemeriksaan. - `examiner_role` sama dengan
-role pemeriksa. - `facility_name` sama dengan fasilitas pemeriksa. -
-`created_at` adalah timestamp UTC. - `subjective` berisi keluhan
-fiktif. - Tanda vital boleh diisi nilai simulasi yang masuk akal, tetapi
-tampilkan indikator DEMO.
-
-### 5.4 Seed Prescriptions
-
-  ---------------------------------------------------------------------------------------------------------------------------------------
-  ID              Medical record      Patient              Medicine      Dosage        Frequency   Duration Reminder times
-  --------------- ------------------- -------------------- ------------- ----------- ----------- ---------- -----------------------------
-  `demo-rx-001`   `demo-record-001`   `demo-patient-001`   Paracetamol   Sesuai                3          3 `["07:00","13:00","19:00"]`
-                                                           (demo)        instruksi                          
-                                                                         demo                               
-
-  `demo-rx-002`   `demo-record-002`   `demo-patient-001`   Amlodipine    Sesuai                1          7 `["08:00"]`
-                                                           (demo)        instruksi                          
-                                                                         demo                               
-  ---------------------------------------------------------------------------------------------------------------------------------------
-
-**Peringatan:** Seed resep hanyalah data demonstrasi untuk menguji UI
-dan reminder. Jangan jadikan dosis atau durasi contoh sebagai
-rekomendasi pengobatan. Dalam aplikasi, tampilkan label "Data simulasi".
-
-### 5.5 Seed Notifications
-
-Seeder sebaiknya membuat reminder relatif terhadap tanggal seed agar
-Home dan Notifikasi memiliki item "hari ini". Contoh data logis:
-
--   Medication reminder untuk `demo-rx-001` pada tiga waktu yang
-    ditentukan.
--   Medication reminder untuk `demo-rx-002` pada satu waktu.
--   Checkup reminder yang terkait dengan `demo-record-002` atau record
-    demo yang memiliki `next_checkup_date`.
--   Satu notifikasi lama dengan `is_completed = 1` untuk menguji status
-    selesai.
-
-Contoh payload: - `type = medication`, `prescription_id = demo-rx-001`,
-`medical_record_id = demo-record-001`. - `type = checkup`,
-`prescription_id = NULL`, `medical_record_id = demo-record-002`.
-
-Jangan membuat reminder tak terbatas. Tetapkan horizon pembuatan
-reminder (misalnya 7 hari ke depan) sebagai konstanta dan
-dokumentasikan. Cegah duplikasi dengan pemeriksaan kombinasi user,
-prescription, type, dan scheduled_time sebelum insert; untuk skala
-berikutnya, tambahkan unique index yang sesuai setelah memeriksa
-kebutuhan migration.
+-   **Tidak ada** seed pasien, `medical_records`, `prescriptions`, atau
+    `notifications` sejak v0.2.0.
+-   Pasien baru dibuat melalui halaman admin (atau flow pemeriksaan tenaga
+    medis) dan selalu ber-role `patient`.
+-   Fixture pasien/pemeriksaan fiktif untuk kebutuhan unit/integration test
+    berada di `test/helpers/demo_fixtures.dart` dan tidak dipanggil aplikasi.
+-   Stok obat (`medicine_stocks`) dan jadwal dokter (`doctor_schedules`)
+    juga mulai kosong dan diisi admin.
 
 ## 6. Query Penting
 
@@ -506,11 +485,13 @@ menampilkan sukses sebelum commit berhasil.
 
 ## 9. Migration Berikutnya
 
-Jika schema berubah: 1. Naikkan `PRAGMA user_version`. 2. Tambahkan
-migration baru, jangan mengedit migration lama yang sudah dirilis. 3.
-Buat test upgrade dari schema sebelumnya. 4. Pastikan foreign key dan
-indeks tetap benar. 5. Jangan drop kolom/tabel yang berisi data tanpa
-rencana migrasi. 6. Update dokumen ini dan catatan rilis.
+Jika schema berubah: 1. Naikkan `PRAGMA user_version` (saat ini `2`). 2.
+Tambahkan migration baru, jangan mengedit migration lama yang sudah
+dirilis. 3. Buat test upgrade dari schema sebelumnya (lihat
+`test/integration/migration_test.dart` untuk v1 → v2). 4. Pastikan
+foreign key dan indeks tetap benar. 5. Jangan drop kolom/tabel yang
+berisi data tanpa rencana migrasi. 6. Update dokumen ini dan catatan
+rilis.
 
 ## 10. Catatan Desain yang Perlu Diputuskan Sebelum Data Nyata
 

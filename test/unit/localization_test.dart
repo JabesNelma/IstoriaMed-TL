@@ -74,6 +74,17 @@ void main() {
         (l) => l.roleSelectionContinue,
         (l) => l.roleSelectionContinuing,
         (l) => l.roleSelectionError,
+        (l) => l.roleSelectionNoAccount,
+        (l) => l.roleAdmin,
+        (l) => l.profileRoleSummaryAdmin,
+        (l) => l.adminTabOverview,
+        (l) => l.adminTabConsultations,
+        (l) => l.adminTabStock,
+        (l) => l.adminTabSchedules,
+        (l) => l.adminOverviewTitle,
+        (l) => l.adminConsultationsTitle,
+        (l) => l.adminStockTitle,
+        (l) => l.adminSchedulesTitle,
       ];
       for (final locale in LocaleController.supportedLocales) {
         final l10n = lookupAppLocalizations(locale);

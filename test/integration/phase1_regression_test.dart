@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/core/policy/role_policy.dart';
 import 'package:istoriamed_tl/core/utils/demo_qr_payload.dart';
 import 'package:istoriamed_tl/data/database/app_database.dart';
-import 'package:istoriamed_tl/data/database/seed/demo_seed_data.dart';
+import '../helpers/demo_fixtures.dart';
 import 'package:istoriamed_tl/data/models/enums.dart';
 import 'package:istoriamed_tl/data/providers/active_account_controller.dart';
 import 'package:istoriamed_tl/data/providers/locale_controller.dart';
@@ -58,24 +58,29 @@ void main() {
     final db = await appDatabase.open();
     final users = UserRepository(appDatabase);
 
-    final allUsers = await users.findAll();
-    expect(allUsers, hasLength(6));
-    for (final user in allUsers) {
+    final seedUsers = await users.findAll();
+    expect(seedUsers, hasLength(4));
+    for (final user in seedUsers) {
       expect(user.isDemo, isTrue);
       expect(user.fullName, contains('Demo'));
     }
-    expect(allUsers.where((u) => u.role == UserRole.patient), hasLength(3));
-    expect(allUsers.where((u) => u.role == UserRole.doctor), hasLength(1));
-    expect(allUsers.where((u) => u.role == UserRole.nurse), hasLength(1));
-    expect(allUsers.where((u) => u.role == UserRole.midwife), hasLength(1));
-    expect(await db.query('medical_records'), hasLength(3));
-    expect(await db.query('prescriptions'), hasLength(2));
-    expect(await db.query('notifications'), hasLength(18));
+    expect(seedUsers.where((u) => u.role == UserRole.admin), hasLength(1));
+    expect(seedUsers.where((u) => u.role == UserRole.doctor), hasLength(1));
+    expect(seedUsers.where((u) => u.role == UserRole.nurse), hasLength(1));
+    expect(seedUsers.where((u) => u.role == UserRole.midwife), hasLength(1));
+    expect(seedUsers.where((u) => u.role == UserRole.patient), isEmpty);
+    expect(await db.query('medical_records'), isEmpty);
+    expect(await db.query('prescriptions'), isEmpty);
+    expect(await db.query('notifications'), isEmpty);
+
+    // Fixture test membuat data pasien sendiri; seeder produksi tidak lagi
+    // membuat pasien/medis fiktif.
+    await DemoFixtures.seedLegacyDemoData(db, now: _seedClock);
 
     final activeController = ActiveAccountController(database: appDatabase);
     addTearDown(activeController.dispose);
     await activeController.load();
-    expect(activeController.activeUserId, DemoSeedData.patient1Id);
+    expect(activeController.activeUserId, DemoFixtures.patient1Id);
     expect(activeController.role, UserRole.patient);
 
     final localeController = LocaleController(
@@ -89,49 +94,49 @@ void main() {
     final home = await HomeRepository(
       appDatabase,
       clock: () => _seedClock,
-    ).loadSummaryForPatient(DemoSeedData.patient1Id);
+    ).loadSummaryForPatient(DemoFixtures.patient1Id);
     expect(home.medicationDoses, hasLength(4));
     expect(home.hasScheduledDosesToday, isTrue);
     expect(home.nextCheckup?.date, DateTime(2026, 12, 20));
-    expect(home.nextCheckup?.facilityName, DemoSeedData.nurseFacility);
+    expect(home.nextCheckup?.facilityName, DemoFixtures.nurseFacility);
 
     // Istoria terbaru ke terlama dan tidak bocor ke pasien lain.
     final istoria = IstoriaRepository(appDatabase);
     final patient1Timeline = await istoria.loadTimelineForPatient(
-      DemoSeedData.patient1Id,
+      DemoFixtures.patient1Id,
     );
     expect(patient1Timeline.map((entry) => entry.record.id).toList(), <String>[
-      DemoSeedData.record2Id,
-      DemoSeedData.record1Id,
+      DemoFixtures.record2Id,
+      DemoFixtures.record1Id,
     ]);
     expect(
       patient1Timeline.every(
-        (entry) => entry.record.patientId == DemoSeedData.patient1Id,
+        (entry) => entry.record.patientId == DemoFixtures.patient1Id,
       ),
       isTrue,
     );
     expect(
       patient1Timeline.map((entry) => entry.record.examinerName),
-      containsAll(<String>[DemoSeedData.doctorName, DemoSeedData.nurseName]),
+      containsAll(<String>[DemoFixtures.doctorName, DemoFixtures.nurseName]),
     );
     expect(
       patient1Timeline.map((entry) => entry.record.facilityName),
       containsAll(<String>[
-        DemoSeedData.doctorFacility,
-        DemoSeedData.nurseFacility,
+        DemoFixtures.doctorFacility,
+        DemoFixtures.nurseFacility,
       ]),
     );
 
     final patient2Timeline = await istoria.loadTimelineForPatient(
-      DemoSeedData.patient2Id,
+      DemoFixtures.patient2Id,
     );
     expect(patient2Timeline.map((entry) => entry.record.id).toList(), <String>[
-      DemoSeedData.record3Id,
+      DemoFixtures.record3Id,
     ]);
-    expect(patient2Timeline.single.record.patientId, DemoSeedData.patient2Id);
+    expect(patient2Timeline.single.record.patientId, DemoFixtures.patient2Id);
     expect(
       patient1Timeline.any(
-        (entry) => entry.record.id == DemoSeedData.record3Id,
+        (entry) => entry.record.id == DemoFixtures.record3Id,
       ),
       isFalse,
     );
@@ -139,10 +144,10 @@ void main() {
     // Notifikasi hanya milik pasien terkait dan mencakup obat + kontrol.
     final notifications = await NotificationRepository(
       appDatabase,
-    ).listByUser(DemoSeedData.patient1Id);
+    ).listByUser(DemoFixtures.patient1Id);
     expect(notifications, hasLength(18));
     expect(
-      notifications.every((n) => n.userId == DemoSeedData.patient1Id),
+      notifications.every((n) => n.userId == DemoFixtures.patient1Id),
       isTrue,
     );
     expect(notifications.map((n) => n.type).toSet(), <NotificationType>{
@@ -152,12 +157,12 @@ void main() {
     expect(
       await NotificationRepository(
         appDatabase,
-      ).listByUser(DemoSeedData.patient2Id),
+      ).listByUser(DemoFixtures.patient2Id),
       isEmpty,
     );
 
     // QR demo hanya identifier opaque tanpa PII/PHI.
-    final patient1 = await users.requireById(DemoSeedData.patient1Id);
+    final patient1 = await users.requireById(DemoFixtures.patient1Id);
     final payload = DemoQrPayload.forUser(patient1);
     expect(payload, startsWith('${DemoQrPayload.prefix}:'));
     for (final forbidden in <String>[
@@ -165,7 +170,7 @@ void main() {
       'Costa',
       '1998-04-12',
       'Penicillin',
-      DemoSeedData.patient1Id,
+      DemoFixtures.patient1Id,
     ]) {
       expect(payload, isNot(contains(forbidden)));
     }
@@ -173,7 +178,7 @@ void main() {
     // Mock biometrik hanya memetakan token dummy, bukan biometrik mentah.
     final identified = await const MockBiometricIdentifier()
         .identifyMappedDemoPatient(appDatabase);
-    expect(identified?.id, DemoSeedData.patient1Id);
+    expect(identified?.id, DemoFixtures.patient1Id);
     expect(identified?.fingerprintToken, 'demo-fingerprint-patient-001');
     expect(
       await const MockBiometricIdentifier(
@@ -187,7 +192,7 @@ void main() {
       RolePolicy.canAccessPatientData(
         patient1.role,
         activeUserId: patient1.id,
-        targetPatientId: DemoSeedData.patient2Id,
+        targetPatientId: DemoFixtures.patient2Id,
       ),
       isFalse,
     );
@@ -200,7 +205,8 @@ void main() {
     final localeController = LocaleController(
       settingsRepository: AppSettingsRepository(appDatabase),
     );
-    await appDatabase.open();
+    final db = await appDatabase.open();
+    await DemoFixtures.seedLegacyDemoData(db, now: _seedClock);
     await activeController.load();
     await localeController.load();
 
@@ -209,7 +215,7 @@ void main() {
       clock: () => _seedClock,
     );
     final before = await notificationRepository.listByUser(
-      DemoSeedData.patient1Id,
+      DemoFixtures.patient1Id,
     );
     final pendingMedication = before.firstWhere(
       (n) => n.type == NotificationType.medication && !n.isCompleted,
@@ -243,19 +249,19 @@ void main() {
     await activeController.load();
     await restartedLocale.load();
 
-    expect(activeController.activeUserId, DemoSeedData.patient1Id);
+    expect(activeController.activeUserId, DemoFixtures.patient1Id);
     expect(activeController.role, UserRole.patient);
     expect(restartedLocale.locale, const Locale('id'));
 
-    final db = await appDatabase.open();
-    expect(await db.query('users'), hasLength(6));
-    expect(await db.query('medical_records'), hasLength(3));
-    expect(await db.query('prescriptions'), hasLength(2));
-    expect(await db.query('notifications'), hasLength(18));
+    final reopenedDb = await appDatabase.open();
+    expect(await reopenedDb.query('users'), hasLength(7));
+    expect(await reopenedDb.query('medical_records'), hasLength(3));
+    expect(await reopenedDb.query('prescriptions'), hasLength(2));
+    expect(await reopenedDb.query('notifications'), hasLength(18));
 
     final after = await NotificationRepository(
       appDatabase,
-    ).listByUser(DemoSeedData.patient1Id);
+    ).listByUser(DemoFixtures.patient1Id);
     expect(after, hasLength(before.length));
     final persisted = after.firstWhere((n) => n.id == pendingMedication.id);
     expect(persisted.isCompleted, isTrue);
@@ -264,12 +270,12 @@ void main() {
     final added = await ReminderScheduler(
       appDatabase,
       clock: () => _seedClock,
-    ).ensureScheduledForPatient(DemoSeedData.patient1Id);
+    ).ensureScheduledForPatient(DemoFixtures.patient1Id);
     expect(added, 0, reason: 'Pembukaan ulang tidak boleh membuat duplikat');
 
     final timeline = await IstoriaRepository(
       appDatabase,
-    ).loadTimelineForPatient(DemoSeedData.patient1Id);
+    ).loadTimelineForPatient(DemoFixtures.patient1Id);
     expect(timeline, hasLength(2));
   });
 
@@ -279,7 +285,8 @@ void main() {
     () async {
       final appDatabase = openDatabase();
       addTearDown(appDatabase.close);
-      await appDatabase.open();
+      final db = await appDatabase.open();
+      await DemoFixtures.seedLegacyDemoData(db, now: _seedClock);
 
       final users = UserRepository(appDatabase);
       final controller = ActiveAccountController(database: appDatabase);
@@ -288,17 +295,17 @@ void main() {
 
       // Switch role mengganti akun dummy, bukan mengubah role pasien.
       await controller.switchToRole(UserRole.doctor);
-      expect(controller.activeUserId, DemoSeedData.doctorId);
+      expect(controller.activeUserId, DemoFixtures.doctorId);
       expect(
-        (await users.requireById(DemoSeedData.patient1Id)).role,
+        (await users.requireById(DemoFixtures.patient1Id)).role,
         UserRole.patient,
       );
 
       // Pencarian parsial case-insensitive + filter tahun lahir.
       final byName = await users.searchPatients(query: 'MAR');
-      expect(byName.map((u) => u.id), <String>[DemoSeedData.patient1Id]);
+      expect(byName.map((u) => u.id), <String>[DemoFixtures.patient1Id]);
       final byYear = await users.searchPatients(query: 'mar', birthYear: 1998);
-      expect(byYear.map((u) => u.id), <String>[DemoSeedData.patient1Id]);
+      expect(byYear.map((u) => u.id), <String>[DemoFixtures.patient1Id]);
       expect(await users.searchPatients(query: 'rui'), isEmpty);
 
       // Duplikasi memberi peringatan tanpa auto-merge.
@@ -306,13 +313,13 @@ void main() {
         fullName: 'Maria da Costa Demo',
         birthDate: DateTime(1998, 4, 12),
       );
-      expect(duplicates.map((u) => u.id), contains(DemoSeedData.patient1Id));
+      expect(duplicates.map((u) => u.id), contains(DemoFixtures.patient1Id));
 
       final duplicatePatient = await users.registerPatient(
         fullName: 'Maria da Costa Demo',
         birthDate: DateTime(1998, 4, 12),
       );
-      expect(duplicatePatient.id, isNot(DemoSeedData.patient1Id));
+      expect(duplicatePatient.id, isNot(DemoFixtures.patient1Id));
       expect(duplicatePatient.role, UserRole.patient);
       expect(duplicatePatient.phone, isNull);
       expect(duplicatePatient.isDemo, isFalse);
@@ -324,7 +331,7 @@ void main() {
         hasLength(2),
       );
       expect(
-        await users.findPatientById(DemoSeedData.patient1Id),
+        await users.findPatientById(DemoFixtures.patient1Id),
         isNotNull,
         reason: 'Pendaftaran duplikat tidak boleh menggabungkan/menghapus data',
       );
@@ -352,11 +359,11 @@ void main() {
       final istoria = IstoriaRepository(appDatabase);
       expect(await istoria.loadTimelineForPatient(newPatient.id), isEmpty);
       final patient1History = await istoria.loadTimelineForPatient(
-        DemoSeedData.patient1Id,
+        DemoFixtures.patient1Id,
       );
       expect(patient1History, hasLength(2));
 
-      final doctor = await users.requireById(DemoSeedData.doctorId);
+      final doctor = await users.requireById(DemoFixtures.doctorId);
       final examinationRepository = ExaminationRepository(
         appDatabase,
         clock: () => _seedClock,
@@ -463,7 +470,7 @@ void main() {
           prescriptions: const <ExaminationPrescriptionInput>[
             ExaminationPrescriptionInput(
               // ID seed yang sudah ada memicu PK conflict.
-              id: DemoSeedData.prescription1Id,
+              id: DemoFixtures.prescription1Id,
               medicineName: 'Duplikat (demo)',
               dosage: '1 tablet',
               frequencyPerDay: 1,
@@ -488,8 +495,8 @@ void main() {
 
       // Perawat/bidan: S/O boleh, A/P/resep/kontrol ditolak.
       await controller.switchToRole(UserRole.nurse);
-      expect(controller.activeUserId, DemoSeedData.nurseId);
-      final nurse = await users.requireById(DemoSeedData.nurseId);
+      expect(controller.activeUserId, DemoFixtures.nurseId);
+      final nurse = await users.requireById(DemoFixtures.nurseId);
       final nurseSaved = await examinationRepository.saveExamination(
         id: 'record-regression-nurse',
         patient: newPatient,
@@ -532,7 +539,7 @@ void main() {
       );
 
       await controller.switchToRole(UserRole.midwife);
-      expect(controller.activeUserId, DemoSeedData.midwifeId);
+      expect(controller.activeUserId, DemoFixtures.midwifeId);
       expect(controller.role, UserRole.midwife);
       expect(controller.can(AppCapability.editSoapObjective), isTrue);
       expect(controller.can(AppCapability.editSoapAssessment), isFalse);
@@ -540,11 +547,11 @@ void main() {
 
       // Role akun seed asli tidak berubah oleh pergantian akun.
       expect(
-        (await users.requireById(DemoSeedData.patient1Id)).role,
+        (await users.requireById(DemoFixtures.patient1Id)).role,
         UserRole.patient,
       );
       expect(
-        (await users.requireById(DemoSeedData.doctorId)).role,
+        (await users.requireById(DemoFixtures.doctorId)).role,
         UserRole.doctor,
       );
     },

@@ -9,7 +9,7 @@ import 'package:istoriamed_tl/app/providers/active_account_scope.dart';
 import 'package:istoriamed_tl/app/theme/app_theme.dart';
 import 'package:istoriamed_tl/core/utils/demo_qr_payload.dart';
 import 'package:istoriamed_tl/data/database/app_database.dart';
-import 'package:istoriamed_tl/data/database/seed/demo_seed_data.dart';
+import '../helpers/demo_fixtures.dart';
 import 'package:istoriamed_tl/data/models/enums.dart';
 import 'package:istoriamed_tl/data/providers/active_account_controller.dart';
 import 'package:istoriamed_tl/core/biometric/biometric_service.dart';
@@ -36,7 +36,8 @@ void main() {
       path: p.join(tempDir.path, AppDatabase.databaseName),
       clock: () => DateTime(2026, 12, 17, 9, 0),
     );
-    await appDatabase.open();
+    final seedDb = await appDatabase.open();
+    await DemoFixtures.seedLegacyDemoData(seedDb);
     controller = ActiveAccountController(database: appDatabase);
     await controller.load();
   });
@@ -171,21 +172,21 @@ void main() {
       expect(find.text(expectedName), findsWidgets);
     }
 
-    await switchTo(UserRole.doctor, DemoSeedData.doctorName);
-    expect(controller.activeUserId, DemoSeedData.doctorId);
+    await switchTo(UserRole.doctor, DemoFixtures.doctorName);
+    expect(controller.activeUserId, DemoFixtures.doctorId);
     expect(find.text('Dokter'), findsWidgets);
     expect(find.bySemanticsLabel('Badge role Dokter'), findsOneWidget);
 
-    await switchTo(UserRole.nurse, DemoSeedData.nurseName);
-    expect(controller.activeUserId, DemoSeedData.nurseId);
+    await switchTo(UserRole.nurse, DemoFixtures.nurseName);
+    expect(controller.activeUserId, DemoFixtures.nurseId);
     expect(find.bySemanticsLabel('Badge role Perawat'), findsOneWidget);
 
-    await switchTo(UserRole.midwife, DemoSeedData.midwifeName);
-    expect(controller.activeUserId, DemoSeedData.midwifeId);
+    await switchTo(UserRole.midwife, DemoFixtures.midwifeName);
+    expect(controller.activeUserId, DemoFixtures.midwifeId);
     expect(find.bySemanticsLabel('Badge role Bidan'), findsOneWidget);
 
     await switchTo(UserRole.patient, 'Maria da Costa Demo');
-    expect(controller.activeUserId, DemoSeedData.patient1Id);
+    expect(controller.activeUserId, DemoFixtures.patient1Id);
     expect(find.bySemanticsLabel('Badge role Pasien'), findsNothing);
     expect(find.bySemanticsLabel('Badge role Dokter'), findsNothing);
   });

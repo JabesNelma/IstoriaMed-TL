@@ -42,15 +42,21 @@ void main() {
     }
   });
 
-  test('load memuat akun default pasien demo', () async {
+  test('load memuat akun default admin demo dengan capability admin', () async {
     await controller.load();
     expect(controller.error, isNull);
     expect(controller.isLoading, isFalse);
     expect(controller.activeUserId, AppConstants.defaultActiveUserId);
-    expect(controller.role, UserRole.patient);
+    expect(controller.activeUserId, DemoSeedData.adminId);
+    expect(controller.role, UserRole.admin);
     expect(controller.can(AppCapability.viewOwnProfile), isTrue);
+    expect(controller.can(AppCapability.registerPatient), isTrue);
+    expect(controller.can(AppCapability.manageMedicineStock), isTrue);
+    expect(controller.can(AppCapability.manageDoctorSchedules), isTrue);
+    expect(controller.can(AppCapability.viewTodayConsultations), isTrue);
     expect(controller.can(AppCapability.searchPatients), isFalse);
     expect(controller.can(AppCapability.createExamination), isFalse);
+    expect(controller.can(AppCapability.editSoapAssessment), isFalse);
   });
 
   test('switchToRole mengganti akun dummy bukan mengubah role akun', () async {
@@ -64,10 +70,10 @@ void main() {
     expect(controller.can(AppCapability.editSoapAssessment), isTrue);
     expect(controller.can(AppCapability.prescribeMedication), isTrue);
 
-    final originalPatient = await userRepository.requireById(
-      DemoSeedData.patient1Id,
+    final originalAdmin = await userRepository.requireById(
+      DemoSeedData.adminId,
     );
-    expect(originalPatient.role, UserRole.patient);
+    expect(originalAdmin.role, UserRole.admin);
     expect((await userRepository.findAll()).length, usersBefore.length);
 
     await controller.switchToRole(UserRole.nurse);
@@ -81,20 +87,41 @@ void main() {
     expect(controller.activeUserId, DemoSeedData.midwifeId);
     expect(controller.role, UserRole.midwife);
 
+    await controller.switchToRole(UserRole.admin);
+    expect(controller.activeUserId, DemoSeedData.adminId);
+    expect(controller.role, UserRole.admin);
+
     final settings = AppSettingsRepository(appDatabase);
-    expect(await settings.getActiveUserId(), DemoSeedData.midwifeId);
+    expect(await settings.getActiveUserId(), DemoSeedData.adminId);
+
+    // Belum ada pasien pada seed baru, sehingga switch ke pasien ditolak
+    // dengan pesan jelas sampai admin mendaftarkan pasien.
+    await expectLater(
+      controller.switchToRole(UserRole.patient),
+      throwsA(isA<StateError>()),
+    );
+    expect(await controller.hasAccountForRole(UserRole.patient), isFalse);
   });
 
   test('akun aktif persisten setelah controller baru memuat ulang', () async {
     await controller.load();
-    await controller.setActiveUser(DemoSeedData.patient2Id);
-    expect(controller.activeUserId, DemoSeedData.patient2Id);
+    await controller.setActiveUser(DemoSeedData.doctorId);
+    expect(controller.activeUserId, DemoSeedData.doctorId);
 
     final second = ActiveAccountController(database: appDatabase);
     addTearDown(second.dispose);
     await second.load();
-    expect(second.activeUserId, DemoSeedData.patient2Id);
-    expect(second.activeUser!.fullName, 'Domingos Freitas Demo');
+    expect(second.activeUserId, DemoSeedData.doctorId);
+    expect(second.activeUser!.fullName, DemoSeedData.doctorName);
+  });
+
+  test('akun aktif yang hilang fallback ke akun staf yang tersedia', () async {
+    final settings = AppSettingsRepository(appDatabase);
+    await settings.setActiveUserId('akun-yang-tidak-ada');
+    await controller.load();
+    expect(controller.error, isNull);
+    expect(controller.role, UserRole.admin);
+    expect(controller.activeUserId, DemoSeedData.adminId);
   });
 
   test('setActiveUser menolak id yang tidak ada', () async {

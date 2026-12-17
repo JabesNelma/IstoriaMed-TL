@@ -7,7 +7,7 @@ import 'package:istoriamed_tl/app/providers/active_account_scope.dart';
 import 'package:istoriamed_tl/app/theme/app_theme.dart';
 import 'package:istoriamed_tl/core/biometric/biometric_service.dart';
 import 'package:istoriamed_tl/data/database/app_database.dart';
-import 'package:istoriamed_tl/data/database/seed/demo_seed_data.dart';
+import '../helpers/demo_fixtures.dart';
 import 'package:istoriamed_tl/data/models/enums.dart';
 import 'package:istoriamed_tl/data/providers/active_account_controller.dart';
 import 'package:istoriamed_tl/features/patient_search/patient_search_page.dart';
@@ -32,7 +32,8 @@ void main() {
       path: p.join(tempDir.path, AppDatabase.databaseName),
       clock: () => DateTime(2026, 12, 17, 9, 0),
     );
-    await appDatabase.open();
+    final seedDb = await appDatabase.open();
+    await DemoFixtures.seedLegacyDemoData(seedDb);
     controller = ActiveAccountController(database: appDatabase);
     await controller.load();
     await controller.switchToRole(UserRole.doctor);
@@ -204,7 +205,7 @@ void main() {
         'Maria da Costa Demo',
       );
       expect(find.textContaining('Status: SIMULASI'), findsOneWidget);
-      expect(controller.activeUserId, DemoSeedData.doctorId);
+      expect(controller.activeUserId, DemoFixtures.doctorId);
     },
   );
 }

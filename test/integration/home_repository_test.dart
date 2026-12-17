@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/data/database/app_database.dart';
-import 'package:istoriamed_tl/data/database/seed/demo_seed_data.dart';
+import '../helpers/demo_fixtures.dart';
 import 'package:istoriamed_tl/data/models/enums.dart';
 import 'package:istoriamed_tl/data/models/prescription.dart';
 import 'package:istoriamed_tl/data/repositories/home_repository.dart';
@@ -34,7 +34,8 @@ void main() {
       path: p.join(tempDir.path, AppDatabase.databaseName),
       clock: () => _seedTime,
     );
-    await appDatabase.open();
+    final seedDb = await appDatabase.open();
+    await DemoFixtures.seedLegacyDemoData(seedDb);
     homeRepository = HomeRepository(appDatabase, clock: () => _homeTime);
     notificationRepository = NotificationRepository(
       appDatabase,
@@ -59,7 +60,7 @@ void main() {
     'ringkasan pasien aktif memuat jadwal obat terurut dan kontrol',
     () async {
       final summary = await homeRepository.loadSummaryForPatient(
-        DemoSeedData.patient1Id,
+        DemoFixtures.patient1Id,
       );
 
       expect(summary.hasScheduledDosesToday, isTrue);
@@ -82,28 +83,28 @@ void main() {
 
       final checkup = summary.nextCheckup;
       expect(checkup, isNotNull);
-      expect(checkup!.recordId, DemoSeedData.record2Id);
+      expect(checkup!.recordId, DemoFixtures.record2Id);
       expect(checkup.date, DateTime(2026, 12, 20));
-      expect(checkup.facilityName, DemoSeedData.nurseFacility);
+      expect(checkup.facilityName, DemoFixtures.nurseFacility);
     },
   );
 
   test('reminder obat yang sudah selesai tidak masuk jadwal pending', () async {
     final todays = await notificationRepository.listByUserScheduledBetween(
-      DemoSeedData.patient1Id,
+      DemoFixtures.patient1Id,
       startUtc: DateTime(2026, 12, 17).toUtc(),
       endUtc: DateTime(2026, 12, 18).toUtc(),
     );
     final amlodipine = todays.singleWhere(
       (n) =>
-          n.prescriptionId == DemoSeedData.prescription2Id &&
+          n.prescriptionId == DemoFixtures.prescription2Id &&
           n.type == NotificationType.medication &&
           n.scheduledTime.toLocal().hour == 8,
     );
     await notificationRepository.markCompleted(amlodipine.id);
 
     final summary = await homeRepository.loadSummaryForPatient(
-      DemoSeedData.patient1Id,
+      DemoFixtures.patient1Id,
     );
     expect(summary.hasScheduledDosesToday, isTrue);
     expect(
@@ -126,7 +127,7 @@ void main() {
     'pasien tanpa resep aktif dan tanpa kontrol punya ringkasan kosong',
     () async {
       final patient3 = await homeRepository.loadSummaryForPatient(
-        DemoSeedData.patient3Id,
+        DemoFixtures.patient3Id,
       );
       expect(patient3.hasScheduledDosesToday, isFalse);
       expect(patient3.medicationDoses, isEmpty);
@@ -134,7 +135,7 @@ void main() {
 
       // Data pasien lain tidak boleh bocor ke ringkasan pasien ini.
       final patient2 = await homeRepository.loadSummaryForPatient(
-        DemoSeedData.patient2Id,
+        DemoFixtures.patient2Id,
       );
       expect(patient2.medicationDoses, isEmpty);
       expect(patient2.nextCheckup, isNull);
@@ -159,8 +160,8 @@ void main() {
         return prescriptionRepository.insert(
           Prescription(
             id: id,
-            medicalRecordId: DemoSeedData.record3Id,
-            patientId: DemoSeedData.patient2Id,
+            medicalRecordId: DemoFixtures.record3Id,
+            patientId: DemoFixtures.patient2Id,
             medicineName: 'Obat $id',
             dosage: '1 tablet',
             frequencyPerDay: 1,
@@ -198,7 +199,7 @@ void main() {
       );
 
       final summary = await homeRepository.loadSummaryForPatient(
-        DemoSeedData.patient2Id,
+        DemoFixtures.patient2Id,
       );
       expect(
         summary.medicationDoses.map((d) => d.prescriptionId).toList(),
@@ -211,8 +212,8 @@ void main() {
   test(
     'jadwal kontrol memilih tanggal terdekat dan mengabaikan tanggal lampau',
     () async {
-      final patient = await userRepository.requireById(DemoSeedData.patient3Id);
-      final doctor = await userRepository.requireById(DemoSeedData.doctorId);
+      final patient = await userRepository.requireById(DemoFixtures.patient3Id);
+      final doctor = await userRepository.requireById(DemoFixtures.doctorId);
 
       await medicalRecordRepository.createExamination(
         id: 'record-past-checkup',
@@ -240,12 +241,12 @@ void main() {
       );
 
       final summary = await homeRepository.loadSummaryForPatient(
-        DemoSeedData.patient3Id,
+        DemoFixtures.patient3Id,
       );
       expect(summary.nextCheckup, isNotNull);
       expect(summary.nextCheckup!.recordId, 'record-near-checkup');
       expect(summary.nextCheckup!.date, DateTime(2026, 12, 18));
-      expect(summary.nextCheckup!.facilityName, DemoSeedData.doctorFacility);
+      expect(summary.nextCheckup!.facilityName, DemoFixtures.doctorFacility);
     },
   );
 
@@ -253,17 +254,17 @@ void main() {
     'query notifikasi rentang hari hanya mengembalikan milik pengguna',
     () async {
       final todays = await notificationRepository.listByUserScheduledBetween(
-        DemoSeedData.patient1Id,
+        DemoFixtures.patient1Id,
         startUtc: DateTime(2026, 12, 17).toUtc(),
         endUtc: DateTime(2026, 12, 18).toUtc(),
       );
       expect(todays, isNotEmpty);
-      expect(todays.every((n) => n.userId == DemoSeedData.patient1Id), isTrue);
+      expect(todays.every((n) => n.userId == DemoFixtures.patient1Id), isTrue);
       expect(todays.every((n) => !n.isCompleted), isTrue);
 
       final otherPatient = await notificationRepository
           .listByUserScheduledBetween(
-            DemoSeedData.patient2Id,
+            DemoFixtures.patient2Id,
             startUtc: DateTime(2026, 12, 17).toUtc(),
             endUtc: DateTime(2026, 12, 18).toUtc(),
           );
