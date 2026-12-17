@@ -87,7 +87,7 @@ memverifikasi tanpa menandai pekerjaan besar selesai sekaligus.
     diketahui dibedakan dari "tidak ada alergi"; jadwal diurutkan benar;
     tidak ada data pasien lain bocor.
 
--   [ ] **v0.0.9** - Istoria pribadi. Buat timeline kronologis, detail
+-   [x] **v0.0.9** - Istoria pribadi. Buat timeline kronologis, detail
     pemeriksaan, SOAP read-only, obat, fasilitas, dan metadata
     pemeriksa. **E2E/QA:** daftar hanya memuat `patient_id` akun aktif;
     urutan terbaru ke terlama; detail menampilkan
