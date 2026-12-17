@@ -23,22 +23,22 @@ void main() {
       );
     });
 
-    test('tanggal lahir atau tahun lahir wajib diisi minimal salah satu', () {
+    test('tanggal lahir wajib diisi', () {
       final result = PatientRegistrationValidator.validateBirthInput(
         l10n: l10n,
         birthDateText: '',
-        birthYearText: '',
         today: today,
       );
       expect(result.isValid, isFalse);
-      expect(result.groupError, 'Isi tanggal lahir atau tahun lahir');
+      expect(result.birthDate, isNull);
+      expect(result.birthYear, isNull);
+      expect(result.dateError, 'Tanggal lahir wajib diisi');
     });
 
-    test('tanggal lahir valid dan tahun lahir diturunkan dari tanggal', () {
+    test('tanggal lahir valid dan tahun lahir diturunkan otomatis', () {
       final result = PatientRegistrationValidator.validateBirthInput(
         l10n: l10n,
         birthDateText: '1998-04-12',
-        birthYearText: '',
         today: today,
       );
       expect(result.isValid, isTrue);
@@ -46,23 +46,10 @@ void main() {
       expect(result.birthYear, 1998);
     });
 
-    test('tahun lahir saja valid', () {
-      final result = PatientRegistrationValidator.validateBirthInput(
-        l10n: l10n,
-        birthDateText: '',
-        birthYearText: '1954',
-        today: today,
-      );
-      expect(result.isValid, isTrue);
-      expect(result.birthDate, isNull);
-      expect(result.birthYear, 1954);
-    });
-
     test('tanggal lahir di masa depan ditolak', () {
       final result = PatientRegistrationValidator.validateBirthInput(
         l10n: l10n,
         birthDateText: '2026-12-18',
-        birthYearText: '',
         today: today,
       );
       expect(result.isValid, isFalse);
@@ -73,66 +60,28 @@ void main() {
       final result = PatientRegistrationValidator.validateBirthInput(
         l10n: l10n,
         birthDateText: '2026-12-17',
-        birthYearText: '',
         today: today,
       );
       expect(result.isValid, isTrue);
+      expect(result.birthYear, 2026);
     });
 
-    test('tahun lahir di masa depan ditolak', () {
-      final result = PatientRegistrationValidator.validateBirthInput(
-        l10n: l10n,
-        birthDateText: '',
-        birthYearText: '2027',
-        today: today,
-      );
-      expect(result.isValid, isFalse);
-      expect(result.yearError, 'Tahun lahir tidak boleh di masa depan');
-    });
-
-    test('format tanggal dan tahun lahir tidak valid ditolak', () {
+    test('format tanggal tidak valid ditolak', () {
       final wrongDate = PatientRegistrationValidator.validateBirthInput(
         l10n: l10n,
         birthDateText: '20-02-2000',
-        birthYearText: '',
         today: today,
       );
+      expect(wrongDate.isValid, isFalse);
       expect(wrongDate.dateError, 'Format tanggal harus YYYY-MM-DD');
 
       final invalidCalendar = PatientRegistrationValidator.validateBirthInput(
         l10n: l10n,
         birthDateText: '2000-02-31',
-        birthYearText: '',
         today: today,
       );
+      expect(invalidCalendar.isValid, isFalse);
       expect(invalidCalendar.dateError, 'Format tanggal harus YYYY-MM-DD');
-
-      final wrongYear = PatientRegistrationValidator.validateBirthInput(
-        l10n: l10n,
-        birthDateText: '',
-        birthYearText: '98',
-        today: today,
-      );
-      expect(wrongYear.yearError, 'Tahun lahir harus 4 digit (1900–2200)');
-
-      final outOfRange = PatientRegistrationValidator.validateBirthInput(
-        l10n: l10n,
-        birthDateText: '',
-        birthYearText: '1850',
-        today: today,
-      );
-      expect(outOfRange.yearError, 'Tahun lahir harus di antara 1900 dan 2200');
-    });
-
-    test('tahun lahir yang tidak sesuai dengan tanggal lahir ditolak', () {
-      final result = PatientRegistrationValidator.validateBirthInput(
-        l10n: l10n,
-        birthDateText: '1998-04-12',
-        birthYearText: '1999',
-        today: today,
-      );
-      expect(result.isValid, isFalse);
-      expect(result.yearError, 'Tahun lahir tidak sesuai dengan tanggal lahir');
     });
 
     test('normalizeOptionalText mengubah kosong menjadi null', () {

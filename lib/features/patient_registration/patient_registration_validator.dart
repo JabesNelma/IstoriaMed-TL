@@ -1,24 +1,19 @@
 import '../../app/localization/l10n.dart';
 import '../../core/utils/date_codec.dart';
 
-/// Hasil validasi teks tanggal/tahun lahir sebelum disimpan.
+/// Hasil validasi tanggal lahir sebelum disimpan.
+///
+/// `birth_year` diturunkan otomatis dari `birth_date` agar tetap kompatibel
+/// dengan schema dan repository lama.
 class BirthInputValidation {
-  const BirthInputValidation({
-    this.birthDate,
-    this.birthYear,
-    this.dateError,
-    this.yearError,
-    this.groupError,
-  });
+  const BirthInputValidation({this.birthDate, this.birthYear, this.dateError});
 
   final DateTime? birthDate;
   final int? birthYear;
   final String? dateError;
-  final String? yearError;
-  final String? groupError;
 
   bool get isValid =>
-      dateError == null && yearError == null && groupError == null;
+      dateError == null && birthDate != null && birthYear != null;
 }
 
 /// Validasi input pendaftaran pasien baru.
@@ -37,72 +32,34 @@ abstract final class PatientRegistrationValidator {
     return null;
   }
 
-  /// Memvalidasi pasangan input tanggal lahir dan/atau tahun lahir.
+  /// Memvalidasi tanggal lahir wajib diisi.
   ///
-  /// Minimal salah satu harus diisi. Tanggal lahir di masa depan ditolak dan
-  /// tahun lahir harus konsisten dengan tanggal lahir bila keduanya diisi.
+  /// Tanggal lahir di masa depan ditolak. Tahun lahir diturunkan dari tanggal
+  /// lahir sehingga tidak perlu input terpisah.
   static BirthInputValidation validateBirthInput({
     required AppLocalizations l10n,
     required String birthDateText,
-    required String birthYearText,
     required DateTime today,
   }) {
     final dateText = birthDateText.trim();
-    final yearText = birthYearText.trim();
     final todayDate = DateTime(today.year, today.month, today.day);
 
-    DateTime? birthDate;
-    String? dateError;
-    String? yearError;
-    String? groupError;
-
-    if (dateText.isEmpty && yearText.isEmpty) {
-      groupError = l10n.validationBirthGroup;
-      return BirthInputValidation(groupError: groupError);
+    if (dateText.isEmpty) {
+      return BirthInputValidation(dateError: l10n.validationBirthGroup);
     }
 
-    if (dateText.isNotEmpty) {
-      try {
-        final parsed = DateCodec.parseDateOnly(dateText);
-        if (parsed == null) {
-          dateError = l10n.validationBirthInvalid;
-        } else if (parsed.isAfter(todayDate)) {
-          dateError = l10n.validationBirthFuture;
-        } else {
-          birthDate = parsed;
-        }
-      } on FormatException {
-        dateError = l10n.validationDateFormat;
+    try {
+      final parsed = DateCodec.parseDateOnly(dateText);
+      if (parsed == null) {
+        return BirthInputValidation(dateError: l10n.validationBirthInvalid);
       }
-    }
-
-    int? birthYear;
-    if (yearText.isNotEmpty) {
-      if (!RegExp(r'^\d{4}$').hasMatch(yearText)) {
-        yearError = l10n.validationYearFormat;
-      } else {
-        final parsedYear = int.parse(yearText);
-        if (parsedYear < minBirthYear || parsedYear > maxBirthYear) {
-          yearError = l10n.validationYearRange;
-        } else if (parsedYear > todayDate.year) {
-          yearError = l10n.validationYearFuture;
-        } else {
-          birthYear = parsedYear;
-        }
+      if (parsed.isAfter(todayDate)) {
+        return BirthInputValidation(dateError: l10n.validationBirthFuture);
       }
+      return BirthInputValidation(birthDate: parsed, birthYear: parsed.year);
+    } on FormatException {
+      return BirthInputValidation(dateError: l10n.validationDateFormat);
     }
-
-    if (birthDate != null && birthYear != null && birthDate.year != birthYear) {
-      yearError = l10n.validationYearMismatch;
-    }
-
-    return BirthInputValidation(
-      birthDate: birthDate,
-      birthYear: birthYear ?? birthDate?.year,
-      dateError: dateError,
-      yearError: yearError,
-      groupError: groupError,
-    );
   }
 
   /// Teks opsional dinormalisasi: whitespace saja dianggap kosong (`null`).

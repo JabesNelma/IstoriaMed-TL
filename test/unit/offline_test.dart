@@ -14,7 +14,13 @@ void main() {
         manifest,
         isNot(contains('android.permission.ACCESS_NETWORK_STATE')),
       );
-      expect(manifest, isNot(contains('<uses-permission')));
+      final permissions = RegExp(
+        r'<uses-permission\s+android:name="([^"]+)"',
+      ).allMatches(manifest).map((m) => m.group(1)!).toList();
+      expect(permissions.toSet(), <String>{
+        'android.permission.USE_BIOMETRIC',
+        'android.permission.USE_FINGERPRINT',
+      });
     });
 
     test('pubspec tidak menambahkan dependensi jaringan', () {

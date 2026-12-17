@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../app/localization/l10n.dart';
 
@@ -19,8 +18,9 @@ import 'patient_registration_validator.dart';
 
 /// Form pendaftaran pasien baru dari flow pemeriksaan.
 ///
-/// Nama lengkap wajib, tanggal lahir dan/atau tahun lahir wajib diisi, biodata
-/// lain opsional, dan telepon nullable. Role pasien baru selalu `patient`.
+/// Nama lengkap dan tanggal lahir wajib diisi, biodata lain opsional, dan
+/// telepon nullable. `birth_year` diturunkan otomatis dari `birth_date`. Role
+/// pasien baru selalu `patient`.
 /// Kemungkinan duplikasi hanya memberi peringatan dan tidak melakukan merge
 /// otomatis.
 class PatientRegistrationPage extends StatefulWidget {
@@ -34,7 +34,6 @@ class PatientRegistrationPage extends StatefulWidget {
 class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _birthDateController = TextEditingController();
-  final TextEditingController _birthYearController = TextEditingController();
   final TextEditingController _allergiesController = TextEditingController();
   final TextEditingController _municipalityController = TextEditingController();
   final TextEditingController _postuController = TextEditingController();
@@ -46,8 +45,6 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
   BloodType? _bloodType;
   String? _nameError;
   String? _birthDateError;
-  String? _birthYearError;
-  String? _birthGroupError;
   String? _submitError;
   bool _saving = false;
   bool _dirty = false;
@@ -60,7 +57,6 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
   void dispose() {
     _nameController.dispose();
     _birthDateController.dispose();
-    _birthYearController.dispose();
     _allergiesController.dispose();
     _municipalityController.dispose();
     _postuController.dispose();
@@ -103,9 +99,6 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
       return;
     }
     _birthDateController.text = DateCodec.formatDateOnly(picked) ?? '';
-    if (_birthYearController.text.trim().isEmpty) {
-      _birthYearController.text = picked.year.toString();
-    }
     _markDirty();
   }
 
@@ -137,14 +130,11 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
     final birth = PatientRegistrationValidator.validateBirthInput(
       l10n: l10n,
       birthDateText: _birthDateController.text,
-      birthYearText: _birthYearController.text,
       today: DateTime.now(),
     );
     setState(() {
       _nameError = nameError;
       _birthDateError = birth.dateError;
-      _birthYearError = birth.yearError;
-      _birthGroupError = birth.groupError;
       _submitError = null;
     });
     if (nameError != null || !birth.isValid) {
@@ -177,7 +167,6 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
       final patient = await repository.registerPatient(
         fullName: fullName,
         birthDate: birth.birthDate,
-        birthYear: birth.birthYear,
         gender: _gender,
         bloodType: _bloodType,
         allergies: PatientRegistrationValidator.normalizeOptionalText(
@@ -405,67 +394,26 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
             ),
           ),
           const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: TextField(
-                  key: const ValueKey<String>(
-                    'patient-registration-birth-date',
-                  ),
-                  controller: _birthDateController,
-                  onChanged: (_) => _markDirty(),
-                  keyboardType: TextInputType.datetime,
-                  decoration: InputDecoration(
-                    labelText: l10n.patientSearchBirthDateLabel,
-                    hintText: 'YYYY-MM-DD',
-                    errorText: _birthDateError,
-                    border: const OutlineInputBorder(),
-                    suffixIcon: IconButton(
-                      key: const ValueKey<String>(
-                        'patient-registration-birth-date-picker',
-                      ),
-                      tooltip: l10n.pickBirthDate,
-                      onPressed: _pickBirthDate,
-                      icon: const Icon(Icons.event_outlined),
-                    ),
-                  ),
+          TextField(
+            key: const ValueKey<String>('patient-registration-birth-date'),
+            controller: _birthDateController,
+            onChanged: (_) => _markDirty(),
+            keyboardType: TextInputType.datetime,
+            decoration: InputDecoration(
+              labelText: l10n.patientSearchBirthDateLabel,
+              hintText: 'YYYY-MM-DD',
+              errorText: _birthDateError,
+              border: const OutlineInputBorder(),
+              suffixIcon: IconButton(
+                key: const ValueKey<String>(
+                  'patient-registration-birth-date-picker',
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: TextField(
-                  key: const ValueKey<String>(
-                    'patient-registration-birth-year',
-                  ),
-                  controller: _birthYearController,
-                  onChanged: (_) => _markDirty(),
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(4),
-                  ],
-                  decoration: InputDecoration(
-                    labelText: l10n.patientSearchBirthYearLabel,
-                    hintText: l10n.patientSearchBirthYearHint,
-                    errorText: _birthYearError,
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          if (_birthGroupError != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                _birthGroupError!,
-                key: const ValueKey<String>('patient-registration-birth-error'),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colorScheme.error,
-                ),
+                tooltip: l10n.pickBirthDate,
+                onPressed: _pickBirthDate,
+                icon: const Icon(Icons.event_outlined),
               ),
             ),
+          ),
           const SizedBox(height: 12),
           DropdownButtonFormField<Gender?>(
             key: const ValueKey<String>('patient-registration-gender'),

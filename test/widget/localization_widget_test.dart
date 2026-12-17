@@ -103,17 +103,36 @@ void main() {
       await tester.tap(navLabel('Perfil'));
       await settle(tester);
 
+      // Pemilih bahasa dipindahkan ke halaman Pengaturan.
       expect(
         find.byKey(const ValueKey<String>('profile-language-card')),
-        findsOneWidget,
+        findsNothing,
       );
       // Nama pasien dan biodata tidak diterjemahkan.
       expect(find.text('Maria da Costa Demo'), findsWidgets);
       expect(find.text('12 Abríl 1998'), findsOneWidget);
 
+      final settingsButton = find.byKey(
+        const ValueKey<String>('profile-settings-button'),
+      );
+      await tester.ensureVisible(settingsButton);
+      await tester.pumpAndSettle();
+      await tester.tap(settingsButton);
+      await settle(tester);
+      expect(
+        find.byKey(const ValueKey<String>('settings-language-card')),
+        findsOneWidget,
+      );
+
       await tapLanguage(tester, 'pt');
 
       expect(localeController.locale, const Locale('pt'));
+      // Halaman Pengaturan kini berbahasa Português.
+      expect(find.text('Definições'), findsWidgets);
+      expect(find.text('Português'), findsOneWidget);
+
+      await tester.tap(find.byType(BackButton));
+      await settle(tester);
       expect(navLabel('Início'), findsOneWidget);
       expect(navLabel('História'), findsOneWidget);
       expect(navLabel('Notificações'), findsOneWidget);
@@ -121,9 +140,20 @@ void main() {
       expect(find.text('Maria da Costa Demo'), findsWidgets);
       expect(find.text('12 de abril de 1998'), findsOneWidget);
 
+      // Buka kembali Pengaturan untuk mengganti ke Bahasa Indonesia.
+      final reopen = find.byKey(
+        const ValueKey<String>('profile-settings-button'),
+      );
+      await tester.ensureVisible(reopen);
+      await tester.pumpAndSettle();
+      await tester.tap(reopen);
+      await settle(tester);
       await tapLanguage(tester, 'id');
 
       expect(localeController.locale, const Locale('id'));
+      expect(find.text('Pengaturan'), findsWidgets);
+      await tester.tap(find.byType(BackButton));
+      await settle(tester);
       expect(navLabel('Beranda'), findsOneWidget);
       expect(navLabel('Istoria'), findsOneWidget);
       expect(navLabel('Notifikasi'), findsOneWidget);
@@ -131,10 +161,21 @@ void main() {
       expect(find.text('Maria da Costa Demo'), findsWidgets);
       expect(find.text('12 April 1998'), findsOneWidget);
 
+      final reopenAgain = find.byKey(
+        const ValueKey<String>('profile-settings-button'),
+      );
+      await tester.ensureVisible(reopenAgain);
+      await tester.pumpAndSettle();
+      await tester.tap(reopenAgain);
+      await settle(tester);
       await tapLanguage(tester, 'tet');
 
       expect(localeController.locale, const Locale('tet'));
+      expect(find.text('Konfigurasaun'), findsWidgets);
+      await tester.tap(find.byType(BackButton));
+      await settle(tester);
       expect(navLabel('Uma'), findsOneWidget);
+      expect(find.text('Maria da Costa Demo'), findsWidgets);
       expect(find.text('12 Abríl 1998'), findsOneWidget);
 
       // Pilihan terakhir tersimpan di pengaturan lokal (persistensi restart
@@ -163,9 +204,20 @@ void main() {
     expect(find.text(DemoSeedData.doctorName), findsWidgets);
     expect(find.text('Maria da Costa Demo'), findsNothing);
 
+    final settingsButton = find.byKey(
+      const ValueKey<String>('profile-settings-button'),
+    );
+    await tester.ensureVisible(settingsButton);
+    await tester.pumpAndSettle();
+    await tester.tap(settingsButton);
+    await settle(tester);
+
     await tapLanguage(tester, 'id');
-    expect(find.text(DemoSeedData.doctorName), findsWidgets);
     expect(localeController.locale, const Locale('id'));
     expect(lookupAppLocalizations(const Locale('id')).tabHome, 'Beranda');
+
+    await tester.tap(find.byType(BackButton));
+    await settle(tester);
+    expect(find.text(DemoSeedData.doctorName), findsWidgets);
   });
 }

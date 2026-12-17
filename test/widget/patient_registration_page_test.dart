@@ -117,7 +117,11 @@ void main() {
 
     await tapKey(tester, 'patient-registration-save');
     expect(find.text('Nama lengkap wajib diisi'), findsOneWidget);
-    expect(find.text('Isi tanggal lahir atau tahun lahir'), findsOneWidget);
+    expect(find.text('Tanggal lahir wajib diisi'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('patient-registration-birth-year')),
+      findsNothing,
+    );
 
     await tester.enterText(
       find.byKey(const ValueKey<String>('patient-registration-name')),
@@ -219,39 +223,48 @@ void main() {
     },
   );
 
-  testWidgets('tahun lahir saja dan biodata opsional berhasil disimpan', (
-    tester,
-  ) async {
-    await controller.switchToRole(UserRole.midwife);
-    await pumpRegistrationPage(tester);
+  testWidgets(
+    'hanya tanggal lahir yang diminta dan birth_year diturunkan otomatis',
+    (tester) async {
+      await controller.switchToRole(UserRole.midwife);
+      await pumpRegistrationPage(tester);
 
-    await tester.enterText(
-      find.byKey(const ValueKey<String>('patient-registration-name')),
-      'Domingos Baru Demo',
-    );
-    await tester.enterText(
-      find.byKey(const ValueKey<String>('patient-registration-birth-year')),
-      '1980',
-    );
-    await tester.enterText(
-      find.byKey(const ValueKey<String>('patient-registration-phone')),
-      '  ',
-    );
-    await tapKey(tester, 'patient-registration-save');
+      expect(
+        find.byKey(const ValueKey<String>('patient-registration-birth-year')),
+        findsNothing,
+      );
 
-    expect(
-      find.byKey(const ValueKey<String>('patient-registration-success-dialog')),
-      findsOneWidget,
-    );
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('patient-registration-name')),
+        'Domingos Baru Demo',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('patient-registration-birth-date')),
+        '1980-08-15',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('patient-registration-phone')),
+        '  ',
+      );
+      await tapKey(tester, 'patient-registration-save');
 
-    final stored = await tester.runAsync(
-      () => UserRepository(appDatabase).searchPatients(query: 'domingos baru'),
-    );
-    expect(stored, hasLength(1));
-    expect(stored!.single.birthYear, 1980);
-    expect(stored.single.birthDate, isNull);
-    expect(stored.single.phone, isNull);
-  });
+      expect(
+        find.byKey(
+          const ValueKey<String>('patient-registration-success-dialog'),
+        ),
+        findsOneWidget,
+      );
+
+      final stored = await tester.runAsync(
+        () =>
+            UserRepository(appDatabase).searchPatients(query: 'domingos baru'),
+      );
+      expect(stored, hasLength(1));
+      expect(stored!.single.birthDate, DateTime(1980, 8, 15));
+      expect(stored.single.birthYear, 1980);
+      expect(stored.single.phone, isNull);
+    },
+  );
 
   testWidgets(
     'duplikasi memberi peringatan, tidak auto-merge, dan butuh konfirmasi',

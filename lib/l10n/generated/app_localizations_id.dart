@@ -377,7 +377,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get profileQrButton => 'QR Code';
 
   @override
-  String get profileFingerprintButton => 'Simulasi Sidik Jari';
+  String get profileFingerprintButton => 'Sidik Jari';
 
   @override
   String get profileRoleSummaryPatient =>
@@ -491,11 +491,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get qrSemantics => 'QR identifier demo non-sensitif';
 
   @override
-  String get fingerprintDialogTitle => 'Sidik Jari';
+  String get fingerprintDialogTitle => 'Verifikasi Sidik Jari';
 
   @override
   String get fingerprintSimulationNote =>
-      'SIMULASI — tidak ada sidik jari asli yang dipindai atau disimpan. Hasil hanya pencocokan terhadap pasien demo.';
+      'Gunakan sensor sidik jari perangkat. Gambar/template biometrik tidak disimpan; hanya token dummy yang dipetakan ke pasien demo. Fallback simulasi tersedia berlabel SIMULASI.';
 
   @override
   String get runningSimulation => 'Menjalankan simulasi...';
@@ -604,24 +604,24 @@ class AppLocalizationsId extends AppLocalizations {
       'Flow pemeriksaan pasien hanya tersedia untuk dokter, perawat, dan bidan.';
 
   @override
-  String get simulatedBiometricTitle => 'Identifikasi sidik jari (SIMULASI)';
+  String get simulatedBiometricTitle => 'Identifikasi Sidik Jari';
 
   @override
   String get simulatedBiometricNote =>
-      'SIMULASI — tidak ada sidik jari asli yang dipindai atau disimpan. Simulasi hanya memilih pasien demo yang telah dipetakan.';
+      'Gunakan sensor sidik jari perangkat. Jika tidak tersedia, fallback SIMULASI tetap memilih pasien demo yang telah dipetakan. Gambar/template biometrik tidak disimpan.';
 
   @override
-  String get biometricDialogTitle => 'Sidik Jari SIMULASI';
+  String get biometricDialogTitle => 'Verifikasi Sidik Jari';
 
   @override
-  String get biometricRunButton => 'Jalankan Simulasi Sidik Jari';
+  String get biometricRunButton => 'Jalankan Simulasi (SIMULASI)';
 
   @override
-  String get biometricSelectedTitle => 'Pasien demo terpilih (SIMULASI):';
+  String get biometricSelectedTitle => 'Pasien demo terpilih:';
 
   @override
   String get biometricNoMapped =>
-      'Tidak ada pasien demo yang dipetakan untuk simulasi ini.';
+      'Tidak ada pasien demo yang dipetakan untuk token ini.';
 
   @override
   String get openExamination => 'Buka Pemeriksaan';
@@ -703,7 +703,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get registrationIntro =>
-      'Daftarkan pasien baru. Nama lengkap serta tanggal lahir atau tahun lahir wajib diisi. Nomor telepon opsional sehingga pasien tanpa telepon tetap dapat didaftarkan.';
+      'Daftarkan pasien baru. Nama lengkap dan tanggal lahir wajib diisi. Nomor telepon opsional sehingga pasien tanpa telepon tetap dapat didaftarkan.';
 
   @override
   String get registrationNameLabel => 'Nama lengkap *';
@@ -752,7 +752,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get registrationDuplicateMessage =>
-      'Pasien dengan nama dan tanggal/tahun lahir yang sama sudah tercatat. Periksa kembali untuk menghindari duplikasi. Data tidak digabung otomatis.';
+      'Pasien dengan nama dan tanggal lahir yang sama sudah tercatat. Periksa kembali untuk menghindari duplikasi. Data tidak digabung otomatis.';
 
   @override
   String get registrationDuplicateContinue => 'Tetap Simpan';
@@ -1087,7 +1087,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get validationNameRequired => 'Nama lengkap wajib diisi';
 
   @override
-  String get validationBirthGroup => 'Isi tanggal lahir atau tahun lahir';
+  String get validationBirthGroup => 'Tanggal lahir wajib diisi';
 
   @override
   String get validationBirthInvalid => 'Tanggal lahir tidak valid';
@@ -1103,13 +1103,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get validationYearRange => 'Tahun lahir harus di antara 1900 dan 2200';
-
-  @override
-  String get validationYearFuture => 'Tahun lahir tidak boleh di masa depan';
-
-  @override
-  String get validationYearMismatch =>
-      'Tahun lahir tidak sesuai dengan tanggal lahir';
 
   @override
   String get validationDateControlInvalid => 'Tanggal kontrol tidak valid';
@@ -1197,4 +1190,52 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get loadingPreExamSummary => 'Memuat ringkasan pra-pemeriksaan...';
+
+  @override
+  String get settingsTitle => 'Pengaturan';
+
+  @override
+  String get settingsSubtitle =>
+      'Atur preferensi aplikasi lokal. Perubahan bahasa langsung berlaku.';
+
+  @override
+  String get biometricPromptReason =>
+      'Autentikasi untuk mengidentifikasi pasien demo';
+
+  @override
+  String get biometricRealNote =>
+      'Gunakan sensor sidik jari perangkat. Gambar/template biometrik tidak disimpan; hanya token dummy yang dipetakan ke pasien demo. Fallback simulasi tersedia berlabel SIMULASI.';
+
+  @override
+  String get biometricVerifyButton => 'Verifikasi Sidik Jari';
+
+  @override
+  String get biometricVerifying => 'Memverifikasi sidik jari...';
+
+  @override
+  String get biometricAuthFailed =>
+      'Verifikasi sidik jari gagal. Coba lagi atau gunakan simulasi.';
+
+  @override
+  String get biometricAuthCancelled => 'Verifikasi sidik jari dibatalkan.';
+
+  @override
+  String get biometricAuthUnavailable =>
+      'Perangkat ini tidak mendukung biometrik atau plugin tidak tersedia.';
+
+  @override
+  String get biometricAuthNotEnrolled =>
+      'Belum ada sidik jari terdaftar di perangkat.';
+
+  @override
+  String get biometricAuthLockedOut =>
+      'Biometrik terkunci sementara karena terlalu banyak percobaan. Coba lagi nanti.';
+
+  @override
+  String get biometricAuthError =>
+      'Terjadi kesalahan verifikasi biometrik. Coba lagi atau gunakan simulasi.';
+
+  @override
+  String get biometricFallbackHint =>
+      'Jika perangkat/emulator tidak mendukung sidik jari, gunakan simulasi berlabel SIMULASI.';
 }

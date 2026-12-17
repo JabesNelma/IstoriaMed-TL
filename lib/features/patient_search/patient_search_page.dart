@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import '../../app/localization/l10n.dart';
 
 import '../../app/providers/active_account_scope.dart';
+import '../../core/biometric/biometric_service.dart';
+import '../../core/biometric/local_auth_biometric_service.dart';
 import '../../core/policy/role_policy.dart';
 import '../../core/utils/date_codec.dart';
 import '../../core/widgets/demo_badge.dart';
@@ -27,10 +29,15 @@ class PatientSearchPage extends StatefulWidget {
   const PatientSearchPage({
     super.key,
     this.biometricIdentifier = const MockBiometricIdentifier(),
+    this.biometricService,
   });
 
-  /// Pemetaan mock sidik jari ke pasien demo; dapat diganti pada pengujian.
+  /// Pemetaan token sidik jari dummy ke pasien demo; dapat diganti pada
+  /// pengujian.
   final MockBiometricIdentifier biometricIdentifier;
+
+  /// Verifikasi biometrik perangkat; dapat diganti pada pengujian.
+  final BiometricService? biometricService;
 
   @override
   State<PatientSearchPage> createState() => _PatientSearchPageState();
@@ -49,6 +56,8 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
   String? _birthDateError;
   List<User>? _results;
   Object? _error;
+  late final BiometricService _biometricService =
+      widget.biometricService ?? LocalAuthBiometricService();
 
   @override
   void didChangeDependencies() {
@@ -203,6 +212,7 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
     final selected = await showDialog<User>(
       context: context,
       builder: (context) => BiometricIdentificationDialog(
+        biometricService: _biometricService,
         onIdentify: () => widget.biometricIdentifier.identifyMappedDemoPatient(
           controller.database,
         ),

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import '../../app/localization/l10n.dart';
 import '../../app/providers/active_account_scope.dart';
 import '../../app/providers/locale_scope.dart';
+import '../../core/biometric/biometric_service.dart';
+import '../../core/biometric/local_auth_biometric_service.dart';
 import '../../core/widgets/state_views.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/medical_record.dart';
@@ -17,10 +19,10 @@ import 'widgets/biodata_card.dart';
 import 'widgets/demo_reset_dialog.dart';
 import 'widgets/fingerprint_simulation_dialog.dart';
 import 'widgets/history_summary_card.dart';
-import 'widgets/language_selector_card.dart';
 import 'widgets/profile_header.dart';
 import 'widgets/qr_demo_dialog.dart';
 import 'widgets/role_switcher_dialog.dart';
+import '../settings/settings_page.dart';
 
 /// Profil gaya sosial untuk akun aktif: cover/avatar lokal, biodata, badge
 /// role, ringkasan riwayat, QR demo aman, simulasi sidik jari, dan Switch Role
@@ -30,6 +32,7 @@ class ProfilePage extends StatefulWidget {
     super.key,
     this.onOpenHistory,
     this.showRoleSwitcher = kDebugMode,
+    this.biometricService,
   });
 
   /// Aksi cepat menuju tab Istoria. Opsional agar halaman tetap dapat diuji
@@ -38,6 +41,9 @@ class ProfilePage extends StatefulWidget {
 
   /// Switch Role hanya terlihat pada build debug/demo.
   final bool showRoleSwitcher;
+
+  /// Verifikasi biometrik perangkat; dapat diganti pada pengujian.
+  final BiometricService? biometricService;
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -49,6 +55,8 @@ class _ProfilePageState extends State<ProfilePage> {
   Object? _historyError;
   bool _historyLoading = false;
   bool _resettingDemo = false;
+  late final BiometricService _biometricService =
+      widget.biometricService ?? LocalAuthBiometricService();
 
   @override
   void didChangeDependencies() {
@@ -143,9 +151,16 @@ class _ProfilePageState extends State<ProfilePage> {
     return showDialog<void>(
       context: context,
       builder: (context) => FingerprintSimulationDialog(
+        biometricService: _biometricService,
         onSimulate: () => _simulateFingerprint(controller, user),
       ),
     );
+  }
+
+  Future<void> _openSettings(BuildContext context) {
+    return Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const SettingsPage()));
   }
 
   Future<void> _openDemoReset(ActiveAccountController controller) async {
@@ -283,10 +298,14 @@ class _ProfilePageState extends State<ProfilePage> {
                 icon: const Icon(Icons.fingerprint),
                 label: Text(l10n.profileFingerprintButton),
               ),
+              FilledButton.tonalIcon(
+                key: const ValueKey<String>('profile-settings-button'),
+                onPressed: () => _openSettings(context),
+                icon: const Icon(Icons.settings_outlined),
+                label: Text(l10n.settingsTitle),
+              ),
             ],
           ),
-          const SizedBox(height: 16),
-          const LanguageSelectorCard(),
           const SizedBox(height: 16),
           HistorySummaryCard(
             isLoading: _historyLoading,

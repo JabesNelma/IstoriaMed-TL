@@ -96,6 +96,18 @@ void main() {
     );
     await settle(tester);
 
+    final settingsButton = find.byKey(
+      const ValueKey<String>('profile-settings-button'),
+    );
+    await tester.ensureVisible(settingsButton);
+    await tester.pumpAndSettle();
+    await tester.tap(settingsButton);
+    await settle(tester);
+    expect(
+      find.byKey(const ValueKey<String>('settings-language-card')),
+      findsOneWidget,
+    );
+
     final languageOption = find.byKey(
       const ValueKey<String>('language-option-id'),
     );
@@ -105,6 +117,8 @@ void main() {
     await settle(tester);
 
     expect(locale.locale, const Locale('id'));
+    await tester.tap(find.byType(BackButton));
+    await settle(tester);
     expect(
       find.descendant(
         of: find.byType(NavigationBar),

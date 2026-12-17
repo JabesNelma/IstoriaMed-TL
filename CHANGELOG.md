@@ -4,6 +4,46 @@ Semua perubahan penting pada IstoriaMed-TL dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 versi mengikuti Semantic Versioning.
 
+## [0.1.2] - 2026-12-17
+
+### Changed
+- Form pendaftaran pasien tidak lagi memiliki input tahun lahir terpisah.
+  Tanggal lahir wajib diisi dan `birth_year` diturunkan otomatis dari
+  `birth_date` saat disimpan agar tetap kompatibel dengan schema/repository
+  lama. Teks ARB dan validasi disesuaikan; alur tanpa telepon serta peringatan
+  duplikasi tetap berjalan.
+- Pemilih bahasa (Tetum/Português/Indonesia) dipindahkan dari kartu di Profil
+  ke halaman Pengaturan (`SettingsPage`) yang dibuka melalui tombol gerigi di
+  Profil. Perubahan locale tetap instan dan tersimpan di `app_settings`.
+- Sidik jari pada Profil dan flow identifikasi pasien kini memicu verifikasi
+  biometrik nyata perangkat Android melalui `local_auth` (`biometricOnly`) dan
+  `LocalAuthBiometricService`. Jika berhasil, pasien demo dipilih melalui token
+  dummy. Kegagalan/pembatalan/perangkat tidak mendukung menampilkan pesan
+  jelas dan fallback simulasi berlabel SIMULASI tetap tersedia. Tidak ada
+  citra/template biometrik yang disimpan.
+- Konfigurasi Android: permission `USE_BIOMETRIC` dan `USE_FINGERPRINT`,
+  `MainActivity` memakai `FlutterFragmentActivity`, tema `Theme.AppCompat`.
+- `pubspec.yaml`: menambahkan `local_auth: ^3.0.4` dan versi aplikasi
+  `0.1.2+22`.
+
+### Added
+- Abstraksi `BiometricService`/`BiometricAuthResult` agar dapat di-mock pada
+  test.
+- Halaman Pengaturan dan key ARB `settingsTitle`/`settingsSubtitle` beserta
+  teks biometrik baru untuk Tetum, Português, dan Indonesia.
+- Test `test/widget/settings_page_test.dart`,
+  `test/widget/biometric_flow_test.dart`, dan
+  `test/helpers/fake_biometric_service.dart`, serta pembaruan test validasi,
+  pendaftaran, lokalisasi, aksesibilitas, profil, dan penjaga manifest.
+- Dokumentasi `docs/releases/v0.1.2.md`.
+
+### Validasi
+- `dart format .`: bersih.
+- `flutter analyze`: `No issues found!`.
+- `flutter test`: 253 test lulus (unit, widget, dan integration).
+- `flutter build apk --debug`: berhasil menghasilkan
+  `build/app/outputs/flutter-apk/app-debug.apk`.
+
 ## [0.1.1] - 2026-12-17
 
 ### Added

@@ -31,7 +31,7 @@ class LanguageSelectorCard extends StatelessWidget {
     }
 
     return Card(
-      key: const ValueKey<String>('profile-language-card'),
+      key: const ValueKey<String>('settings-language-card'),
       margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),

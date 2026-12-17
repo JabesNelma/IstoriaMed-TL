@@ -11,10 +11,13 @@ import 'package:istoriamed_tl/data/models/enums.dart';
 import 'package:istoriamed_tl/data/models/user.dart';
 import 'package:istoriamed_tl/data/providers/active_account_controller.dart';
 import 'package:istoriamed_tl/data/repositories/user_repository.dart';
+import 'package:istoriamed_tl/core/biometric/biometric_service.dart';
 import 'package:istoriamed_tl/features/examination/patient_examination_page.dart';
 import 'package:istoriamed_tl/features/patient_search/patient_search_page.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+import '../helpers/fake_biometric_service.dart';
 
 void main() {
   sqfliteFfiInit();
@@ -80,7 +83,10 @@ void main() {
     await waitForDb(tester);
   }
 
-  Future<void> pumpSearchPage(WidgetTester tester) async {
+  Future<void> pumpSearchPage(
+    WidgetTester tester, {
+    BiometricService? biometricService,
+  }) async {
     await tester.pumpWidget(
       ActiveAccountScope(
         controller: controller,
@@ -89,7 +95,11 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           locale: const Locale('id'),
           theme: AppTheme.light,
-          home: const PatientSearchPage(),
+          home: PatientSearchPage(
+            biometricService:
+                biometricService ??
+                FakeBiometricService(BiometricAuthResult.authenticated),
+          ),
         ),
       ),
     );
@@ -247,7 +257,7 @@ void main() {
   );
 
   testWidgets(
-    'simulasi sidik jari berlabel SIMULASI memilih pasien demo terpeta',
+    'sidik jari nyata memilih pasien demo terpeta dan fallback SIMULASI ada',
     (tester) async {
       await controller.switchToRole(UserRole.doctor);
       await pumpSearchPage(tester);
@@ -282,7 +292,7 @@ void main() {
       expect(find.textContaining('SIMULASI'), findsWidgets);
 
       await tester.tap(
-        find.byKey(const ValueKey<String>('biometric-simulation-start')),
+        find.byKey(const ValueKey<String>('biometric-authenticate')),
       );
       await waitForDb(tester);
 

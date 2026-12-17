@@ -48,9 +48,15 @@
   "allergyPanelSemantics": "{heading}: {value}. {caption}",
   "@allergyPanelSemantics": {
     "placeholders": {
-      "heading": { "type": "String" },
-      "value": { "type": "String" },
-      "caption": { "type": "String" }
+      "heading": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "caption": {
+        "type": "String"
+      }
     }
   },
   "medScheduleTitle": "Jadwal Obat Hari Ini",
@@ -67,7 +73,13 @@
   "istoriaEmptyMessage": "Pemeriksaan yang tercatat untuk akun ini akan muncul di sini dari yang terbaru ke yang terlama.",
   "istoriaSelfTitle": "Istoria Pribadi",
   "istoriaCount": "{count} pemeriksaan • terbaru ke terlama",
-  "@istoriaCount": { "placeholders": { "count": { "type": "int" } } },
+  "@istoriaCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "istoriaActiveOnly": "Hanya pemeriksaan milik akun aktif yang ditampilkan.",
   "istoriaDetailTitle": "Detail Pemeriksaan",
   "istoriaRecordCardTitle": "Catatan Pemeriksaan",
@@ -87,26 +99,78 @@
   "medicationsTitle": "Obat / Resep",
   "istoriaReadOnlyNote": "Catatan pemeriksaan bersifat read-only. Metadata pemeriksa dan isi SOAP tidak dapat diubah atau dihapus dari layar ini.",
   "prescriptionDosage": "Dosis/aturan pakai: {dosage}",
-  "@prescriptionDosage": { "placeholders": { "dosage": { "type": "String" } } },
+  "@prescriptionDosage": {
+    "placeholders": {
+      "dosage": {
+        "type": "String"
+      }
+    }
+  },
   "prescriptionFrequency": "Frekuensi: {frequency}",
-  "@prescriptionFrequency": { "placeholders": { "frequency": { "type": "String" } } },
+  "@prescriptionFrequency": {
+    "placeholders": {
+      "frequency": {
+        "type": "String"
+      }
+    }
+  },
   "prescriptionDuration": "Durasi: {duration}",
-  "@prescriptionDuration": { "placeholders": { "duration": { "type": "String" } } },
+  "@prescriptionDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "prescriptionReminderTimes": "Waktu pengingat: {times}",
-  "@prescriptionReminderTimes": { "placeholders": { "times": { "type": "String" } } },
+  "@prescriptionReminderTimes": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
   "frequencyPerDay": "{count} kali per hari",
-  "@frequencyPerDay": { "placeholders": { "count": { "type": "int" } } },
+  "@frequencyPerDay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "durationDays": "{count} hari",
-  "@durationDays": { "placeholders": { "count": { "type": "int" } } },
+  "@durationDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "istoriaDiagnosisLine": "Diagnosis: {diagnosis}",
-  "@istoriaDiagnosisLine": { "placeholders": { "diagnosis": { "type": "String" } } },
+  "@istoriaDiagnosisLine": {
+    "placeholders": {
+      "diagnosis": {
+        "type": "String"
+      }
+    }
+  },
   "istoriaMedicationLine": "Obat: {medications}",
-  "@istoriaMedicationLine": { "placeholders": { "medications": { "type": "String" } } },
+  "@istoriaMedicationLine": {
+    "placeholders": {
+      "medications": {
+        "type": "String"
+      }
+    }
+  },
   "istoriaExaminerLine": "Pemeriksa: {name} ({role})",
   "@istoriaExaminerLine": {
     "placeholders": {
-      "name": { "type": "String" },
-      "role": { "type": "String" }
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
     }
   },
   "openExamDetailSemantics": "Buka detail pemeriksaan",
@@ -120,8 +184,12 @@
   "notificationsSummary": "{pending} belum selesai • {completed} selesai",
   "@notificationsSummary": {
     "placeholders": {
-      "pending": { "type": "int" },
-      "completed": { "type": "int" }
+      "pending": {
+        "type": "int"
+      },
+      "completed": {
+        "type": "int"
+      }
     }
   },
   "notificationsInAppNotice": "Pengingat dalam aplikasi, bukan push notification. Pengingat yang sudah lewat tidak ditandai selesai otomatis.",
@@ -130,24 +198,42 @@
   "notificationStatusCompleted": "Selesai",
   "notificationStatusPending": "Belum selesai",
   "notificationCompletedAt": "Selesai pada {value}",
-  "@notificationCompletedAt": { "placeholders": { "value": { "type": "String" } } },
+  "@notificationCompletedAt": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "markTaken": "Sudah Diminum",
   "markTakenSuccess": "Pengingat obat ditandai sudah diminum.",
   "markTakenError": "Gagal memperbarui status pengingat. Silakan coba lagi.",
   "profileTitle": "Profil",
   "profileNotLoadedMessage": "Akun aktif belum dimuat. Jalankan aplikasi dari main agar profil demo dapat ditampilkan.",
   "profileQrButton": "QR Code",
-  "profileFingerprintButton": "Simulasi Sidik Jari",
+  "profileFingerprintButton": "Sidik Jari",
   "profileRoleSummaryPatient": "Fitur pasien: profil, istoria pribadi, dan notifikasi.",
   "profileRoleSummaryDoctor": "Tenaga medis: fitur pasien + pemeriksaan, SOAP, dan resep.",
   "profileRoleSummaryNurse": "Tenaga medis: fitur pasien + pemeriksaan dengan S/O.",
   "profileRoleSummaryMidwife": "Tenaga medis: fitur pasien + pemeriksaan dengan S/O.",
   "profileRoleSwitcherTitle": "Switch Role (SIMULASI)",
   "profileRoleSwitcherNotice": "Hanya tersedia pada build debug/demo. Role aktif saat ini: {role}.",
-  "@profileRoleSwitcherNotice": { "placeholders": { "role": { "type": "String" } } },
+  "@profileRoleSwitcherNotice": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
   "profileRoleSwitcherButton": "Ganti Akun Demo",
   "roleSwitchSuccess": "Akun demo aktif: {role}",
-  "@roleSwitchSuccess": { "placeholders": { "role": { "type": "String" } } },
+  "@roleSwitchSuccess": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
   "roleSwitchError": "Gagal mengganti akun demo. Silakan coba lagi.",
   "profileDemoResetTitle": "Reset Data Demo (SIMULASI)",
   "profileDemoResetNotice": "Hanya tersedia pada build debug/demo. Seluruh data lokal akan diganti dengan data seed fiktif.",
@@ -163,19 +249,37 @@
   "profileHistoryError": "Ringkasan riwayat gagal dimuat.",
   "profileHistoryEmpty": "Belum ada riwayat pemeriksaan untuk akun ini.",
   "profileHistoryCount": "{count} pemeriksaan tersimpan",
-  "@profileHistoryCount": { "placeholders": { "count": { "type": "int" } } },
+  "@profileHistoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "profileHistoryLast": "Terakhir: {dateTime}",
-  "@profileHistoryLast": { "placeholders": { "dateTime": { "type": "String" } } },
+  "@profileHistoryLast": {
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
   "profileViewIstoria": "Lihat Istoria",
   "profileCoverSemantics": "Gambar sampul profil placeholder lokal",
   "profileAvatarSemantics": "Foto profil placeholder lokal",
   "roleBadgeSemantics": "Badge role {role}",
-  "@roleBadgeSemantics": { "placeholders": { "role": { "type": "String" } } },
+  "@roleBadgeSemantics": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
   "qrDialogTitle": "QR Identitas",
   "qrDialogNote": "Hanya berisi identifier demo acak non-sensitif. Tidak memuat nama, tanggal lahir, alergi, diagnosis, atau data kesehatan lain.",
   "qrSemantics": "QR identifier demo non-sensitif",
-  "fingerprintDialogTitle": "Sidik Jari",
-  "fingerprintSimulationNote": "SIMULASI — tidak ada sidik jari asli yang dipindai atau disimpan. Hasil hanya pencocokan terhadap pasien demo.",
+  "fingerprintDialogTitle": "Verifikasi Sidik Jari",
+  "fingerprintSimulationNote": "Gunakan sensor sidik jari perangkat. Gambar/template biometrik tidak disimpan; hanya token dummy yang dipetakan ke pasien demo. Fallback simulasi tersedia berlabel SIMULASI.",
   "runningSimulation": "Menjalankan simulasi...",
   "runSimulation": "Jalankan Simulasi",
   "simulationFailed": "Simulasi gagal dijalankan. Silakan coba lagi.",
@@ -195,13 +299,21 @@
   "roleSelectionOptionSemantics": "{role}: {summary}",
   "@roleSelectionOptionSemantics": {
     "placeholders": {
-      "role": { "type": "String" },
-      "summary": { "type": "String" }
+      "role": {
+        "type": "String"
+      },
+      "summary": {
+        "type": "String"
+      }
     }
   },
   "roleSelectionSelectedSemantics": "Role {role} dipilih",
   "@roleSelectionSelectedSemantics": {
-    "placeholders": { "role": { "type": "String" } }
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
   },
   "biodataTitle": "Biodata",
   "biodataFullName": "Nama lengkap",
@@ -216,12 +328,12 @@
   "examinationTitle": "Pemeriksaan Pasien",
   "examinationDeniedMessage": "Pemeriksaan pasien hanya tersedia untuk dokter, perawat, dan bidan.",
   "patientSearchDeniedMessage": "Flow pemeriksaan pasien hanya tersedia untuk dokter, perawat, dan bidan.",
-  "simulatedBiometricTitle": "Identifikasi sidik jari (SIMULASI)",
-  "simulatedBiometricNote": "SIMULASI — tidak ada sidik jari asli yang dipindai atau disimpan. Simulasi hanya memilih pasien demo yang telah dipetakan.",
-  "biometricDialogTitle": "Sidik Jari SIMULASI",
-  "biometricRunButton": "Jalankan Simulasi Sidik Jari",
-  "biometricSelectedTitle": "Pasien demo terpilih (SIMULASI):",
-  "biometricNoMapped": "Tidak ada pasien demo yang dipetakan untuk simulasi ini.",
+  "simulatedBiometricTitle": "Identifikasi Sidik Jari",
+  "simulatedBiometricNote": "Gunakan sensor sidik jari perangkat. Jika tidak tersedia, fallback SIMULASI tetap memilih pasien demo yang telah dipetakan. Gambar/template biometrik tidak disimpan.",
+  "biometricDialogTitle": "Verifikasi Sidik Jari",
+  "biometricRunButton": "Jalankan Simulasi (SIMULASI)",
+  "biometricSelectedTitle": "Pasien demo terpilih:",
+  "biometricNoMapped": "Tidak ada pasien demo yang dipetakan untuk token ini.",
   "openExamination": "Buka Pemeriksaan",
   "patientSearchIntro": "Cari pasien berdasarkan nama parsial, tahun lahir, atau tanggal lahir. Data hanya berasal dari database lokal perangkat.",
   "patientSearchNameLabel": "Nama pasien",
@@ -236,19 +348,49 @@
   "patientSearchError": "Pencarian pasien gagal diakses dari database lokal.",
   "patientSearchEmpty": "Tidak ada pasien yang cocok dengan pencarian atau filter.",
   "patientSearchCount": "{count} pasien ditemukan",
-  "@patientSearchCount": { "placeholders": { "count": { "type": "int" } } },
+  "@patientSearchCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "patientSearchAmbiguous": "Beberapa pasien cocok. Pilih salah satu hasil secara eksplisit agar pasien yang diperiksa tidak ambigu.",
   "patientResultBirth": "Lahir: {date}",
-  "@patientResultBirth": { "placeholders": { "date": { "type": "String" } } },
+  "@patientResultBirth": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "patientResultGender": "Jenis kelamin: {gender}",
-  "@patientResultGender": { "placeholders": { "gender": { "type": "String" } } },
+  "@patientResultGender": {
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      }
+    }
+  },
   "patientResultId": "ID: {id}",
-  "@patientResultId": { "placeholders": { "id": { "type": "String" } } },
+  "@patientResultId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "newPatientRegistered": "Pasien baru berhasil didaftarkan: {name}",
-  "@newPatientRegistered": { "placeholders": { "name": { "type": "String" } } },
+  "@newPatientRegistered": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "registrationTitle": "Daftarkan Pasien Baru",
   "registrationDeniedMessage": "Pendaftaran pasien baru hanya tersedia untuk dokter, perawat, dan bidan.",
-  "registrationIntro": "Daftarkan pasien baru. Nama lengkap serta tanggal lahir atau tahun lahir wajib diisi. Nomor telepon opsional sehingga pasien tanpa telepon tetap dapat didaftarkan.",
+  "registrationIntro": "Daftarkan pasien baru. Nama lengkap dan tanggal lahir wajib diisi. Nomor telepon opsional sehingga pasien tanpa telepon tetap dapat didaftarkan.",
   "registrationNameLabel": "Nama lengkap *",
   "registrationNameHint": "Nama pasien",
   "registrationGenderLabel": "Jenis kelamin (opsional)",
@@ -264,22 +406,38 @@
   "registrationSaving": "Menyimpan…",
   "registrationSavedTitle": "Pasien berhasil didaftarkan",
   "registrationDuplicateTitle": "Kemungkinan duplikasi pasien",
-  "registrationDuplicateMessage": "Pasien dengan nama dan tanggal/tahun lahir yang sama sudah tercatat. Periksa kembali untuk menghindari duplikasi. Data tidak digabung otomatis.",
+  "registrationDuplicateMessage": "Pasien dengan nama dan tanggal lahir yang sama sudah tercatat. Periksa kembali untuk menghindari duplikasi. Data tidak digabung otomatis.",
   "registrationDuplicateContinue": "Tetap Simpan",
   "registrationDone": "Selesai",
   "registrationSubmitError": "Pasien gagal disimpan ke database lokal. Periksa data lalu coba lagi.",
   "registrationRoleLine": "Role: {role}",
-  "@registrationRoleLine": { "placeholders": { "role": { "type": "String" } } },
+  "@registrationRoleLine": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
   "registrationPhoneLine": "Telepon: {phone}",
-  "@registrationPhoneLine": { "placeholders": { "phone": { "type": "String" } } },
+  "@registrationPhoneLine": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
   "registrationSavedLocal": "Data tersimpan di database lokal perangkat.",
   "examinationPatientCardTitle": "Pasien yang diperiksa",
   "examinationSessionTitle": "Sesi pemeriksaan",
   "examinationActiveAccount": "Akun aktif: {name} ({id})",
   "@examinationActiveAccount": {
     "placeholders": {
-      "name": { "type": "String" },
-      "id": { "type": "String" }
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      }
     }
   },
   "examinationSessionNote": "Pasien yang diperiksa dipilih terpisah dan tidak mengubah akun aktif. Tab pribadi tetap menampilkan data akun aktif.",
@@ -294,18 +452,40 @@
   "preExamHistoryEmpty": "Belum ada riwayat pemeriksaan sebelumnya untuk pasien ini.",
   "preExamSummaryLoadError": "Ringkasan riwayat gagal dimuat dari database lokal.",
   "preExamLastExaminer": "Terakhir: {date}",
-  "@preExamLastExaminer": { "placeholders": { "date": { "type": "String" } } },
+  "@preExamLastExaminer": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "preExamHistoryComplaint": "Keluhan: {value}",
-  "@preExamHistoryComplaint": { "placeholders": { "value": { "type": "String" } } },
+  "@preExamHistoryComplaint": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "preExamHistoryExaminer": "Pemeriksa: {name} ({role})",
   "@preExamHistoryExaminer": {
     "placeholders": {
-      "name": { "type": "String" },
-      "role": { "type": "String" }
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
     }
   },
   "preExamAllergySemantics": "Peringatan alergi: {text}",
-  "@preExamAllergySemantics": { "placeholders": { "text": { "type": "String" } } },
+  "@preExamAllergySemantics": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
   "soapSectionTitle": "Form SOAP",
   "soapStageTitle": "Tahap 2: Subjective, Objective, Assessment & Plan",
   "soapStageNote": "Isi keluhan utama dan tanda vital. Diagnosis, resep, dan tanggal kontrol hanya dapat diisi oleh dokter. Periksa kembali sebelum menyimpan pemeriksaan.",
@@ -371,11 +551,21 @@
   "soapExtremeWarning": "{field} ({value} {unit}) di luar rentang wajar {min}–{max} {unit}.",
   "@soapExtremeWarning": {
     "placeholders": {
-      "field": { "type": "String" },
-      "value": { "type": "String" },
-      "unit": { "type": "String" },
-      "min": { "type": "String" },
-      "max": { "type": "String" }
+      "field": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
     }
   },
   "soapSummaryComplaint": "Keluhan utama",
@@ -387,21 +577,27 @@
   "soapPrescriptionSummary": "{medicine} ({dosage}, {frequency}x/hari, {duration} hari)",
   "@soapPrescriptionSummary": {
     "placeholders": {
-      "medicine": { "type": "String" },
-      "dosage": { "type": "String" },
-      "frequency": { "type": "int" },
-      "duration": { "type": "int" }
+      "medicine": {
+        "type": "String"
+      },
+      "dosage": {
+        "type": "String"
+      },
+      "frequency": {
+        "type": "int"
+      },
+      "duration": {
+        "type": "int"
+      }
     }
   },
   "validationNameRequired": "Nama lengkap wajib diisi",
-  "validationBirthGroup": "Isi tanggal lahir atau tahun lahir",
+  "validationBirthGroup": "Tanggal lahir wajib diisi",
   "validationBirthInvalid": "Tanggal lahir tidak valid",
   "validationBirthFuture": "Tanggal lahir tidak boleh di masa depan",
   "validationDateFormat": "Format tanggal harus YYYY-MM-DD",
   "validationYearFormat": "Tahun lahir harus 4 digit (1900–2200)",
   "validationYearRange": "Tahun lahir harus di antara 1900 dan 2200",
-  "validationYearFuture": "Tahun lahir tidak boleh di masa depan",
-  "validationYearMismatch": "Tahun lahir tidak sesuai dengan tanggal lahir",
   "validationDateControlInvalid": "Tanggal kontrol tidak valid",
   "validationDateControlPast": "Tanggal kontrol tidak boleh lebih awal dari tanggal pemeriksaan",
   "validationDateFormatCheckup": "Format tanggal harus YYYY-MM-DD (cth: 2026-12-31)",
@@ -426,12 +622,33 @@
   "unsavedChangesDiscard": "Keluar tanpa menyimpan",
   "patientResultOpenSemantics": "Buka pemeriksaan untuk {name}",
   "@patientResultOpenSemantics": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "notificationCompleteSemantics": "Tandai {title} sudah diminum",
   "@notificationCompleteSemantics": {
-    "placeholders": { "title": { "type": "String" } }
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   },
   "loadingPatientSearch": "Mencari pasien...",
-  "loadingPreExamSummary": "Memuat ringkasan pra-pemeriksaan..."
+  "loadingPreExamSummary": "Memuat ringkasan pra-pemeriksaan...",
+  "settingsTitle": "Pengaturan",
+  "settingsSubtitle": "Atur preferensi aplikasi lokal. Perubahan bahasa langsung berlaku.",
+  "biometricPromptReason": "Autentikasi untuk mengidentifikasi pasien demo",
+  "biometricRealNote": "Gunakan sensor sidik jari perangkat. Gambar/template biometrik tidak disimpan; hanya token dummy yang dipetakan ke pasien demo. Fallback simulasi tersedia berlabel SIMULASI.",
+  "biometricVerifyButton": "Verifikasi Sidik Jari",
+  "biometricVerifying": "Memverifikasi sidik jari...",
+  "biometricAuthFailed": "Verifikasi sidik jari gagal. Coba lagi atau gunakan simulasi.",
+  "biometricAuthCancelled": "Verifikasi sidik jari dibatalkan.",
+  "biometricAuthUnavailable": "Perangkat ini tidak mendukung biometrik atau plugin tidak tersedia.",
+  "biometricAuthNotEnrolled": "Belum ada sidik jari terdaftar di perangkat.",
+  "biometricAuthLockedOut": "Biometrik terkunci sementara karena terlalu banyak percobaan. Coba lagi nanti.",
+  "biometricAuthError": "Terjadi kesalahan verifikasi biometrik. Coba lagi atau gunakan simulasi.",
+  "biometricFallbackHint": "Jika perangkat/emulator tidak mendukung sidik jari, gunakan simulasi berlabel SIMULASI."
 }

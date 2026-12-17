@@ -373,7 +373,7 @@ class AppLocalizationsTet extends AppLocalizations {
   String get profileQrButton => 'QR Code';
 
   @override
-  String get profileFingerprintButton => 'Simulasaun Impressaun Fuan';
+  String get profileFingerprintButton => 'Impressaun Fuan';
 
   @override
   String get profileRoleSummaryPatient =>
@@ -487,11 +487,11 @@ class AppLocalizationsTet extends AppLocalizations {
   String get qrSemantics => 'QR identifier demo la-sensítivu';
 
   @override
-  String get fingerprintDialogTitle => 'Impressaun Fuan';
+  String get fingerprintDialogTitle => 'Verifikasaun Impressaun Fuan';
 
   @override
   String get fingerprintSimulationNote =>
-      'SIMULASAUN — la iha impressaun fuan reál ne\'ebé scan ka rai. Rezultadu só kompara ho paziente demo.';
+      'Uza sensor impressaun fuan aparelhu. Imajen/template biometriku la rai; só token dummy ne\'ebé mapa ba paziente demo. Fallback simulasaun disponível ho label SIMULASAUN.';
 
   @override
   String get runningSimulation => 'Halao simulasaun...';
@@ -598,25 +598,24 @@ class AppLocalizationsTet extends AppLocalizations {
       'Flow pemeriksaan paziente só disponível ba doutór, enfermeiru, no parteira.';
 
   @override
-  String get simulatedBiometricTitle =>
-      'Identifikasaun impressaun fuan (SIMULASAUN)';
+  String get simulatedBiometricTitle => 'Identifikasaun Impressaun Fuan';
 
   @override
   String get simulatedBiometricNote =>
-      'SIMULASAUN — la iha impressaun fuan reál ne\'ebé scan ka rai. Simulasaun só hili paziente demo ne\'ebé iha mapa.';
+      'Uza sensor impressaun fuan aparelhu. Se la disponível, fallback SIMULASAUN sei hili paziente demo ne\'ebé mapa. Imajen/template biometriku la rai.';
 
   @override
-  String get biometricDialogTitle => 'Impressaun Fuan SIMULASAUN';
+  String get biometricDialogTitle => 'Verifikasaun Impressaun Fuan';
 
   @override
-  String get biometricRunButton => 'Halao Simulasaun Impressaun Fuan';
+  String get biometricRunButton => 'Halao Simulasaun (SIMULASAUN)';
 
   @override
-  String get biometricSelectedTitle => 'Paziente demo hili (SIMULASAUN):';
+  String get biometricSelectedTitle => 'Paziente demo hili:';
 
   @override
   String get biometricNoMapped =>
-      'Laiha paziente demo ne\'ebé iha mapa ba simulasaun ida ne\'e.';
+      'La iha paziente demo ne\'ebé mapa ba token ne\'e.';
 
   @override
   String get openExamination => 'Loke Pemeriksaan';
@@ -698,7 +697,7 @@ class AppLocalizationsTet extends AppLocalizations {
 
   @override
   String get registrationIntro =>
-      'Rejista paziente foun. Naran kompletu no data moris ka tinan moris obrigatóriu. Númeru telefone opsionál atu paziente laiha telefone bele rejista.';
+      'Rejista paziente foun. Naran kompletu no data moris obrigatóriu. Númeru telefone opsionál atu paziente laiha telefone bele rejista.';
 
   @override
   String get registrationNameLabel => 'Naran kompletu *';
@@ -747,7 +746,7 @@ class AppLocalizationsTet extends AppLocalizations {
 
   @override
   String get registrationDuplicateMessage =>
-      'Paziente ho naran no data/tinan moris hanesan rejista ona. Verifika fali atu evita duplikasaun. Dadus la junta automatikamente.';
+      'Paziente ho naran no data moris hanesan rejista ona. Verifika fali atu evita duplikasaun. Dadus la junta automatikamente.';
 
   @override
   String get registrationDuplicateContinue => 'Rai Nafatin';
@@ -1080,7 +1079,7 @@ class AppLocalizationsTet extends AppLocalizations {
   String get validationNameRequired => 'Naran kompletu obrigatóriu';
 
   @override
-  String get validationBirthGroup => 'Hatama data moris ka tinan moris';
+  String get validationBirthGroup => 'Data moris obrigatóriu';
 
   @override
   String get validationBirthInvalid => 'Data moris la valida';
@@ -1096,13 +1095,6 @@ class AppLocalizationsTet extends AppLocalizations {
 
   @override
   String get validationYearRange => 'Tinan moris tenke iha 1900 no 2200';
-
-  @override
-  String get validationYearFuture => 'Tinan moris la bele iha futuru';
-
-  @override
-  String get validationYearMismatch =>
-      'Tinan moris la koresponde ho data moris';
 
   @override
   String get validationDateControlInvalid => 'Data konsulta la valida';
@@ -1190,4 +1182,51 @@ class AppLocalizationsTet extends AppLocalizations {
 
   @override
   String get loadingPreExamSummary => 'Karega sumáriu antes pemeriksaan...';
+
+  @override
+  String get settingsTitle => 'Konfigurasaun';
+
+  @override
+  String get settingsSubtitle =>
+      'Atur preferénsia aplikasaun lokál. Mudansa lian aplika kedas.';
+
+  @override
+  String get biometricPromptReason => 'Autentika atu identifika pasiente demo';
+
+  @override
+  String get biometricRealNote =>
+      'Uza sensor impressaun fuan aparelhu. Imajen/template biometriku la rai; só token dummy ne\'ebé mapa ba paziente demo. Fallback simulasaun disponível ho label SIMULASAUN.';
+
+  @override
+  String get biometricVerifyButton => 'Verifika Impressaun Fuan';
+
+  @override
+  String get biometricVerifying => 'Verifika impressaun fuan...';
+
+  @override
+  String get biometricAuthFailed =>
+      'Verifikasaun impressaun fuan falla. Koko fali ka uza simulasaun.';
+
+  @override
+  String get biometricAuthCancelled => 'Verifikasaun impressaun fuan kancela.';
+
+  @override
+  String get biometricAuthUnavailable =>
+      'Aparelhu ne\'e la suporta biometriku ka plugin la disponível.';
+
+  @override
+  String get biometricAuthNotEnrolled =>
+      'Seidauk iha impressaun fuan rejistadu iha aparelhu.';
+
+  @override
+  String get biometricAuthLockedOut =>
+      'Biometriku tama tempu naruk tanba tentativa barak. Koko fali depois.';
+
+  @override
+  String get biometricAuthError =>
+      'Erru iha verifikasaun biometriku. Koko fali ka uza simulasaun.';
+
+  @override
+  String get biometricFallbackHint =>
+      'Se aparelhu/emulator la suporta impressaun fuan, uza simulasaun ho label SIMULASAUN.';
 }

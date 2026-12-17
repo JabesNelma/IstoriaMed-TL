@@ -12,10 +12,13 @@ import 'package:istoriamed_tl/data/database/app_database.dart';
 import 'package:istoriamed_tl/data/database/seed/demo_seed_data.dart';
 import 'package:istoriamed_tl/data/models/enums.dart';
 import 'package:istoriamed_tl/data/providers/active_account_controller.dart';
+import 'package:istoriamed_tl/core/biometric/biometric_service.dart';
 import 'package:istoriamed_tl/features/profile/profile_page.dart';
 import 'package:path/path.dart' as p;
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+import '../helpers/fake_biometric_service.dart';
 
 void main() {
   sqfliteFfiInit();
@@ -51,6 +54,7 @@ void main() {
     bool showRoleSwitcher = true,
     VoidCallback? onOpenHistory,
     ThemeData? theme,
+    BiometricService? biometricService,
   }) async {
     await tester.pumpWidget(
       ActiveAccountScope(
@@ -64,6 +68,9 @@ void main() {
             body: ProfilePage(
               showRoleSwitcher: showRoleSwitcher,
               onOpenHistory: onOpenHistory,
+              biometricService:
+                  biometricService ??
+                  FakeBiometricService(BiometricAuthResult.authenticated),
             ),
           ),
         ),
@@ -104,8 +111,13 @@ void main() {
     expect(find.text('Bidan'), findsNothing);
     expect(find.bySemanticsLabel('Badge role Dokter'), findsNothing);
     expect(find.text('QR Code'), findsOneWidget);
-    expect(find.text('Simulasi Sidik Jari'), findsOneWidget);
+    expect(find.text('Sidik Jari'), findsOneWidget);
+    expect(find.text('Pengaturan'), findsOneWidget);
     expect(find.text('Switch Role (SIMULASI)'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('profile-language-card')),
+      findsNothing,
+    );
 
     final historyButton = find.text('Lihat Istoria');
     await tester.ensureVisible(historyButton);
@@ -125,7 +137,17 @@ void main() {
       findsNothing,
     );
     expect(find.text('QR Code'), findsOneWidget);
-    expect(find.text('Simulasi Sidik Jari'), findsOneWidget);
+    expect(find.text('Sidik Jari'), findsOneWidget);
+    expect(find.text('Pengaturan'), findsOneWidget);
+  });
+
+  testWidgets('tombol Pengaturan membuka halaman Settings', (tester) async {
+    await pumpProfile(tester);
+
+    await tapKey(tester, 'profile-settings-button');
+
+    expect(find.byKey(const ValueKey<String>('settings-page')), findsOneWidget);
+    expect(find.text('Pengaturan'), findsWidgets);
   });
 
   testWidgets('switch role mengganti akun dummy dan badge role yang benar', (
@@ -188,25 +210,31 @@ void main() {
     expect(find.byType(QrImageView), findsNothing);
   });
 
-  testWidgets('simulasi sidik jari berlabel SIMULASI dan cocok pasien demo', (
-    tester,
-  ) async {
-    await pumpProfile(tester);
+  testWidgets('sidik jari nyata sukses memetakan pasien demo dan fallback '
+      'SIMULASI tersedia', (tester) async {
+    final service = FakeBiometricService(BiometricAuthResult.authenticated);
+    await pumpProfile(tester, biometricService: service);
 
     await tapKey(tester, 'profile-fingerprint-button');
     expect(find.textContaining('SIMULASI'), findsWidgets);
-    expect(find.textContaining('tidak ada sidik jari asli'), findsOneWidget);
 
-    await tester.tap(find.text('Jalankan Simulasi'));
+    await tester.tap(
+      find.byKey(const ValueKey<String>('fingerprint-authenticate')),
+    );
     await tester.pump();
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 50)),
     );
     await tester.pumpAndSettle();
 
+    expect(service.callCount, 1);
     expect(find.textContaining('Cocok dengan pasien demo'), findsOneWidget);
     expect(find.text('Maria da Costa Demo'), findsWidgets);
     expect(find.textContaining('Status: SIMULASI'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('fingerprint-simulation-start')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('profil dengan akun aktif tidak overflow di layar kecil', (

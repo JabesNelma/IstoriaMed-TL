@@ -48,9 +48,15 @@
   "allergyPanelSemantics": "{heading}: {value}. {caption}",
   "@allergyPanelSemantics": {
     "placeholders": {
-      "heading": { "type": "String" },
-      "value": { "type": "String" },
-      "caption": { "type": "String" }
+      "heading": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "caption": {
+        "type": "String"
+      }
     }
   },
   "medScheduleTitle": "Oráriu Ai-moruk Ohin",
@@ -67,7 +73,13 @@
   "istoriaEmptyMessage": "Pemeriksaan ne'ebé rejista ba konta ida ne'e sei mosu iha ne'e husi foun liu to'o tuan liu.",
   "istoriaSelfTitle": "Istória Pesoál",
   "istoriaCount": "{count} pemeriksaan • foun liu to'o tuan liu",
-  "@istoriaCount": { "placeholders": { "count": { "type": "int" } } },
+  "@istoriaCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "istoriaActiveOnly": "Só pemeriksaan husi konta ativa mak hatudu.",
   "istoriaDetailTitle": "Detalle Pemeriksaan",
   "istoriaRecordCardTitle": "Rejistu Pemeriksaan",
@@ -87,26 +99,78 @@
   "medicationsTitle": "Ai-moruk / Reseita",
   "istoriaReadOnlyNote": "Rejistu pemeriksaan lee de'it. Metadadu eksaminadór no konteúdu SOAP la bele troka ka hamoos husi ekrãn ida ne'e.",
   "prescriptionDosage": "Dose/regra uza: {dosage}",
-  "@prescriptionDosage": { "placeholders": { "dosage": { "type": "String" } } },
+  "@prescriptionDosage": {
+    "placeholders": {
+      "dosage": {
+        "type": "String"
+      }
+    }
+  },
   "prescriptionFrequency": "Frequénsia: {frequency}",
-  "@prescriptionFrequency": { "placeholders": { "frequency": { "type": "String" } } },
+  "@prescriptionFrequency": {
+    "placeholders": {
+      "frequency": {
+        "type": "String"
+      }
+    }
+  },
   "prescriptionDuration": "Durasaun: {duration}",
-  "@prescriptionDuration": { "placeholders": { "duration": { "type": "String" } } },
+  "@prescriptionDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "prescriptionReminderTimes": "Oras notifikasaun: {times}",
-  "@prescriptionReminderTimes": { "placeholders": { "times": { "type": "String" } } },
+  "@prescriptionReminderTimes": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
   "frequencyPerDay": "{count} dala iha loron ida",
-  "@frequencyPerDay": { "placeholders": { "count": { "type": "int" } } },
+  "@frequencyPerDay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "durationDays": "{count} loron",
-  "@durationDays": { "placeholders": { "count": { "type": "int" } } },
+  "@durationDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "istoriaDiagnosisLine": "Diagnóstiku: {diagnosis}",
-  "@istoriaDiagnosisLine": { "placeholders": { "diagnosis": { "type": "String" } } },
+  "@istoriaDiagnosisLine": {
+    "placeholders": {
+      "diagnosis": {
+        "type": "String"
+      }
+    }
+  },
   "istoriaMedicationLine": "Ai-moruk: {medications}",
-  "@istoriaMedicationLine": { "placeholders": { "medications": { "type": "String" } } },
+  "@istoriaMedicationLine": {
+    "placeholders": {
+      "medications": {
+        "type": "String"
+      }
+    }
+  },
   "istoriaExaminerLine": "Eksaminadór: {name} ({role})",
   "@istoriaExaminerLine": {
     "placeholders": {
-      "name": { "type": "String" },
-      "role": { "type": "String" }
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
     }
   },
   "openExamDetailSemantics": "Loke detalle pemeriksaan",
@@ -120,8 +184,12 @@
   "notificationsSummary": "{pending} seidauk hotu • {completed} hotu",
   "@notificationsSummary": {
     "placeholders": {
-      "pending": { "type": "int" },
-      "completed": { "type": "int" }
+      "pending": {
+        "type": "int"
+      },
+      "completed": {
+        "type": "int"
+      }
     }
   },
   "notificationsInAppNotice": "Notifikasaun iha aplikasaun, la'ós push notification. Notifikasaun ne'ebé liu ona la marka hotu automatikamente.",
@@ -130,24 +198,42 @@
   "notificationStatusCompleted": "Hotu",
   "notificationStatusPending": "Seidauk hotu",
   "notificationCompletedAt": "Hotu iha {value}",
-  "@notificationCompletedAt": { "placeholders": { "value": { "type": "String" } } },
+  "@notificationCompletedAt": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "markTaken": "Uza ona",
   "markTakenSuccess": "Notifikasaun ai-moruk marka ona uza.",
   "markTakenError": "Fui atu atualiza status notifikasaun. Koko fali.",
   "profileTitle": "Perfil",
   "profileNotLoadedMessage": "Konta ativa seidauk karega. Halao aplikasaun husi main atu hatudu perfil demo.",
   "profileQrButton": "QR Code",
-  "profileFingerprintButton": "Simulasaun Impressaun Fuan",
+  "profileFingerprintButton": "Impressaun Fuan",
   "profileRoleSummaryPatient": "Fitur paziente: perfil, istória pesoál, no notifikasaun.",
   "profileRoleSummaryDoctor": "Profesionál saúde: fitur paziente + pemeriksaan, SOAP, no reseita.",
   "profileRoleSummaryNurse": "Profesionál saúde: fitur paziente + pemeriksaan ho S/O.",
   "profileRoleSummaryMidwife": "Profesionál saúde: fitur paziente + pemeriksaan ho S/O.",
   "profileRoleSwitcherTitle": "Troka Role (SIMULASAUN)",
   "profileRoleSwitcherNotice": "Só iha build debug/demo. Role ativa agora: {role}.",
-  "@profileRoleSwitcherNotice": { "placeholders": { "role": { "type": "String" } } },
+  "@profileRoleSwitcherNotice": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
   "profileRoleSwitcherButton": "Troka Konta Demo",
   "roleSwitchSuccess": "Konta demo ativa: {role}",
-  "@roleSwitchSuccess": { "placeholders": { "role": { "type": "String" } } },
+  "@roleSwitchSuccess": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
   "roleSwitchError": "Fui troka konta demo. Koko fali.",
   "profileDemoResetTitle": "Reset Dadus Demo (SIMULASAUN)",
   "profileDemoResetNotice": "Só iha build debug/demo. Dadus lokál hotu sei troka ho dadus seed fiktu.",
@@ -163,19 +249,37 @@
   "profileHistoryError": "Sumáriu riwayat fui karega.",
   "profileHistoryEmpty": "Seidauk iha riwayat pemeriksaan ba konta ida ne'e.",
   "profileHistoryCount": "{count} pemeriksaan rejistu",
-  "@profileHistoryCount": { "placeholders": { "count": { "type": "int" } } },
+  "@profileHistoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "profileHistoryLast": "Ikliu: {dateTime}",
-  "@profileHistoryLast": { "placeholders": { "dateTime": { "type": "String" } } },
+  "@profileHistoryLast": {
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
   "profileViewIstoria": "Haree Istória",
   "profileCoverSemantics": "Imajen kapa perfil placeholder lokál",
   "profileAvatarSemantics": "Foto perfil placeholder lokál",
   "roleBadgeSemantics": "Badge role {role}",
-  "@roleBadgeSemantics": { "placeholders": { "role": { "type": "String" } } },
+  "@roleBadgeSemantics": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
   "qrDialogTitle": "QR Identidade",
   "qrDialogNote": "Só iha identifier demo random la-sensítivu. La'ós inklui naran, data moris, alérjia, diagnóstiku, ka dadus saúde seluk.",
   "qrSemantics": "QR identifier demo la-sensítivu",
-  "fingerprintDialogTitle": "Impressaun Fuan",
-  "fingerprintSimulationNote": "SIMULASAUN — la iha impressaun fuan reál ne'ebé scan ka rai. Rezultadu só kompara ho paziente demo.",
+  "fingerprintDialogTitle": "Verifikasaun Impressaun Fuan",
+  "fingerprintSimulationNote": "Uza sensor impressaun fuan aparelhu. Imajen/template biometriku la rai; só token dummy ne'ebé mapa ba paziente demo. Fallback simulasaun disponível ho label SIMULASAUN.",
   "runningSimulation": "Halao simulasaun...",
   "runSimulation": "Halao Simulasaun",
   "simulationFailed": "Simulasaun fui halao. Koko fali.",
@@ -195,13 +299,21 @@
   "roleSelectionOptionSemantics": "{role}: {summary}",
   "@roleSelectionOptionSemantics": {
     "placeholders": {
-      "role": { "type": "String" },
-      "summary": { "type": "String" }
+      "role": {
+        "type": "String"
+      },
+      "summary": {
+        "type": "String"
+      }
     }
   },
   "roleSelectionSelectedSemantics": "Role {role} hili",
   "@roleSelectionSelectedSemantics": {
-    "placeholders": { "role": { "type": "String" } }
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
   },
   "biodataTitle": "Biodata",
   "biodataFullName": "Naran kompletu",
@@ -216,12 +328,12 @@
   "examinationTitle": "Pemeriksaan Paziente",
   "examinationDeniedMessage": "Pemeriksaan paziente só disponível ba doutór, enfermeiru, no parteira.",
   "patientSearchDeniedMessage": "Flow pemeriksaan paziente só disponível ba doutór, enfermeiru, no parteira.",
-  "simulatedBiometricTitle": "Identifikasaun impressaun fuan (SIMULASAUN)",
-  "simulatedBiometricNote": "SIMULASAUN — la iha impressaun fuan reál ne'ebé scan ka rai. Simulasaun só hili paziente demo ne'ebé iha mapa.",
-  "biometricDialogTitle": "Impressaun Fuan SIMULASAUN",
-  "biometricRunButton": "Halao Simulasaun Impressaun Fuan",
-  "biometricSelectedTitle": "Paziente demo hili (SIMULASAUN):",
-  "biometricNoMapped": "Laiha paziente demo ne'ebé iha mapa ba simulasaun ida ne'e.",
+  "simulatedBiometricTitle": "Identifikasaun Impressaun Fuan",
+  "simulatedBiometricNote": "Uza sensor impressaun fuan aparelhu. Se la disponível, fallback SIMULASAUN sei hili paziente demo ne'ebé mapa. Imajen/template biometriku la rai.",
+  "biometricDialogTitle": "Verifikasaun Impressaun Fuan",
+  "biometricRunButton": "Halao Simulasaun (SIMULASAUN)",
+  "biometricSelectedTitle": "Paziente demo hili:",
+  "biometricNoMapped": "La iha paziente demo ne'ebé mapa ba token ne'e.",
   "openExamination": "Loke Pemeriksaan",
   "patientSearchIntro": "Buka paziente bazeia ba parte naran, tinan moris, ka data moris. Dadus só husi database lokál aparelhu.",
   "patientSearchNameLabel": "Naran paziente",
@@ -236,19 +348,49 @@
   "patientSearchError": "Buka paziente fui hetan husi database lokál.",
   "patientSearchEmpty": "Laiha paziente ne'ebé koresponde ho buka ka filtrus.",
   "patientSearchCount": "{count} paziente hetan",
-  "@patientSearchCount": { "placeholders": { "count": { "type": "int" } } },
+  "@patientSearchCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "patientSearchAmbiguous": "Paziente barak koresponde. Hili rezultadu ida eksplisitamente atu paziente ne'ebé examina la ambígu.",
   "patientResultBirth": "Moris: {date}",
-  "@patientResultBirth": { "placeholders": { "date": { "type": "String" } } },
+  "@patientResultBirth": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "patientResultGender": "Jéneru: {gender}",
-  "@patientResultGender": { "placeholders": { "gender": { "type": "String" } } },
+  "@patientResultGender": {
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      }
+    }
+  },
   "patientResultId": "ID: {id}",
-  "@patientResultId": { "placeholders": { "id": { "type": "String" } } },
+  "@patientResultId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "newPatientRegistered": "Paziente foun rejista ho susesu: {name}",
-  "@newPatientRegistered": { "placeholders": { "name": { "type": "String" } } },
+  "@newPatientRegistered": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "registrationTitle": "Rejista Paziente Foun",
   "registrationDeniedMessage": "Rejistu paziente foun só disponível ba doutór, enfermeiru, no parteira.",
-  "registrationIntro": "Rejista paziente foun. Naran kompletu no data moris ka tinan moris obrigatóriu. Númeru telefone opsionál atu paziente laiha telefone bele rejista.",
+  "registrationIntro": "Rejista paziente foun. Naran kompletu no data moris obrigatóriu. Númeru telefone opsionál atu paziente laiha telefone bele rejista.",
   "registrationNameLabel": "Naran kompletu *",
   "registrationNameHint": "Naran paziente",
   "registrationGenderLabel": "Jéneru (opsionál)",
@@ -264,22 +406,38 @@
   "registrationSaving": "Rai hela...",
   "registrationSavedTitle": "Paziente rejista ho susesu",
   "registrationDuplicateTitle": "Posibilidade duplikasaun paziente",
-  "registrationDuplicateMessage": "Paziente ho naran no data/tinan moris hanesan rejista ona. Verifika fali atu evita duplikasaun. Dadus la junta automatikamente.",
+  "registrationDuplicateMessage": "Paziente ho naran no data moris hanesan rejista ona. Verifika fali atu evita duplikasaun. Dadus la junta automatikamente.",
   "registrationDuplicateContinue": "Rai Nafatin",
   "registrationDone": "Hotu",
   "registrationSubmitError": "Paziente fui rai ba database lokál. Verifika dadus no koko fali.",
   "registrationRoleLine": "Role: {role}",
-  "@registrationRoleLine": { "placeholders": { "role": { "type": "String" } } },
+  "@registrationRoleLine": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
   "registrationPhoneLine": "Telefone: {phone}",
-  "@registrationPhoneLine": { "placeholders": { "phone": { "type": "String" } } },
+  "@registrationPhoneLine": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
   "registrationSavedLocal": "Dadus rai iha database lokál aparelhu.",
   "examinationPatientCardTitle": "Paziente ne'ebé examina",
   "examinationSessionTitle": "Sesaun pemeriksaan",
   "examinationActiveAccount": "Konta ativa: {name} ({id})",
   "@examinationActiveAccount": {
     "placeholders": {
-      "name": { "type": "String" },
-      "id": { "type": "String" }
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      }
     }
   },
   "examinationSessionNote": "Paziente ne'ebé examina hili ketak no la troka konta ativa. Tab pesoál sei hatudu dadus konta ativa nafatin.",
@@ -294,18 +452,40 @@
   "preExamHistoryEmpty": "Seidauk iha riwayat pemeriksaan anterior ba paziente ida ne'e.",
   "preExamSummaryLoadError": "Sumáriu riwayat fui karega husi database lokál.",
   "preExamLastExaminer": "Ikliu: {date}",
-  "@preExamLastExaminer": { "placeholders": { "date": { "type": "String" } } },
+  "@preExamLastExaminer": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "preExamHistoryComplaint": "Keluhan: {value}",
-  "@preExamHistoryComplaint": { "placeholders": { "value": { "type": "String" } } },
+  "@preExamHistoryComplaint": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "preExamHistoryExaminer": "Eksaminadór: {name} ({role})",
   "@preExamHistoryExaminer": {
     "placeholders": {
-      "name": { "type": "String" },
-      "role": { "type": "String" }
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
     }
   },
   "preExamAllergySemantics": "Alerta alérjia: {text}",
-  "@preExamAllergySemantics": { "placeholders": { "text": { "type": "String" } } },
+  "@preExamAllergySemantics": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
   "soapSectionTitle": "Formuláriu SOAP",
   "soapStageTitle": "Etapa 2: Subjective, Objective, Assessment & Plan",
   "soapStageNote": "Hatama keluhan utama no sinais vitál. Diagnóstiku, reseita, no data konsulta só doutór mak bele hatama. Verifika fali antes rai pemeriksaan.",
@@ -371,11 +551,21 @@
   "soapExtremeWarning": "{field} ({value} {unit}) iha liur intervalu razoável {min}–{max} {unit}.",
   "@soapExtremeWarning": {
     "placeholders": {
-      "field": { "type": "String" },
-      "value": { "type": "String" },
-      "unit": { "type": "String" },
-      "min": { "type": "String" },
-      "max": { "type": "String" }
+      "field": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
     }
   },
   "soapSummaryComplaint": "Keluhan utama",
@@ -387,21 +577,27 @@
   "soapPrescriptionSummary": "{medicine} ({dosage}, {frequency}x/loron, {duration} loron)",
   "@soapPrescriptionSummary": {
     "placeholders": {
-      "medicine": { "type": "String" },
-      "dosage": { "type": "String" },
-      "frequency": { "type": "int" },
-      "duration": { "type": "int" }
+      "medicine": {
+        "type": "String"
+      },
+      "dosage": {
+        "type": "String"
+      },
+      "frequency": {
+        "type": "int"
+      },
+      "duration": {
+        "type": "int"
+      }
     }
   },
   "validationNameRequired": "Naran kompletu obrigatóriu",
-  "validationBirthGroup": "Hatama data moris ka tinan moris",
+  "validationBirthGroup": "Data moris obrigatóriu",
   "validationBirthInvalid": "Data moris la valida",
   "validationBirthFuture": "Data moris la bele iha futuru",
   "validationDateFormat": "Formatu data tenke YYYY-MM-DD",
   "validationYearFormat": "Tinan moris tenke 4 dígitu (1900–2200)",
   "validationYearRange": "Tinan moris tenke iha 1900 no 2200",
-  "validationYearFuture": "Tinan moris la bele iha futuru",
-  "validationYearMismatch": "Tinan moris la koresponde ho data moris",
   "validationDateControlInvalid": "Data konsulta la valida",
   "validationDateControlPast": "Data konsulta la bele antes data pemeriksaan",
   "validationDateFormatCheckup": "Formatu data tenke YYYY-MM-DD (ez: 2026-12-31)",
@@ -426,12 +622,33 @@
   "unsavedChangesDiscard": "Sai la rai",
   "patientResultOpenSemantics": "Loke pemeriksaan ba {name}",
   "@patientResultOpenSemantics": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "notificationCompleteSemantics": "Marka {title} ona uza",
   "@notificationCompleteSemantics": {
-    "placeholders": { "title": { "type": "String" } }
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   },
   "loadingPatientSearch": "Buka paziente...",
-  "loadingPreExamSummary": "Karega sumáriu antes pemeriksaan..."
+  "loadingPreExamSummary": "Karega sumáriu antes pemeriksaan...",
+  "settingsTitle": "Konfigurasaun",
+  "settingsSubtitle": "Atur preferénsia aplikasaun lokál. Mudansa lian aplika kedas.",
+  "biometricPromptReason": "Autentika atu identifika pasiente demo",
+  "biometricRealNote": "Uza sensor impressaun fuan aparelhu. Imajen/template biometriku la rai; só token dummy ne'ebé mapa ba paziente demo. Fallback simulasaun disponível ho label SIMULASAUN.",
+  "biometricVerifyButton": "Verifika Impressaun Fuan",
+  "biometricVerifying": "Verifika impressaun fuan...",
+  "biometricAuthFailed": "Verifikasaun impressaun fuan falla. Koko fali ka uza simulasaun.",
+  "biometricAuthCancelled": "Verifikasaun impressaun fuan kancela.",
+  "biometricAuthUnavailable": "Aparelhu ne'e la suporta biometriku ka plugin la disponível.",
+  "biometricAuthNotEnrolled": "Seidauk iha impressaun fuan rejistadu iha aparelhu.",
+  "biometricAuthLockedOut": "Biometriku tama tempu naruk tanba tentativa barak. Koko fali depois.",
+  "biometricAuthError": "Erru iha verifikasaun biometriku. Koko fali ka uza simulasaun.",
+  "biometricFallbackHint": "Se aparelhu/emulator la suporta impressaun fuan, uza simulasaun ho label SIMULASAUN."
 }

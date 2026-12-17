@@ -86,7 +86,21 @@ void main() {
         'android/app/src/main/AndroidManifest.xml',
       ).readAsStringSync();
       expect(manifest, isNot(contains('android.permission.INTERNET')));
-      expect(manifest, isNot(contains('<uses-permission')));
+      expect(
+        manifest,
+        isNot(contains('android.permission.ACCESS_NETWORK_STATE')),
+      );
+      final permissions = RegExp(
+        r'<uses-permission\s+android:name="([^"]+)"',
+      ).allMatches(manifest).map((m) => m.group(1)!).toSet();
+      expect(
+        permissions.difference(<String>{
+          'android.permission.USE_BIOMETRIC',
+          'android.permission.USE_FINGERPRINT',
+        }),
+        isEmpty,
+      );
+      expect(permissions, contains('android.permission.USE_BIOMETRIC'));
     });
   });
 }

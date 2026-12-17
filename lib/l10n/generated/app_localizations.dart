@@ -751,7 +751,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileFingerprintButton.
   ///
   /// In tet, this message translates to:
-  /// **'Simulasaun Impressaun Fuan'**
+  /// **'Impressaun Fuan'**
   String get profileFingerprintButton;
 
   /// No description provided for @profileRoleSummaryPatient.
@@ -943,13 +943,13 @@ abstract class AppLocalizations {
   /// No description provided for @fingerprintDialogTitle.
   ///
   /// In tet, this message translates to:
-  /// **'Impressaun Fuan'**
+  /// **'Verifikasaun Impressaun Fuan'**
   String get fingerprintDialogTitle;
 
   /// No description provided for @fingerprintSimulationNote.
   ///
   /// In tet, this message translates to:
-  /// **'SIMULASAUN — la iha impressaun fuan reál ne\'ebé scan ka rai. Rezultadu só kompara ho paziente demo.'**
+  /// **'Uza sensor impressaun fuan aparelhu. Imajen/template biometriku la rai; só token dummy ne\'ebé mapa ba paziente demo. Fallback simulasaun disponível ho label SIMULASAUN.'**
   String get fingerprintSimulationNote;
 
   /// No description provided for @runningSimulation.
@@ -1141,37 +1141,37 @@ abstract class AppLocalizations {
   /// No description provided for @simulatedBiometricTitle.
   ///
   /// In tet, this message translates to:
-  /// **'Identifikasaun impressaun fuan (SIMULASAUN)'**
+  /// **'Identifikasaun Impressaun Fuan'**
   String get simulatedBiometricTitle;
 
   /// No description provided for @simulatedBiometricNote.
   ///
   /// In tet, this message translates to:
-  /// **'SIMULASAUN — la iha impressaun fuan reál ne\'ebé scan ka rai. Simulasaun só hili paziente demo ne\'ebé iha mapa.'**
+  /// **'Uza sensor impressaun fuan aparelhu. Se la disponível, fallback SIMULASAUN sei hili paziente demo ne\'ebé mapa. Imajen/template biometriku la rai.'**
   String get simulatedBiometricNote;
 
   /// No description provided for @biometricDialogTitle.
   ///
   /// In tet, this message translates to:
-  /// **'Impressaun Fuan SIMULASAUN'**
+  /// **'Verifikasaun Impressaun Fuan'**
   String get biometricDialogTitle;
 
   /// No description provided for @biometricRunButton.
   ///
   /// In tet, this message translates to:
-  /// **'Halao Simulasaun Impressaun Fuan'**
+  /// **'Halao Simulasaun (SIMULASAUN)'**
   String get biometricRunButton;
 
   /// No description provided for @biometricSelectedTitle.
   ///
   /// In tet, this message translates to:
-  /// **'Paziente demo hili (SIMULASAUN):'**
+  /// **'Paziente demo hili:'**
   String get biometricSelectedTitle;
 
   /// No description provided for @biometricNoMapped.
   ///
   /// In tet, this message translates to:
-  /// **'Laiha paziente demo ne\'ebé iha mapa ba simulasaun ida ne\'e.'**
+  /// **'La iha paziente demo ne\'ebé mapa ba token ne\'e.'**
   String get biometricNoMapped;
 
   /// No description provided for @openExamination.
@@ -1303,7 +1303,7 @@ abstract class AppLocalizations {
   /// No description provided for @registrationIntro.
   ///
   /// In tet, this message translates to:
-  /// **'Rejista paziente foun. Naran kompletu no data moris ka tinan moris obrigatóriu. Númeru telefone opsionál atu paziente laiha telefone bele rejista.'**
+  /// **'Rejista paziente foun. Naran kompletu no data moris obrigatóriu. Númeru telefone opsionál atu paziente laiha telefone bele rejista.'**
   String get registrationIntro;
 
   /// No description provided for @registrationNameLabel.
@@ -1399,7 +1399,7 @@ abstract class AppLocalizations {
   /// No description provided for @registrationDuplicateMessage.
   ///
   /// In tet, this message translates to:
-  /// **'Paziente ho naran no data/tinan moris hanesan rejista ona. Verifika fali atu evita duplikasaun. Dadus la junta automatikamente.'**
+  /// **'Paziente ho naran no data moris hanesan rejista ona. Verifika fali atu evita duplikasaun. Dadus la junta automatikamente.'**
   String get registrationDuplicateMessage;
 
   /// No description provided for @registrationDuplicateContinue.
@@ -1986,7 +1986,7 @@ abstract class AppLocalizations {
   /// No description provided for @validationBirthGroup.
   ///
   /// In tet, this message translates to:
-  /// **'Hatama data moris ka tinan moris'**
+  /// **'Data moris obrigatóriu'**
   String get validationBirthGroup;
 
   /// No description provided for @validationBirthInvalid.
@@ -2018,18 +2018,6 @@ abstract class AppLocalizations {
   /// In tet, this message translates to:
   /// **'Tinan moris tenke iha 1900 no 2200'**
   String get validationYearRange;
-
-  /// No description provided for @validationYearFuture.
-  ///
-  /// In tet, this message translates to:
-  /// **'Tinan moris la bele iha futuru'**
-  String get validationYearFuture;
-
-  /// No description provided for @validationYearMismatch.
-  ///
-  /// In tet, this message translates to:
-  /// **'Tinan moris la koresponde ho data moris'**
-  String get validationYearMismatch;
 
   /// No description provided for @validationDateControlInvalid.
   ///
@@ -2186,6 +2174,84 @@ abstract class AppLocalizations {
   /// In tet, this message translates to:
   /// **'Karega sumáriu antes pemeriksaan...'**
   String get loadingPreExamSummary;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Konfigurasaun'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsSubtitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Atur preferénsia aplikasaun lokál. Mudansa lian aplika kedas.'**
+  String get settingsSubtitle;
+
+  /// No description provided for @biometricPromptReason.
+  ///
+  /// In tet, this message translates to:
+  /// **'Autentika atu identifika pasiente demo'**
+  String get biometricPromptReason;
+
+  /// No description provided for @biometricRealNote.
+  ///
+  /// In tet, this message translates to:
+  /// **'Uza sensor impressaun fuan aparelhu. Imajen/template biometriku la rai; só token dummy ne\'ebé mapa ba paziente demo. Fallback simulasaun disponível ho label SIMULASAUN.'**
+  String get biometricRealNote;
+
+  /// No description provided for @biometricVerifyButton.
+  ///
+  /// In tet, this message translates to:
+  /// **'Verifika Impressaun Fuan'**
+  String get biometricVerifyButton;
+
+  /// No description provided for @biometricVerifying.
+  ///
+  /// In tet, this message translates to:
+  /// **'Verifika impressaun fuan...'**
+  String get biometricVerifying;
+
+  /// No description provided for @biometricAuthFailed.
+  ///
+  /// In tet, this message translates to:
+  /// **'Verifikasaun impressaun fuan falla. Koko fali ka uza simulasaun.'**
+  String get biometricAuthFailed;
+
+  /// No description provided for @biometricAuthCancelled.
+  ///
+  /// In tet, this message translates to:
+  /// **'Verifikasaun impressaun fuan kancela.'**
+  String get biometricAuthCancelled;
+
+  /// No description provided for @biometricAuthUnavailable.
+  ///
+  /// In tet, this message translates to:
+  /// **'Aparelhu ne\'e la suporta biometriku ka plugin la disponível.'**
+  String get biometricAuthUnavailable;
+
+  /// No description provided for @biometricAuthNotEnrolled.
+  ///
+  /// In tet, this message translates to:
+  /// **'Seidauk iha impressaun fuan rejistadu iha aparelhu.'**
+  String get biometricAuthNotEnrolled;
+
+  /// No description provided for @biometricAuthLockedOut.
+  ///
+  /// In tet, this message translates to:
+  /// **'Biometriku tama tempu naruk tanba tentativa barak. Koko fali depois.'**
+  String get biometricAuthLockedOut;
+
+  /// No description provided for @biometricAuthError.
+  ///
+  /// In tet, this message translates to:
+  /// **'Erru iha verifikasaun biometriku. Koko fali ka uza simulasaun.'**
+  String get biometricAuthError;
+
+  /// No description provided for @biometricFallbackHint.
+  ///
+  /// In tet, this message translates to:
+  /// **'Se aparelhu/emulator la suporta impressaun fuan, uza simulasaun ho label SIMULASAUN.'**
+  String get biometricFallbackHint;
 }
 
 class _AppLocalizationsDelegate

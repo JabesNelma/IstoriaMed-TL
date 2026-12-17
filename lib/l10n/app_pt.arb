@@ -48,9 +48,15 @@
   "allergyPanelSemantics": "{heading}: {value}. {caption}",
   "@allergyPanelSemantics": {
     "placeholders": {
-      "heading": { "type": "String" },
-      "value": { "type": "String" },
-      "caption": { "type": "String" }
+      "heading": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "caption": {
+        "type": "String"
+      }
     }
   },
   "medScheduleTitle": "Horário de Medicação de Hoje",
@@ -67,7 +73,13 @@
   "istoriaEmptyMessage": "Os exames registados para esta conta aparecerão aqui do mais recente para o mais antigo.",
   "istoriaSelfTitle": "História Pessoal",
   "istoriaCount": "{count} exames • do mais recente para o mais antigo",
-  "@istoriaCount": { "placeholders": { "count": { "type": "int" } } },
+  "@istoriaCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "istoriaActiveOnly": "Apenas são mostrados exames da conta ativa.",
   "istoriaDetailTitle": "Detalhe do Exame",
   "istoriaRecordCardTitle": "Registo do Exame",
@@ -87,26 +99,78 @@
   "medicationsTitle": "Medicação / Receita",
   "istoriaReadOnlyNote": "O registo do exame é apenas de leitura. Os metadados do examinador e o conteúdo SOAP não podem ser alterados nem eliminados neste ecrã.",
   "prescriptionDosage": "Dose/regra de uso: {dosage}",
-  "@prescriptionDosage": { "placeholders": { "dosage": { "type": "String" } } },
+  "@prescriptionDosage": {
+    "placeholders": {
+      "dosage": {
+        "type": "String"
+      }
+    }
+  },
   "prescriptionFrequency": "Frequência: {frequency}",
-  "@prescriptionFrequency": { "placeholders": { "frequency": { "type": "String" } } },
+  "@prescriptionFrequency": {
+    "placeholders": {
+      "frequency": {
+        "type": "String"
+      }
+    }
+  },
   "prescriptionDuration": "Duração: {duration}",
-  "@prescriptionDuration": { "placeholders": { "duration": { "type": "String" } } },
+  "@prescriptionDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "prescriptionReminderTimes": "Horas de lembrete: {times}",
-  "@prescriptionReminderTimes": { "placeholders": { "times": { "type": "String" } } },
+  "@prescriptionReminderTimes": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
   "frequencyPerDay": "{count} vezes por dia",
-  "@frequencyPerDay": { "placeholders": { "count": { "type": "int" } } },
+  "@frequencyPerDay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "durationDays": "{count} dias",
-  "@durationDays": { "placeholders": { "count": { "type": "int" } } },
+  "@durationDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "istoriaDiagnosisLine": "Diagnóstico: {diagnosis}",
-  "@istoriaDiagnosisLine": { "placeholders": { "diagnosis": { "type": "String" } } },
+  "@istoriaDiagnosisLine": {
+    "placeholders": {
+      "diagnosis": {
+        "type": "String"
+      }
+    }
+  },
   "istoriaMedicationLine": "Medicação: {medications}",
-  "@istoriaMedicationLine": { "placeholders": { "medications": { "type": "String" } } },
+  "@istoriaMedicationLine": {
+    "placeholders": {
+      "medications": {
+        "type": "String"
+      }
+    }
+  },
   "istoriaExaminerLine": "Examinador: {name} ({role})",
   "@istoriaExaminerLine": {
     "placeholders": {
-      "name": { "type": "String" },
-      "role": { "type": "String" }
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
     }
   },
   "openExamDetailSemantics": "Abrir detalhe do exame",
@@ -120,8 +184,12 @@
   "notificationsSummary": "{pending} pendentes • {completed} concluídos",
   "@notificationsSummary": {
     "placeholders": {
-      "pending": { "type": "int" },
-      "completed": { "type": "int" }
+      "pending": {
+        "type": "int"
+      },
+      "completed": {
+        "type": "int"
+      }
     }
   },
   "notificationsInAppNotice": "Lembretes na aplicação, não são push notifications. Lembretes já passados não são marcados como concluídos automaticamente.",
@@ -130,24 +198,42 @@
   "notificationStatusCompleted": "Concluído",
   "notificationStatusPending": "Pendente",
   "notificationCompletedAt": "Concluído em {value}",
-  "@notificationCompletedAt": { "placeholders": { "value": { "type": "String" } } },
+  "@notificationCompletedAt": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "markTaken": "Já Tomado",
   "markTakenSuccess": "Lembrete de medicação marcado como tomado.",
   "markTakenError": "Falha ao atualizar o estado do lembrete. Tente novamente.",
   "profileTitle": "Perfil",
   "profileNotLoadedMessage": "Conta ativa ainda não carregada. Execute a aplicação a partir de main para mostrar o perfil demo.",
   "profileQrButton": "QR Code",
-  "profileFingerprintButton": "Simulação de Impressão Digital",
+  "profileFingerprintButton": "Impressão Digital",
   "profileRoleSummaryPatient": "Funcionalidades de paciente: perfil, história pessoal e notificações.",
   "profileRoleSummaryDoctor": "Profissional de saúde: funcionalidades de paciente + exames, SOAP e receitas.",
   "profileRoleSummaryNurse": "Profissional de saúde: funcionalidades de paciente + exames com S/O.",
   "profileRoleSummaryMidwife": "Profissional de saúde: funcionalidades de paciente + exames com S/O.",
   "profileRoleSwitcherTitle": "Trocar Função (SIMULAÇÃO)",
   "profileRoleSwitcherNotice": "Apenas disponível em build debug/demo. Função ativa atual: {role}.",
-  "@profileRoleSwitcherNotice": { "placeholders": { "role": { "type": "String" } } },
+  "@profileRoleSwitcherNotice": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
   "profileRoleSwitcherButton": "Trocar Conta Demo",
   "roleSwitchSuccess": "Conta demo ativa: {role}",
-  "@roleSwitchSuccess": { "placeholders": { "role": { "type": "String" } } },
+  "@roleSwitchSuccess": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
   "roleSwitchError": "Falha ao trocar a conta demo. Tente novamente.",
   "profileDemoResetTitle": "Redefinir Dados Demo (SIMULAÇÃO)",
   "profileDemoResetNotice": "Apenas disponível em build debug/demo. Todos os dados locais serão substituídos pelos dados seed fictícios.",
@@ -163,19 +249,37 @@
   "profileHistoryError": "Falha ao carregar o resumo do histórico.",
   "profileHistoryEmpty": "Ainda não existe histórico de exames para esta conta.",
   "profileHistoryCount": "{count} exames guardados",
-  "@profileHistoryCount": { "placeholders": { "count": { "type": "int" } } },
+  "@profileHistoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "profileHistoryLast": "Último: {dateTime}",
-  "@profileHistoryLast": { "placeholders": { "dateTime": { "type": "String" } } },
+  "@profileHistoryLast": {
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
   "profileViewIstoria": "Ver História",
   "profileCoverSemantics": "Imagem de capa do perfil local",
   "profileAvatarSemantics": "Foto de perfil local",
   "roleBadgeSemantics": "Distintivo de função {role}",
-  "@roleBadgeSemantics": { "placeholders": { "role": { "type": "String" } } },
+  "@roleBadgeSemantics": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
   "qrDialogTitle": "QR de Identidade",
   "qrDialogNote": "Contém apenas um identificador demo aleatório não sensível. Não inclui nome, data de nascimento, alergias, diagnóstico ou outros dados de saúde.",
   "qrSemantics": "QR com identificador demo não sensível",
-  "fingerprintDialogTitle": "Impressão Digital",
-  "fingerprintSimulationNote": "SIMULAÇÃO — nenhuma impressão digital real foi lida ou guardada. O resultado é apenas uma correspondência com pacientes demo.",
+  "fingerprintDialogTitle": "Verificação de Impressão Digital",
+  "fingerprintSimulationNote": "Use o sensor de impressão digital do dispositivo. Nenhuma imagem/template biométrico é guardado; apenas um token dummy mapeado para pacientes demo. Fallback de simulação disponível com rótulo SIMULAÇÃO.",
   "runningSimulation": "A executar simulação...",
   "runSimulation": "Executar Simulação",
   "simulationFailed": "Não foi possível executar a simulação. Tente novamente.",
@@ -195,13 +299,21 @@
   "roleSelectionOptionSemantics": "{role}: {summary}",
   "@roleSelectionOptionSemantics": {
     "placeholders": {
-      "role": { "type": "String" },
-      "summary": { "type": "String" }
+      "role": {
+        "type": "String"
+      },
+      "summary": {
+        "type": "String"
+      }
     }
   },
   "roleSelectionSelectedSemantics": "Função {role} selecionada",
   "@roleSelectionSelectedSemantics": {
-    "placeholders": { "role": { "type": "String" } }
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
   },
   "biodataTitle": "Dados Pessoais",
   "biodataFullName": "Nome completo",
@@ -216,12 +328,12 @@
   "examinationTitle": "Exame do Paciente",
   "examinationDeniedMessage": "O exame do paciente só está disponível para médico, enfermeiro e parteira.",
   "patientSearchDeniedMessage": "Fluxo de exame do paciente só está disponível para médico, enfermeiro e parteira.",
-  "simulatedBiometricTitle": "Identificação por impressão digital (SIMULAÇÃO)",
-  "simulatedBiometricNote": "SIMULAÇÃO — nenhuma impressão digital real foi lida ou guardada. A simulação apenas escolhe um paciente demo pré-mapeado.",
-  "biometricDialogTitle": "Impressão Digital SIMULAÇÃO",
-  "biometricRunButton": "Executar Simulação de Impressão Digital",
-  "biometricSelectedTitle": "Paciente demo selecionado (SIMULAÇÃO):",
-  "biometricNoMapped": "Nenhum paciente demo mapeado para esta simulação.",
+  "simulatedBiometricTitle": "Identificação por impressão digital",
+  "simulatedBiometricNote": "Use o sensor de impressão digital do dispositivo. Se indisponível, o fallback SIMULAÇÃO escolhe um paciente demo pré-mapeado. Nenhuma imagem/template biométrico é guardado.",
+  "biometricDialogTitle": "Verificação de Impressão Digital",
+  "biometricRunButton": "Executar Simulação (SIMULAÇÃO)",
+  "biometricSelectedTitle": "Paciente demo selecionado:",
+  "biometricNoMapped": "Nenhum paciente demo mapeado para este token.",
   "openExamination": "Abrir Exame",
   "patientSearchIntro": "Pesquisar pacientes por parte do nome, ano de nascimento ou data de nascimento. Os dados vêm apenas da base de dados local do dispositivo.",
   "patientSearchNameLabel": "Nome do paciente",
@@ -236,19 +348,49 @@
   "patientSearchError": "Falha ao pesquisar pacientes na base de dados local.",
   "patientSearchEmpty": "Nenhum paciente corresponde à pesquisa ou aos filtros.",
   "patientSearchCount": "{count} pacientes encontrados",
-  "@patientSearchCount": { "placeholders": { "count": { "type": "int" } } },
+  "@patientSearchCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "patientSearchAmbiguous": "Vários pacientes correspondem. Escolha um resultado explicitamente para que o paciente examinado não seja ambíguo.",
   "patientResultBirth": "Nascimento: {date}",
-  "@patientResultBirth": { "placeholders": { "date": { "type": "String" } } },
+  "@patientResultBirth": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "patientResultGender": "Género: {gender}",
-  "@patientResultGender": { "placeholders": { "gender": { "type": "String" } } },
+  "@patientResultGender": {
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      }
+    }
+  },
   "patientResultId": "ID: {id}",
-  "@patientResultId": { "placeholders": { "id": { "type": "String" } } },
+  "@patientResultId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "newPatientRegistered": "Novo paciente registado com sucesso: {name}",
-  "@newPatientRegistered": { "placeholders": { "name": { "type": "String" } } },
+  "@newPatientRegistered": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "registrationTitle": "Registar Novo Paciente",
   "registrationDeniedMessage": "O registo de novo paciente só está disponível para médico, enfermeiro e parteira.",
-  "registrationIntro": "Registe um novo paciente. O nome completo e a data ou ano de nascimento são obrigatórios. O número de telefone é opcional para que pacientes sem telefone possam ser registados.",
+  "registrationIntro": "Registe um novo paciente. O nome completo e a data de nascimento são obrigatórios. O número de telefone é opcional para que pacientes sem telefone possam ser registados.",
   "registrationNameLabel": "Nome completo *",
   "registrationNameHint": "Nome do paciente",
   "registrationGenderLabel": "Género (opcional)",
@@ -264,22 +406,38 @@
   "registrationSaving": "A guardar...",
   "registrationSavedTitle": "Paciente registado com sucesso",
   "registrationDuplicateTitle": "Possível duplicação de paciente",
-  "registrationDuplicateMessage": "Já existe um paciente com o mesmo nome e data/ano de nascimento. Verifique novamente para evitar duplicação. Os dados não são fundidos automaticamente.",
+  "registrationDuplicateMessage": "Já existe um paciente com o mesmo nome e data de nascimento. Verifique novamente para evitar duplicação. Os dados não são fundidos automaticamente.",
   "registrationDuplicateContinue": "Guardar Mesmo Assim",
   "registrationDone": "Concluir",
   "registrationSubmitError": "Falha ao guardar o paciente na base de dados local. Verifique os dados e tente novamente.",
   "registrationRoleLine": "Função: {role}",
-  "@registrationRoleLine": { "placeholders": { "role": { "type": "String" } } },
+  "@registrationRoleLine": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
   "registrationPhoneLine": "Telefone: {phone}",
-  "@registrationPhoneLine": { "placeholders": { "phone": { "type": "String" } } },
+  "@registrationPhoneLine": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
   "registrationSavedLocal": "Dados guardados na base de dados local do dispositivo.",
   "examinationPatientCardTitle": "Paciente em exame",
   "examinationSessionTitle": "Sessão de exame",
   "examinationActiveAccount": "Conta ativa: {name} ({id})",
   "@examinationActiveAccount": {
     "placeholders": {
-      "name": { "type": "String" },
-      "id": { "type": "String" }
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      }
     }
   },
   "examinationSessionNote": "O paciente em exame é selecionado separadamente e não altera a conta ativa. Os separadores pessoais continuam a mostrar os dados da conta ativa.",
@@ -294,18 +452,40 @@
   "preExamHistoryEmpty": "Ainda não existe histórico de exames anteriores para este paciente.",
   "preExamSummaryLoadError": "Falha ao carregar o resumo do histórico da base de dados local.",
   "preExamLastExaminer": "Último: {date}",
-  "@preExamLastExaminer": { "placeholders": { "date": { "type": "String" } } },
+  "@preExamLastExaminer": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "preExamHistoryComplaint": "Queixa: {value}",
-  "@preExamHistoryComplaint": { "placeholders": { "value": { "type": "String" } } },
+  "@preExamHistoryComplaint": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "preExamHistoryExaminer": "Examinador: {name} ({role})",
   "@preExamHistoryExaminer": {
     "placeholders": {
-      "name": { "type": "String" },
-      "role": { "type": "String" }
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
     }
   },
   "preExamAllergySemantics": "Alerta de alergia: {text}",
-  "@preExamAllergySemantics": { "placeholders": { "text": { "type": "String" } } },
+  "@preExamAllergySemantics": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
   "soapSectionTitle": "Formulário SOAP",
   "soapStageTitle": "Etapa 2: Subjective, Objective, Assessment & Plan",
   "soapStageNote": "Preencha a queixa principal e os sinais vitais. Diagnóstico, receita e data de consulta só podem ser preenchidos pelo médico. Verifique novamente antes de guardar o exame.",
@@ -371,11 +551,21 @@
   "soapExtremeWarning": "{field} ({value} {unit}) está fora do intervalo razoável {min}–{max} {unit}.",
   "@soapExtremeWarning": {
     "placeholders": {
-      "field": { "type": "String" },
-      "value": { "type": "String" },
-      "unit": { "type": "String" },
-      "min": { "type": "String" },
-      "max": { "type": "String" }
+      "field": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
     }
   },
   "soapSummaryComplaint": "Queixa principal",
@@ -387,21 +577,27 @@
   "soapPrescriptionSummary": "{medicine} ({dosage}, {frequency}x/dia, {duration} dias)",
   "@soapPrescriptionSummary": {
     "placeholders": {
-      "medicine": { "type": "String" },
-      "dosage": { "type": "String" },
-      "frequency": { "type": "int" },
-      "duration": { "type": "int" }
+      "medicine": {
+        "type": "String"
+      },
+      "dosage": {
+        "type": "String"
+      },
+      "frequency": {
+        "type": "int"
+      },
+      "duration": {
+        "type": "int"
+      }
     }
   },
   "validationNameRequired": "O nome completo é obrigatório",
-  "validationBirthGroup": "Preencha a data ou o ano de nascimento",
+  "validationBirthGroup": "A data de nascimento é obrigatória",
   "validationBirthInvalid": "Data de nascimento inválida",
   "validationBirthFuture": "A data de nascimento não pode estar no futuro",
   "validationDateFormat": "O formato da data deve ser YYYY-MM-DD",
   "validationYearFormat": "O ano de nascimento deve ter 4 dígitos (1900–2200)",
   "validationYearRange": "O ano de nascimento deve estar entre 1900 e 2200",
-  "validationYearFuture": "O ano de nascimento não pode estar no futuro",
-  "validationYearMismatch": "O ano de nascimento não corresponde à data de nascimento",
   "validationDateControlInvalid": "Data de consulta inválida",
   "validationDateControlPast": "A data de consulta não pode ser anterior à data do exame",
   "validationDateFormatCheckup": "O formato da data deve ser YYYY-MM-DD (ex: 2026-12-31)",
@@ -426,12 +622,33 @@
   "unsavedChangesDiscard": "Sair sem guardar",
   "patientResultOpenSemantics": "Abrir exame de {name}",
   "@patientResultOpenSemantics": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "notificationCompleteSemantics": "Marcar {title} como já tomado",
   "@notificationCompleteSemantics": {
-    "placeholders": { "title": { "type": "String" } }
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   },
   "loadingPatientSearch": "A pesquisar pacientes...",
-  "loadingPreExamSummary": "A carregar resumo pré-exame..."
+  "loadingPreExamSummary": "A carregar resumo pré-exame...",
+  "settingsTitle": "Definições",
+  "settingsSubtitle": "Configure as preferências locais da aplicação. A alteração de idioma aplica-se imediatamente.",
+  "biometricPromptReason": "Autentique para identificar o paciente demo",
+  "biometricRealNote": "Use o sensor de impressão digital do dispositivo. Nenhuma imagem/template biométrico é guardado; apenas um token dummy mapeado para pacientes demo. Fallback de simulação disponível com rótulo SIMULAÇÃO.",
+  "biometricVerifyButton": "Verificar Impressão Digital",
+  "biometricVerifying": "A verificar impressão digital...",
+  "biometricAuthFailed": "A verificação da impressão digital falhou. Tente novamente ou use a simulação.",
+  "biometricAuthCancelled": "A verificação da impressão digital foi cancelada.",
+  "biometricAuthUnavailable": "Este dispositivo não suporta biometria ou o plugin não está disponível.",
+  "biometricAuthNotEnrolled": "Ainda não existe impressão digital registada no dispositivo.",
+  "biometricAuthLockedOut": "A biometria está bloqueada temporariamente devido a demasiadas tentativas. Tente novamente mais tarde.",
+  "biometricAuthError": "Ocorreu um erro na verificação biométrica. Tente novamente ou use a simulação.",
+  "biometricFallbackHint": "Se o dispositivo/emulador não suportar impressão digital, use a simulação com rótulo SIMULAÇÃO."
 }

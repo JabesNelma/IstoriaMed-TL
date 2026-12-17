@@ -377,7 +377,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get profileQrButton => 'QR Code';
 
   @override
-  String get profileFingerprintButton => 'Simulação de Impressão Digital';
+  String get profileFingerprintButton => 'Impressão Digital';
 
   @override
   String get profileRoleSummaryPatient =>
@@ -493,11 +493,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get qrSemantics => 'QR com identificador demo não sensível';
 
   @override
-  String get fingerprintDialogTitle => 'Impressão Digital';
+  String get fingerprintDialogTitle => 'Verificação de Impressão Digital';
 
   @override
   String get fingerprintSimulationNote =>
-      'SIMULAÇÃO — nenhuma impressão digital real foi lida ou guardada. O resultado é apenas uma correspondência com pacientes demo.';
+      'Use o sensor de impressão digital do dispositivo. Nenhuma imagem/template biométrico é guardado; apenas um token dummy mapeado para pacientes demo. Fallback de simulação disponível com rótulo SIMULAÇÃO.';
 
   @override
   String get runningSimulation => 'A executar simulação...';
@@ -606,25 +606,24 @@ class AppLocalizationsPt extends AppLocalizations {
       'Fluxo de exame do paciente só está disponível para médico, enfermeiro e parteira.';
 
   @override
-  String get simulatedBiometricTitle =>
-      'Identificação por impressão digital (SIMULAÇÃO)';
+  String get simulatedBiometricTitle => 'Identificação por impressão digital';
 
   @override
   String get simulatedBiometricNote =>
-      'SIMULAÇÃO — nenhuma impressão digital real foi lida ou guardada. A simulação apenas escolhe um paciente demo pré-mapeado.';
+      'Use o sensor de impressão digital do dispositivo. Se indisponível, o fallback SIMULAÇÃO escolhe um paciente demo pré-mapeado. Nenhuma imagem/template biométrico é guardado.';
 
   @override
-  String get biometricDialogTitle => 'Impressão Digital SIMULAÇÃO';
+  String get biometricDialogTitle => 'Verificação de Impressão Digital';
 
   @override
-  String get biometricRunButton => 'Executar Simulação de Impressão Digital';
+  String get biometricRunButton => 'Executar Simulação (SIMULAÇÃO)';
 
   @override
-  String get biometricSelectedTitle => 'Paciente demo selecionado (SIMULAÇÃO):';
+  String get biometricSelectedTitle => 'Paciente demo selecionado:';
 
   @override
   String get biometricNoMapped =>
-      'Nenhum paciente demo mapeado para esta simulação.';
+      'Nenhum paciente demo mapeado para este token.';
 
   @override
   String get openExamination => 'Abrir Exame';
@@ -706,7 +705,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get registrationIntro =>
-      'Registe um novo paciente. O nome completo e a data ou ano de nascimento são obrigatórios. O número de telefone é opcional para que pacientes sem telefone possam ser registados.';
+      'Registe um novo paciente. O nome completo e a data de nascimento são obrigatórios. O número de telefone é opcional para que pacientes sem telefone possam ser registados.';
 
   @override
   String get registrationNameLabel => 'Nome completo *';
@@ -755,7 +754,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get registrationDuplicateMessage =>
-      'Já existe um paciente com o mesmo nome e data/ano de nascimento. Verifique novamente para evitar duplicação. Os dados não são fundidos automaticamente.';
+      'Já existe um paciente com o mesmo nome e data de nascimento. Verifique novamente para evitar duplicação. Os dados não são fundidos automaticamente.';
 
   @override
   String get registrationDuplicateContinue => 'Guardar Mesmo Assim';
@@ -1089,7 +1088,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get validationNameRequired => 'O nome completo é obrigatório';
 
   @override
-  String get validationBirthGroup => 'Preencha a data ou o ano de nascimento';
+  String get validationBirthGroup => 'A data de nascimento é obrigatória';
 
   @override
   String get validationBirthInvalid => 'Data de nascimento inválida';
@@ -1108,14 +1107,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get validationYearRange =>
       'O ano de nascimento deve estar entre 1900 e 2200';
-
-  @override
-  String get validationYearFuture =>
-      'O ano de nascimento não pode estar no futuro';
-
-  @override
-  String get validationYearMismatch =>
-      'O ano de nascimento não corresponde à data de nascimento';
 
   @override
   String get validationDateControlInvalid => 'Data de consulta inválida';
@@ -1205,4 +1196,53 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get loadingPreExamSummary => 'A carregar resumo pré-exame...';
+
+  @override
+  String get settingsTitle => 'Definições';
+
+  @override
+  String get settingsSubtitle =>
+      'Configure as preferências locais da aplicação. A alteração de idioma aplica-se imediatamente.';
+
+  @override
+  String get biometricPromptReason =>
+      'Autentique para identificar o paciente demo';
+
+  @override
+  String get biometricRealNote =>
+      'Use o sensor de impressão digital do dispositivo. Nenhuma imagem/template biométrico é guardado; apenas um token dummy mapeado para pacientes demo. Fallback de simulação disponível com rótulo SIMULAÇÃO.';
+
+  @override
+  String get biometricVerifyButton => 'Verificar Impressão Digital';
+
+  @override
+  String get biometricVerifying => 'A verificar impressão digital...';
+
+  @override
+  String get biometricAuthFailed =>
+      'A verificação da impressão digital falhou. Tente novamente ou use a simulação.';
+
+  @override
+  String get biometricAuthCancelled =>
+      'A verificação da impressão digital foi cancelada.';
+
+  @override
+  String get biometricAuthUnavailable =>
+      'Este dispositivo não suporta biometria ou o plugin não está disponível.';
+
+  @override
+  String get biometricAuthNotEnrolled =>
+      'Ainda não existe impressão digital registada no dispositivo.';
+
+  @override
+  String get biometricAuthLockedOut =>
+      'A biometria está bloqueada temporariamente devido a demasiadas tentativas. Tente novamente mais tarde.';
+
+  @override
+  String get biometricAuthError =>
+      'Ocorreu um erro na verificação biométrica. Tente novamente ou use a simulação.';
+
+  @override
+  String get biometricFallbackHint =>
+      'Se o dispositivo/emulador não suportar impressão digital, use a simulação com rótulo SIMULAÇÃO.';
 }

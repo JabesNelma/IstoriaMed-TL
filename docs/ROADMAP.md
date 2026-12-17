@@ -1,6 +1,6 @@
 # IstoriaMed-TL --- Roadmap Fase 1
 
-> **Rentang versi:** `v0.0.1` sampai `v0.1.1`\
+> **Rentang versi:** `v0.0.1` sampai `v0.1.2`\
 > **Target:** Flutter Android offline-first, SQLite lokal, tanpa
 > backend\
 > **Status awal:** Semua item belum dikerjakan sampai diverifikasi pada
@@ -199,6 +199,24 @@ memverifikasi tanpa menandai pekerjaan besar selesai sekaligus.
     tombol `+`; memilih pasien tidak menampilkan tombol `+`; role akun di
     database tidak berubah; `dart format .`, `flutter analyze`, dan
     `flutter test` lulus.
+
+-   [x] **v0.1.2** - Perbaikan pendaftaran pasien, halaman Pengaturan, dan
+    sidik jari asli Android. Hilangkan field tahun lahir terpisah dari form
+    pendaftaran pasien (cukup tanggal lahir; `birth_year` diturunkan otomatis
+    dari `birth_date`), pindahkan pemilih bahasa ke halaman Pengaturan yang
+    dibuka dari tombol gerigi di Profil, dan ganti sidik jari mock dengan
+    verifikasi biometrik native `local_auth` (`biometricOnly`, permission
+    `USE_BIOMETRIC`, `FlutterFragmentActivity`) yang tetap menyediakan
+    fallback simulasi berlabel SIMULASI tanpa menyimpan biometrik mentah.
+    Perbarui ARB/teks ke tiga bahasa, test unit/widget/integration, dokumentasi
+    rilis, CHANGELOG, dan versi aplikasi `0.1.2+22`. **E2E/QA:** form
+    pendaftaran tidak memiliki input tahun lahir dan tetap menyimpan
+    `birth_year`; alur tanpa telepon dan peringatan duplikasi tetap lulus;
+    Pengaturan dapat dibuka dari Profil, perubahan locale instan dan persisten;
+    tombol sidik jari memanggil prompt biometrik nyata, menangani gagal/batal/
+    tidak tersedia dengan pesan jelas, dan fallback SIMULASI tetap memilih
+    pasien demo; tidak ada penyimpanan biometrik mentah; `dart format .`,
+    `flutter analyze`, `flutter test`, dan `flutter build apk --debug` lulus.
 
 ## Checklist Perintah QA
 

@@ -111,7 +111,8 @@ void main() {
     await tester.tap(find.text('Profil'));
     await settle(tester);
     expect(find.bySemanticsLabel('QR Code'), findsOneWidget);
-    expect(find.bySemanticsLabel('Simulasi Sidik Jari'), findsOneWidget);
+    expect(find.bySemanticsLabel('Sidik Jari'), findsOneWidget);
+    expect(find.bySemanticsLabel('Pengaturan'), findsOneWidget);
     expect(
       find.bySemanticsLabel('Gambar sampul profil placeholder lokal'),
       findsOneWidget,
@@ -230,7 +231,11 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey<String>('medical-nav-profile')));
     await settle(tester);
-    for (final key in ['profile-qr-button', 'profile-fingerprint-button']) {
+    for (final key in [
+      'profile-qr-button',
+      'profile-fingerprint-button',
+      'profile-settings-button',
+    ]) {
       final size = tester.getSize(find.byKey(ValueKey<String>(key)));
       expect(size.height, greaterThanOrEqualTo(48), reason: key);
     }
