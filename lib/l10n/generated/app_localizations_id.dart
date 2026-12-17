@@ -1105,4 +1105,33 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get unitPulse => 'bpm';
+
+  @override
+  String get unsavedChangesTitle => 'Perubahan belum disimpan';
+
+  @override
+  String get unsavedChangesMessage =>
+      'Ada perubahan yang belum disimpan. Yakin keluar tanpa menyimpan?';
+
+  @override
+  String get unsavedChangesStay => 'Tetap di sini';
+
+  @override
+  String get unsavedChangesDiscard => 'Keluar tanpa menyimpan';
+
+  @override
+  String patientResultOpenSemantics(String name) {
+    return 'Buka pemeriksaan untuk $name';
+  }
+
+  @override
+  String notificationCompleteSemantics(String title) {
+    return 'Tandai $title sudah diminum';
+  }
+
+  @override
+  String get loadingPatientSearch => 'Mencari pasien...';
+
+  @override
+  String get loadingPreExamSummary => 'Memuat ringkasan pra-pemeriksaan...';
 }

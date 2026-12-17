@@ -392,5 +392,19 @@
   "unitBloodPressure": "mmHg",
   "unitTemperature": "°C",
   "unitWeight": "kg",
-  "unitPulse": "bpm"
+  "unitPulse": "bpm",
+  "unsavedChangesTitle": "Alterações não guardadas",
+  "unsavedChangesMessage": "Existem alterações não guardadas. Sair sem guardar?",
+  "unsavedChangesStay": "Ficar aqui",
+  "unsavedChangesDiscard": "Sair sem guardar",
+  "patientResultOpenSemantics": "Abrir exame de {name}",
+  "@patientResultOpenSemantics": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "notificationCompleteSemantics": "Marcar {title} como já tomado",
+  "@notificationCompleteSemantics": {
+    "placeholders": { "title": { "type": "String" } }
+  },
+  "loadingPatientSearch": "A pesquisar pacientes...",
+  "loadingPreExamSummary": "A carregar resumo pré-exame..."
 }

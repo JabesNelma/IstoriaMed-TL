@@ -6,6 +6,7 @@ import '../../app/providers/active_account_scope.dart';
 import '../../core/policy/role_policy.dart';
 import '../../core/widgets/demo_badge.dart';
 import '../../core/widgets/state_views.dart';
+import '../../core/widgets/unsaved_changes_dialog.dart';
 import '../../data/models/user.dart';
 import '../../data/providers/active_account_controller.dart';
 import '../../data/repositories/examination_repository.dart';
@@ -30,6 +31,26 @@ class PatientExaminationPage extends StatefulWidget {
 
 class _PatientExaminationPageState extends State<PatientExaminationPage> {
   int _summaryVersion = 0;
+  bool _dirty = false;
+  bool _allowPop = false;
+
+  bool get _hasUnsavedChanges => _dirty && !_allowPop;
+
+  void _onDirtyChanged(bool dirty) {
+    if (_dirty == dirty) {
+      return;
+    }
+    setState(() => _dirty = dirty);
+  }
+
+  Future<void> _confirmDiscardChanges() async {
+    final discard = await showUnsavedChangesDialog(context);
+    if (discard != true || !mounted) {
+      return;
+    }
+    setState(() => _allowPop = true);
+    Navigator.of(context).pop();
+  }
 
   bool _canUseFlow(ActiveAccountController? controller) {
     final user = controller?.activeUser;
@@ -46,25 +67,34 @@ class _PatientExaminationPageState extends State<PatientExaminationPage> {
     final controller = ActiveAccountScope.maybeOf(context);
     final authorized = _canUseFlow(controller);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.examinationTitle),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 16),
-            child: Center(child: DemoBadge()),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: authorized
-            ? _buildAuthorizedBody(context, controller!)
-            : EmptyStateView(
-                key: ValueKey<String>('examination-denied'),
-                icon: Icons.lock_outline,
-                title: l10n.accessDeniedTitle,
-                message: l10n.examinationDeniedMessage,
-              ),
+    return PopScope(
+      canPop: !authorized || !_hasUnsavedChanges,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop || !authorized || _allowPop) {
+          return;
+        }
+        _confirmDiscardChanges();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.examinationTitle),
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: 16),
+              child: Center(child: DemoBadge()),
+            ),
+          ],
+        ),
+        body: SafeArea(
+          child: authorized
+              ? _buildAuthorizedBody(context, controller!)
+              : EmptyStateView(
+                  key: ValueKey<String>('examination-denied'),
+                  icon: Icons.lock_outline,
+                  title: l10n.accessDeniedTitle,
+                  message: l10n.examinationDeniedMessage,
+                ),
+        ),
       ),
     );
   }
@@ -191,6 +221,7 @@ class _PatientExaminationPageState extends State<PatientExaminationPage> {
           SoapSubjectiveObjectiveForm(
             role: activeUser.role,
             onSave: _saveExamination,
+            onDirtyChanged: _onDirtyChanged,
           ),
         ],
       ),

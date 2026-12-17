@@ -12,6 +12,8 @@ class DemoBadge extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Semantics(
+      container: true,
+      excludeSemantics: true,
       label: context.l10n.demoIndicatorSemantics,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

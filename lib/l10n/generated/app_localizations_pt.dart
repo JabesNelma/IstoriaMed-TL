@@ -1112,4 +1112,33 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get unitPulse => 'bpm';
+
+  @override
+  String get unsavedChangesTitle => 'Alterações não guardadas';
+
+  @override
+  String get unsavedChangesMessage =>
+      'Existem alterações não guardadas. Sair sem guardar?';
+
+  @override
+  String get unsavedChangesStay => 'Ficar aqui';
+
+  @override
+  String get unsavedChangesDiscard => 'Sair sem guardar';
+
+  @override
+  String patientResultOpenSemantics(String name) {
+    return 'Abrir exame de $name';
+  }
+
+  @override
+  String notificationCompleteSemantics(String title) {
+    return 'Marcar $title como já tomado';
+  }
+
+  @override
+  String get loadingPatientSearch => 'A pesquisar pacientes...';
+
+  @override
+  String get loadingPreExamSummary => 'A carregar resumo pré-exame...';
 }

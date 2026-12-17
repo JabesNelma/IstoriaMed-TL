@@ -430,34 +430,47 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
     final l10n = context.l10n;
 
     if (_loading) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 32),
-        child: Center(child: CircularProgressIndicator()),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 32),
+        child: Center(
+          child: Semantics(
+            liveRegion: true,
+            label: l10n.loadingPatientSearch,
+            excludeSemantics: true,
+            child: const CircularProgressIndicator(),
+          ),
+        ),
       );
     }
     if (_error != null) {
-      return Card(
-        key: const ValueKey<String>('patient-search-error'),
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(l10n.patientSearchError, style: theme.textTheme.bodyMedium),
-              const SizedBox(height: 12),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
-                  onPressed: () {
-                    final controller = ActiveAccountScope.of(context);
-                    _submitSearch(controller);
-                  },
-                  icon: const Icon(Icons.refresh),
-                  label: Text(l10n.retry),
+      return Semantics(
+        liveRegion: true,
+        child: Card(
+          key: const ValueKey<String>('patient-search-error'),
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.patientSearchError,
+                  style: theme.textTheme.bodyMedium,
                 ),
-              ),
-            ],
+                const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      final controller = ActiveAccountScope.of(context);
+                      _submitSearch(controller);
+                    },
+                    icon: const Icon(Icons.refresh),
+                    label: Text(l10n.retry),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -545,63 +558,64 @@ class _PatientResultCard extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final l10n = context.l10n;
 
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: ValueKey<String>('patient-result-${patient.id}'),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              CircleAvatar(
-                backgroundColor: colorScheme.primaryContainer,
-                foregroundColor: colorScheme.onPrimaryContainer,
-                child: const Icon(Icons.person_outline),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      patient.fullName,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l10n.patientResultBirth(
-                        PatientSearchLabels.birthDate(
-                          l10n,
-                          patient.birthDate,
-                          patient.birthYear,
+    final birthLabel = l10n.patientResultBirth(
+      PatientSearchLabels.birthDate(l10n, patient.birthDate, patient.birthYear),
+    );
+    final genderLabel = l10n.patientResultGender(
+      PatientSearchLabels.gender(l10n, patient.gender),
+    );
+    final idLabel = l10n.patientResultId(
+      PatientSearchLabels.maskId(patient.id),
+    );
+
+    return Semantics(
+      button: true,
+      label: '${patient.fullName}. $birthLabel. $genderLabel. $idLabel',
+      hint: l10n.patientResultOpenSemantics(patient.fullName),
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: ValueKey<String>('patient-result-${patient.id}'),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  backgroundColor: colorScheme.primaryContainer,
+                  foregroundColor: colorScheme.onPrimaryContainer,
+                  child: const Icon(Icons.person_outline),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        patient.fullName,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    Text(
-                      l10n.patientResultGender(
-                        PatientSearchLabels.gender(l10n, patient.gender),
+                      const SizedBox(height: 4),
+                      Text(birthLabel, style: theme.textTheme.bodySmall),
+                      Text(genderLabel, style: theme.textTheme.bodySmall),
+                      Text(
+                        idLabel,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                       ),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    Text(
-                      l10n.patientResultId(
-                        PatientSearchLabels.maskId(patient.id),
-                      ),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              const Icon(Icons.chevron_right),
-            ],
+                const SizedBox(width: 8),
+                const Icon(Icons.chevron_right),
+              ],
+            ),
           ),
         ),
       ),

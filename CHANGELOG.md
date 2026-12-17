@@ -4,6 +4,43 @@ Semua perubahan penting pada IstoriaMed-TL dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 versi mengikuti Semantic Versioning.
 
+## [0.0.18] - 2026-12-17
+
+### Added
+- Dialog konfirmasi perubahan belum disimpan
+  (`lib/core/widgets/unsaved_changes_dialog.dart`) dengan `PopScope` pada
+  form pendaftaran pasien dan form SOAP pemeriksaan.
+- Semantics aksesibilitas untuk tab navigasi, tombol `+` tenaga medis,
+  badge DEMO, kartu pencarian, timeline Istoria, pengingat, serta state
+  loading/error/empty dengan `liveRegion`.
+- Test baru untuk aksesibilitas, konfirmasi unsaved changes, layout
+  full-flow pada ukuran layar target, query plan, flow offline, dan
+  pemeriksaan statis tanpa dependensi jaringan.
+- Key ARB baru untuk label semantics, state loading, dan dialog
+  unsaved changes pada locale Tetum, Português, dan Indonesia.
+- Laporan rilis `docs/releases/v0.0.18.md`.
+
+### Changed
+- Touch target ditingkatkan: `materialTapTargetSize: padded` dan ukuran
+  minimum 48×48 dp untuk tombol teks.
+- Hardening startup: kegagalan memuat locale tidak mencegah aplikasi
+  dibuka; error database ditampilkan melalui `ErrorStateView` dengan retry.
+- `MedicalRecordRepository.listByPatient` dan `listByExaminer` memakai
+  `ORDER BY created_at DESC` agar mengikuti indeks tanpa temp B-tree;
+  tie-break `id` dilakukan di Dart.
+- `pubspec.yaml`: versi aplikasi dinaikkan menjadi `0.0.18+18`.
+- `docs/ROADMAP.md`: milestone v0.0.18 ditandai selesai.
+
+### Validasi
+- `dart format .`: 128 file diperiksa, 0 perubahan.
+- `flutter analyze`: tidak ada issue.
+- `flutter test`: seluruh test lulus.
+
+### Known issues
+- Uji airplane mode dan build/install Android fisik belum dijalankan karena
+  tidak ada perangkat/emulator Android di environment; verifikasi offline
+  dilakukan melalui pemeriksaan statis dan integration test SQLite lokal.
+
 ## [0.0.17] - 2026-12-17
 
 ### Added

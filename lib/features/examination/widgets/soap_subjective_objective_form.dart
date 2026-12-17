@@ -24,6 +24,7 @@ class SoapSubjectiveObjectiveForm extends StatefulWidget {
     this.examinationDate,
     this.onValidated,
     this.onSave,
+    this.onDirtyChanged,
   });
 
   /// Role akun tenaga medis yang sedang mengisi form.
@@ -43,6 +44,10 @@ class SoapSubjectiveObjectiveForm extends StatefulWidget {
   /// Bila `null`, tombol simpan tidak ditampilkan (misalnya pada mode
   /// validasi saja).
   final Future<void> Function(SoapFormData data)? onSave;
+
+  /// Dipanggil saat status form berubah antara bersih dan memiliki perubahan
+  /// belum disimpan. Dipakai halaman induk untuk konfirmasi sebelum keluar.
+  final ValueChanged<bool>? onDirtyChanged;
 
   @override
   State<SoapSubjectiveObjectiveForm> createState() =>
@@ -76,6 +81,7 @@ class _SoapSubjectiveObjectiveFormState
   String? _saveError;
   bool _submitting = false;
   bool _saving = false;
+  bool _dirty = false;
 
   bool get _canEditAssessment =>
       RolePolicy.can(widget.role, AppCapability.editSoapAssessment);
@@ -114,10 +120,27 @@ class _SoapSubjectiveObjectiveFormState
     super.dispose();
   }
 
+  void _markDirty() {
+    if (_dirty) {
+      return;
+    }
+    _dirty = true;
+    widget.onDirtyChanged?.call(true);
+  }
+
+  void _markClean() {
+    if (!_dirty) {
+      return;
+    }
+    _dirty = false;
+    widget.onDirtyChanged?.call(false);
+  }
+
   void _handleChanged(String _) {
     if (_saving) {
       return;
     }
+    _markDirty();
     _clearValidationState();
   }
 
@@ -139,6 +162,7 @@ class _SoapSubjectiveObjectiveFormState
   }
 
   void _addPrescription() {
+    _markDirty();
     setState(() {
       _prescriptions.add(_PrescriptionEntry());
       _validation = null;
@@ -151,6 +175,7 @@ class _SoapSubjectiveObjectiveFormState
     if (_prescriptions.length <= 1 || index >= _prescriptions.length) {
       return;
     }
+    _markDirty();
     setState(() {
       final removed = _prescriptions.removeAt(index);
       removed.dispose();
@@ -183,6 +208,7 @@ class _SoapSubjectiveObjectiveFormState
       return;
     }
     _nextCheckupController.text = DateCodec.formatDateOnly(picked) ?? '';
+    _markDirty();
     _clearValidationState();
   }
 
@@ -264,6 +290,7 @@ class _SoapSubjectiveObjectiveFormState
       if (!mounted) {
         return;
       }
+      _markClean();
       setState(() {
         _saving = false;
         _savedData = data;
@@ -596,6 +623,7 @@ class _SoapSubjectiveObjectiveFormState
                 label: Text(diagnosis),
                 selected: _selectedQuickDiagnosis == diagnosis,
                 onSelected: (selected) {
+                  _markDirty();
                   setState(() {
                     _selectedQuickDiagnosis = selected ? diagnosis : null;
                     _validation = null;

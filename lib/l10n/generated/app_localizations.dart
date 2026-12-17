@@ -2030,6 +2030,54 @@ abstract class AppLocalizations {
   /// In tet, this message translates to:
   /// **'bpm'**
   String get unitPulse;
+
+  /// No description provided for @unsavedChangesTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Mudansa seidauk rai'**
+  String get unsavedChangesTitle;
+
+  /// No description provided for @unsavedChangesMessage.
+  ///
+  /// In tet, this message translates to:
+  /// **'Iha mudansa ne\'ebé seidauk rai. Diferente sai la rai?'**
+  String get unsavedChangesMessage;
+
+  /// No description provided for @unsavedChangesStay.
+  ///
+  /// In tet, this message translates to:
+  /// **'Nafatin iha ne\'e'**
+  String get unsavedChangesStay;
+
+  /// No description provided for @unsavedChangesDiscard.
+  ///
+  /// In tet, this message translates to:
+  /// **'Sai la rai'**
+  String get unsavedChangesDiscard;
+
+  /// No description provided for @patientResultOpenSemantics.
+  ///
+  /// In tet, this message translates to:
+  /// **'Loke pemeriksaan ba {name}'**
+  String patientResultOpenSemantics(String name);
+
+  /// No description provided for @notificationCompleteSemantics.
+  ///
+  /// In tet, this message translates to:
+  /// **'Marka {title} ona uza'**
+  String notificationCompleteSemantics(String title);
+
+  /// No description provided for @loadingPatientSearch.
+  ///
+  /// In tet, this message translates to:
+  /// **'Buka paziente...'**
+  String get loadingPatientSearch;
+
+  /// No description provided for @loadingPreExamSummary.
+  ///
+  /// In tet, this message translates to:
+  /// **'Karega sumáriu antes pemeriksaan...'**
+  String get loadingPreExamSummary;
 }
 
 class _AppLocalizationsDelegate

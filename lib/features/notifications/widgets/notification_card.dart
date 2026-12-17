@@ -138,19 +138,30 @@ class NotificationCard extends StatelessWidget {
                     ),
                   ),
                 if (canCompleteMedication)
-                  FilledButton.tonalIcon(
-                    key: ValueKey<String>(
-                      'notification-complete-${notification.id}',
+                  Semantics(
+                    button: true,
+                    enabled: !isCompleting,
+                    label: l10n.notificationCompleteSemantics(
+                      notification.title,
                     ),
-                    onPressed: isCompleting ? null : onMarkMedicationCompleted,
-                    icon: isCompleting
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.check),
-                    label: Text(l10n.markTaken),
+                    onTap: isCompleting ? null : onMarkMedicationCompleted,
+                    excludeSemantics: true,
+                    child: FilledButton.tonalIcon(
+                      key: ValueKey<String>(
+                        'notification-complete-${notification.id}',
+                      ),
+                      onPressed: isCompleting
+                          ? null
+                          : onMarkMedicationCompleted,
+                      icon: isCompleting
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.check),
+                      label: Text(l10n.markTaken),
+                    ),
                   ),
               ],
             ),
@@ -171,35 +182,41 @@ class _StatusChip extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: isCompleted
-            ? colorScheme.secondaryContainer
-            : colorScheme.tertiaryContainer,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            isCompleted ? Icons.check_circle_outline : Icons.pending_outlined,
-            size: 14,
-            color: isCompleted
-                ? colorScheme.onSecondaryContainer
-                : colorScheme.onTertiaryContainer,
-          ),
-          const SizedBox(width: 4),
-          Text(
-            NotificationsLabels.status(context.l10n, isCompleted),
-            style: theme.textTheme.labelSmall?.copyWith(
+    final statusLabel = NotificationsLabels.status(context.l10n, isCompleted);
+
+    return Semantics(
+      label: statusLabel,
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: isCompleted
+              ? colorScheme.secondaryContainer
+              : colorScheme.tertiaryContainer,
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              isCompleted ? Icons.check_circle_outline : Icons.pending_outlined,
+              size: 14,
               color: isCompleted
                   ? colorScheme.onSecondaryContainer
                   : colorScheme.onTertiaryContainer,
-              fontWeight: FontWeight.w700,
             ),
-          ),
-        ],
+            const SizedBox(width: 4),
+            Text(
+              statusLabel,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: isCompleted
+                    ? colorScheme.onSecondaryContainer
+                    : colorScheme.onTertiaryContainer,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

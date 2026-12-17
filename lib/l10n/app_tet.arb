@@ -392,5 +392,19 @@
   "unitBloodPressure": "mmHg",
   "unitTemperature": "°C",
   "unitWeight": "kg",
-  "unitPulse": "bpm"
+  "unitPulse": "bpm",
+  "unsavedChangesTitle": "Mudansa seidauk rai",
+  "unsavedChangesMessage": "Iha mudansa ne'ebé seidauk rai. Diferente sai la rai?",
+  "unsavedChangesStay": "Nafatin iha ne'e",
+  "unsavedChangesDiscard": "Sai la rai",
+  "patientResultOpenSemantics": "Loke pemeriksaan ba {name}",
+  "@patientResultOpenSemantics": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "notificationCompleteSemantics": "Marka {title} ona uza",
+  "@notificationCompleteSemantics": {
+    "placeholders": { "title": { "type": "String" } }
+  },
+  "loadingPatientSearch": "Buka paziente...",
+  "loadingPreExamSummary": "Karega sumáriu antes pemeriksaan..."
 }

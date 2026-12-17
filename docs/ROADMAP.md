@@ -159,7 +159,7 @@ memverifikasi tanpa menandai pekerjaan besar selesai sekaligus.
     yang hilang; input rekam medis/nama tidak diterjemahkan otomatis;
     format tanggal tampil sesuai locale.
 
--   [ ] **v0.0.18** - Hardening UX, aksesibilitas, dan offline. Perbaiki
+-   [x] **v0.0.18** - Hardening UX, aksesibilitas, dan offline. Perbaiki
     overflow, touch target, semantics, pesan error, loading, empty
     state, konfirmasi form, dan query performance. Pastikan tidak ada
     kebutuhan internet. **E2E/QA:** jalankan seluruh flow utama dalam

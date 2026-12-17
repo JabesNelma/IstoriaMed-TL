@@ -41,26 +41,30 @@ class LoadingStateView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final message = this.message;
+    final semanticsLabel = message ?? context.l10n.loadingData;
 
-    return _StateLayout(
-      children: [
-        Semantics(
-          label: message ?? context.l10n.loadingData,
-          child: const SizedBox(
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      excludeSemantics: true,
+      label: semanticsLabel,
+      child: _StateLayout(
+        children: [
+          const SizedBox(
             width: 40,
             height: 40,
             child: CircularProgressIndicator(strokeWidth: 4),
           ),
-        ),
-        if (message != null) ...[
-          const SizedBox(height: 16),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
+          if (message != null) ...[
+            const SizedBox(height: 16),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
@@ -88,34 +92,38 @@ class ErrorStateView extends StatelessWidget {
     final title = this.title ?? context.l10n.errorTitle;
     final retryLabel = this.retryLabel ?? context.l10n.retry;
 
-    return _StateLayout(
-      children: [
-        Icon(Icons.error_outline, size: 56, color: colorScheme.error),
-        const SizedBox(height: 16),
-        Text(
-          title,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: _StateLayout(
+        children: [
+          Icon(Icons.error_outline, size: 56, color: colorScheme.error),
+          const SizedBox(height: 16),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
           ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          message,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: colorScheme.onSurfaceVariant,
+          const SizedBox(height: 8),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
           ),
-        ),
-        if (onRetry != null) ...[
-          const SizedBox(height: 24),
-          FilledButton.icon(
-            onPressed: onRetry,
-            icon: const Icon(Icons.refresh),
-            label: Text(retryLabel),
-          ),
+          if (onRetry != null) ...[
+            const SizedBox(height: 24),
+            FilledButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh),
+              label: Text(retryLabel),
+            ),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
@@ -142,29 +150,32 @@ class EmptyStateView extends StatelessWidget {
     final title = this.title;
     final action = this.action;
 
-    return _StateLayout(
-      children: [
-        Icon(icon, size: 56, color: colorScheme.onSurfaceVariant),
-        if (title != null) ...[
-          const SizedBox(height: 16),
+    return Semantics(
+      container: true,
+      child: _StateLayout(
+        children: [
+          Icon(icon, size: 56, color: colorScheme.onSurfaceVariant),
+          if (title != null) ...[
+            const SizedBox(height: 16),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+          const SizedBox(height: 8),
           Text(
-            title,
+            message,
             textAlign: TextAlign.center,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
             ),
           ),
+          if (action != null) ...[const SizedBox(height: 24), action],
         ],
-        const SizedBox(height: 8),
-        Text(
-          message,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: colorScheme.onSurfaceVariant,
-          ),
-        ),
-        if (action != null) ...[const SizedBox(height: 24), action],
-      ],
+      ),
     );
   }
 }

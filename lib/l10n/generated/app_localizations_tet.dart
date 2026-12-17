@@ -1099,4 +1099,33 @@ class AppLocalizationsTet extends AppLocalizations {
 
   @override
   String get unitPulse => 'bpm';
+
+  @override
+  String get unsavedChangesTitle => 'Mudansa seidauk rai';
+
+  @override
+  String get unsavedChangesMessage =>
+      'Iha mudansa ne\'ebé seidauk rai. Diferente sai la rai?';
+
+  @override
+  String get unsavedChangesStay => 'Nafatin iha ne\'e';
+
+  @override
+  String get unsavedChangesDiscard => 'Sai la rai';
+
+  @override
+  String patientResultOpenSemantics(String name) {
+    return 'Loke pemeriksaan ba $name';
+  }
+
+  @override
+  String notificationCompleteSemantics(String title) {
+    return 'Marka $title ona uza';
+  }
+
+  @override
+  String get loadingPatientSearch => 'Buka paziente...';
+
+  @override
+  String get loadingPreExamSummary => 'Karega sumáriu antes pemeriksaan...';
 }

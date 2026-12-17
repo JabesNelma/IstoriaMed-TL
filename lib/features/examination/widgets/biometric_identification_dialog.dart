@@ -105,17 +105,22 @@ class _BiometricIdentificationDialogState
             ),
             const SizedBox(height: 12),
             if (_isScanning)
-              Center(
-                child: Column(
-                  children: [
-                    const SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(strokeWidth: 3),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(l10n.runningSimulation),
-                  ],
+              Semantics(
+                liveRegion: true,
+                label: l10n.runningSimulation,
+                excludeSemantics: true,
+                child: Center(
+                  child: Column(
+                    children: [
+                      const SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(strokeWidth: 3),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(l10n.runningSimulation),
+                    ],
+                  ),
                 ),
               )
             else if (_hasResult)

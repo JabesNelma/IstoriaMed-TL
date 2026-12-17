@@ -13,7 +13,12 @@ Future<void> main() async {
     settingsRepository: AppSettingsRepository(database),
   );
   await controller.load();
-  await localeController.load();
+  try {
+    await localeController.load();
+  } catch (_) {
+    // Locale bersifat non-kritis; kegagalan database tetap ditampilkan sebagai
+    // error state yang ramah oleh ActiveAccountController.
+  }
   runApp(
     IstoriaMedApp(
       activeAccountController: controller,

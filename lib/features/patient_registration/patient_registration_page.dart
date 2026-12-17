@@ -8,6 +8,7 @@ import '../../core/policy/role_policy.dart';
 import '../../core/utils/date_codec.dart';
 import '../../core/widgets/demo_badge.dart';
 import '../../core/widgets/state_views.dart';
+import '../../core/widgets/unsaved_changes_dialog.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/user.dart';
 import '../../data/providers/active_account_controller.dart';
@@ -49,6 +50,11 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
   String? _birthGroupError;
   String? _submitError;
   bool _saving = false;
+  bool _dirty = false;
+  bool _saved = false;
+  bool _allowPop = false;
+
+  bool get _hasUnsavedChanges => _dirty && !_saved;
 
   @override
   void dispose() {
@@ -100,6 +106,23 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
     if (_birthYearController.text.trim().isEmpty) {
       _birthYearController.text = picked.year.toString();
     }
+    _markDirty();
+  }
+
+  void _markDirty() {
+    if (_dirty) {
+      return;
+    }
+    setState(() => _dirty = true);
+  }
+
+  Future<void> _confirmDiscardChanges() async {
+    final discard = await showUnsavedChangesDialog(context);
+    if (discard != true || !mounted) {
+      return;
+    }
+    setState(() => _allowPop = true);
+    Navigator.of(context).pop();
   }
 
   Future<void> _submit(ActiveAccountController controller) async {
@@ -179,6 +202,7 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
       if (!mounted) {
         return;
       }
+      _saved = true;
       await _showSuccess(patient);
       if (!mounted) {
         return;
@@ -306,33 +330,42 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
     final controller = ActiveAccountScope.maybeOf(context);
     final authorized = _canRegister(controller);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          PatientRegistrationLabels.title(l10n),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 16),
-            child: Center(child: DemoBadge()),
+    return PopScope(
+      canPop: !authorized || !_hasUnsavedChanges || _allowPop,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop || _allowPop || !authorized) {
+          return;
+        }
+        _confirmDiscardChanges();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            PatientRegistrationLabels.title(l10n),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-        ],
+          actions: const [
+            Padding(
+              padding: EdgeInsets.only(right: 16),
+              child: Center(child: DemoBadge()),
+            ),
+          ],
+        ),
+        body: SafeArea(
+          child: authorized
+              ? _buildAuthorizedBody(context, controller!)
+              : EmptyStateView(
+                  key: ValueKey<String>('patient-registration-denied'),
+                  icon: Icons.lock_outline,
+                  title: l10n.accessDeniedTitle,
+                  message: l10n.registrationDeniedMessage,
+                ),
+        ),
+        bottomNavigationBar: authorized
+            ? _buildSaveBar(context, controller!)
+            : null,
       ),
-      body: SafeArea(
-        child: authorized
-            ? _buildAuthorizedBody(context, controller!)
-            : EmptyStateView(
-                key: ValueKey<String>('patient-registration-denied'),
-                icon: Icons.lock_outline,
-                title: l10n.accessDeniedTitle,
-                message: l10n.registrationDeniedMessage,
-              ),
-      ),
-      bottomNavigationBar: authorized
-          ? _buildSaveBar(context, controller!)
-          : null,
     );
   }
 
@@ -360,6 +393,7 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
           TextField(
             key: const ValueKey<String>('patient-registration-name'),
             controller: _nameController,
+            onChanged: (_) => _markDirty(),
             textInputAction: TextInputAction.next,
             textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(
@@ -380,6 +414,7 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
                     'patient-registration-birth-date',
                   ),
                   controller: _birthDateController,
+                  onChanged: (_) => _markDirty(),
                   keyboardType: TextInputType.datetime,
                   decoration: InputDecoration(
                     labelText: l10n.patientSearchBirthDateLabel,
@@ -404,6 +439,7 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
                     'patient-registration-birth-year',
                   ),
                   controller: _birthYearController,
+                  onChanged: (_) => _markDirty(),
                   keyboardType: TextInputType.number,
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
@@ -450,7 +486,10 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
                   child: Text(PatientRegistrationLabels.gender(l10n, gender)),
                 ),
             ],
-            onChanged: (value) => setState(() => _gender = value),
+            onChanged: (value) {
+              _dirty = true;
+              setState(() => _gender = value);
+            },
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<BloodType?>(
@@ -474,12 +513,16 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
                   ),
                 ),
             ],
-            onChanged: (value) => setState(() => _bloodType = value),
+            onChanged: (value) {
+              _dirty = true;
+              setState(() => _bloodType = value);
+            },
           ),
           const SizedBox(height: 12),
           TextField(
             key: const ValueKey<String>('patient-registration-phone'),
             controller: _phoneController,
+            onChanged: (_) => _markDirty(),
             keyboardType: TextInputType.phone,
             decoration: InputDecoration(
               labelText: l10n.registrationPhoneLabel,
@@ -492,6 +535,7 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
           TextField(
             key: const ValueKey<String>('patient-registration-allergies'),
             controller: _allergiesController,
+            onChanged: (_) => _markDirty(),
             decoration: InputDecoration(
               labelText: l10n.registrationAllergiesLabel,
               border: const OutlineInputBorder(),
@@ -501,6 +545,7 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
           TextField(
             key: const ValueKey<String>('patient-registration-municipality'),
             controller: _municipalityController,
+            onChanged: (_) => _markDirty(),
             decoration: InputDecoration(
               labelText: l10n.registrationMunicipalityLabel,
               border: const OutlineInputBorder(),
@@ -510,6 +555,7 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
           TextField(
             key: const ValueKey<String>('patient-registration-postu'),
             controller: _postuController,
+            onChanged: (_) => _markDirty(),
             decoration: InputDecoration(
               labelText: l10n.registrationPostuLabel,
               border: const OutlineInputBorder(),
@@ -519,6 +565,7 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
           TextField(
             key: const ValueKey<String>('patient-registration-suco'),
             controller: _sucoController,
+            onChanged: (_) => _markDirty(),
             decoration: InputDecoration(
               labelText: l10n.registrationSucoLabel,
               border: const OutlineInputBorder(),
@@ -528,6 +575,7 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
           TextField(
             key: const ValueKey<String>('patient-registration-aldeia'),
             controller: _aldeiaController,
+            onChanged: (_) => _markDirty(),
             decoration: InputDecoration(
               labelText: l10n.registrationAldeiaLabel,
               border: const OutlineInputBorder(),

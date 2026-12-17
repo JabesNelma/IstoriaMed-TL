@@ -32,13 +32,15 @@ class MedicalBottomBar extends StatelessWidget {
           ? colorScheme.primary
           : colorScheme.onSurfaceVariant;
       return Expanded(
-        child: InkWell(
-          key: ValueKey<String>('medical-nav-${tab.name}'),
+        child: Semantics(
+          button: true,
+          selected: selected,
+          label: label,
           onTap: () => onTabSelected(tab.index),
-          child: Semantics(
-            button: true,
-            selected: selected,
-            label: label,
+          excludeSemantics: true,
+          child: InkWell(
+            key: ValueKey<String>('medical-nav-${tab.name}'),
+            onTap: () => onTabSelected(tab.index),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
               child: Column(
@@ -80,22 +82,25 @@ class MedicalBottomBar extends StatelessWidget {
               tabSlot(AppTab.istoria),
               Expanded(
                 child: Center(
-                  child: Tooltip(
-                    message: l10n.examinationTitle,
-                    child: Material(
-                      color: colorScheme.primary,
-                      elevation: 4,
-                      shape: const CircleBorder(),
-                      child: InkWell(
-                        key: const ValueKey<String>('medical-exam-button'),
-                        customBorder: const CircleBorder(),
-                        onTap: onExaminationTap,
-                        child: SizedBox(
-                          width: 52,
-                          height: 52,
-                          child: Semantics(
-                            button: true,
-                            label: l10n.examinationTitle,
+                  child: Semantics(
+                    button: true,
+                    label: l10n.examinationTitle,
+                    onTap: onExaminationTap,
+                    excludeSemantics: true,
+                    child: Tooltip(
+                      message: l10n.examinationTitle,
+                      excludeFromSemantics: true,
+                      child: Material(
+                        color: colorScheme.primary,
+                        elevation: 4,
+                        shape: const CircleBorder(),
+                        child: InkWell(
+                          key: const ValueKey<String>('medical-exam-button'),
+                          customBorder: const CircleBorder(),
+                          onTap: onExaminationTap,
+                          child: SizedBox(
+                            width: 52,
+                            height: 52,
                             child: Icon(
                               Icons.add,
                               size: 28,

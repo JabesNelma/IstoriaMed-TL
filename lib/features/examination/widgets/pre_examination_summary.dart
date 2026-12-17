@@ -133,39 +133,47 @@ class _PreExaminationSummaryState extends State<PreExaminationSummary> {
     final l10n = context.l10n;
 
     if (_loading) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 16),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
         child: Center(
-          child: CircularProgressIndicator(
-            key: ValueKey<String>('pre-exam-summary-loading'),
+          child: Semantics(
+            liveRegion: true,
+            label: l10n.loadingPreExamSummary,
+            excludeSemantics: true,
+            child: const CircularProgressIndicator(
+              key: ValueKey<String>('pre-exam-summary-loading'),
+            ),
           ),
         ),
       );
     }
     if (_error != null) {
-      return Card(
-        key: const ValueKey<String>('pre-exam-summary-error'),
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                l10n.preExamSummaryLoadError,
-                style: theme.textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 12),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
-                  key: const ValueKey<String>('pre-exam-summary-retry'),
-                  onPressed: _retry,
-                  icon: const Icon(Icons.refresh),
-                  label: Text(l10n.retry),
+      return Semantics(
+        liveRegion: true,
+        child: Card(
+          key: const ValueKey<String>('pre-exam-summary-error'),
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.preExamSummaryLoadError,
+                  style: theme.textTheme.bodyMedium,
                 ),
-              ),
-            ],
+                const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton.icon(
+                    key: const ValueKey<String>('pre-exam-summary-retry'),
+                    onPressed: _retry,
+                    icon: const Icon(Icons.refresh),
+                    label: Text(l10n.retry),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       );

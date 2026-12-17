@@ -392,5 +392,19 @@
   "unitBloodPressure": "mmHg",
   "unitTemperature": "°C",
   "unitWeight": "kg",
-  "unitPulse": "bpm"
+  "unitPulse": "bpm",
+  "unsavedChangesTitle": "Perubahan belum disimpan",
+  "unsavedChangesMessage": "Ada perubahan yang belum disimpan. Yakin keluar tanpa menyimpan?",
+  "unsavedChangesStay": "Tetap di sini",
+  "unsavedChangesDiscard": "Keluar tanpa menyimpan",
+  "patientResultOpenSemantics": "Buka pemeriksaan untuk {name}",
+  "@patientResultOpenSemantics": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "notificationCompleteSemantics": "Tandai {title} sudah diminum",
+  "@notificationCompleteSemantics": {
+    "placeholders": { "title": { "type": "String" } }
+  },
+  "loadingPatientSearch": "Mencari pasien...",
+  "loadingPreExamSummary": "Memuat ringkasan pra-pemeriksaan..."
 }

@@ -133,9 +133,12 @@ class MedicalRecordRepository extends BaseRepository {
       DatabaseSchema.medicalRecordsTable,
       where: 'patient_id = ?',
       whereArgs: <Object?>[patientId],
-      orderBy: 'created_at DESC, id ASC',
+      // Indeks `idx_records_patient_created` sudah mengurutkan `created_at
+      // DESC`; tie-break `id` dilakukan di Dart agar query tidak memakai
+      // temp B-tree tambahan.
+      orderBy: 'created_at DESC',
     );
-    return rows.map(MedicalRecord.fromMap).toList(growable: false);
+    return _sortedNewestFirst(rows);
   }
 
   Future<List<MedicalRecord>> listByExaminer(String examinerId) async {
@@ -144,9 +147,27 @@ class MedicalRecordRepository extends BaseRepository {
       DatabaseSchema.medicalRecordsTable,
       where: 'examiner_id = ?',
       whereArgs: <Object?>[examinerId],
-      orderBy: 'created_at DESC, id ASC',
+      orderBy: 'created_at DESC',
     );
-    return rows.map(MedicalRecord.fromMap).toList(growable: false);
+    return _sortedNewestFirst(rows);
+  }
+
+  static List<MedicalRecord> _sortedNewestFirst(
+    List<Map<String, Object?>> rows,
+  ) {
+    final records = rows.map(MedicalRecord.fromMap).toList(growable: false);
+    if (records.length < 2) {
+      return records;
+    }
+    final sorted = records.toList();
+    sorted.sort((a, b) {
+      final byCreated = b.createdAt.compareTo(a.createdAt);
+      if (byCreated != 0) {
+        return byCreated;
+      }
+      return a.id.compareTo(b.id);
+    });
+    return List<MedicalRecord>.unmodifiable(sorted);
   }
 
   /// Menolak perubahan metadata audit maupun isi pemeriksaan.
