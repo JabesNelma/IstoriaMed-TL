@@ -1,0 +1,275 @@
+// IstoriaMed-TL backend schema (PostgreSQL / Neon)
+// See docs/BACKEND_ARCHITECTURE.md for architecture and offline sync notes.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PATIENT
+  DOCTOR
+  NURSE
+  MIDWIFE
+  HOSPITAL_ADMIN
+  SUPER_ADMIN
+}
+
+enum NotificationType {
+  MEDICATION
+  CHECKUP
+}
+
+model Facility {
+  id           String   @id @default(uuid())
+  name         String
+  code         String   @unique
+  address      String?
+  municipality String?
+  phone        String?
+  clientId     String?  @unique
+  syncVersion  Int      @default(1)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  deletedAt    DateTime?
+
+  users           User[]
+  patients        Patient[]
+  medicalRecords  MedicalRecord[]
+  medicineStocks  MedicineStock[]
+  doctorSchedules DoctorSchedule[]
+  auditLogs       AuditLog[]
+
+  @@index([name])
+}
+
+model User {
+  id               String    @id @default(uuid())
+  email            String    @unique
+  username         String    @unique
+  passwordHash     String
+  fullName         String
+  role             Role      @default(PATIENT)
+  facilityId       String?
+  phone            String?
+  medicalLicenseNo String?
+  isActive         Boolean   @default(true)
+  clientId         String?   @unique
+  syncVersion      Int       @default(1)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  deletedAt        DateTime?
+
+  facility          Facility?         @relation(fields: [facilityId], references: [id], onDelete: Restrict)
+  patient           Patient?
+  refreshTokens     RefreshToken[]
+  medicalRecords    MedicalRecord[]   @relation("ExaminerRecords")
+  doctorSchedules   DoctorSchedule[]
+  notifications     Notification[]
+  auditLogs         AuditLog[]
+
+  @@index([role])
+  @@index([facilityId])
+  @@index([updatedAt])
+}
+
+model Patient {
+  id             String    @id @default(uuid())
+  userId         String?   @unique
+  facilityId     String?
+  fullName       String
+  birthDate      DateTime? @db.Date
+  birthYear      Int?
+  gender         String?
+  bloodType      String?
+  allergies      String?
+  municipality   String?
+  postu          String?
+  suco           String?
+  aldeia         String?
+  phone          String?
+  fingerprintToken String? @unique
+  clientId       String?   @unique
+  syncVersion    Int       @default(1)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  user              User?             @relation(fields: [userId], references: [id], onDelete: Restrict)
+  facility          Facility?         @relation(fields: [facilityId], references: [id], onDelete: Restrict)
+  medicalRecords    MedicalRecord[]
+  prescriptions     Prescription[]
+  notifications     Notification[]
+
+  @@index([facilityId])
+  @@index([fullName])
+  @@index([birthDate])
+  @@index([updatedAt])
+}
+
+model MedicalRecord {
+  id                    String    @id @default(uuid())
+  clientId              String?   @unique
+  patientId             String
+  examinerId            String
+  examinerName          String
+  examinerRole          Role
+  facilityId            String?
+  facilityName          String
+  subjective            String
+  bloodPressureSystolic Int?
+  bloodPressureDiastolic Int?
+  temperature           Float?
+  weight                Float?
+  pulse                 Int?
+  assessmentDiagnosis   String?
+  treatmentPlan         String?
+  nextCheckupDate       DateTime? @db.Date
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  deletedAt             DateTime?
+  syncVersion           Int       @default(1)
+
+  patient       Patient        @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  examiner      User           @relation("ExaminerRecords", fields: [examinerId], references: [id], onDelete: Restrict)
+  facility      Facility?      @relation(fields: [facilityId], references: [id], onDelete: Restrict)
+  prescriptions Prescription[]
+  notifications Notification[]
+
+  @@index([patientId, createdAt])
+  @@index([examinerId, createdAt])
+  @@index([facilityId, createdAt])
+  @@index([updatedAt])
+}
+
+model Prescription {
+  id              String    @id @default(uuid())
+  clientId        String?   @unique
+  medicalRecordId String
+  patientId       String
+  medicineName    String
+  dosage          String
+  frequencyPerDay Int
+  durationDays    Int
+  reminderTimes   Json?
+  startDate       DateTime  @db.Date
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  deletedAt       DateTime?
+  syncVersion     Int       @default(1)
+
+  medicalRecord MedicalRecord @relation(fields: [medicalRecordId], references: [id], onDelete: Restrict)
+  patient       Patient       @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  notifications Notification[]
+
+  @@index([patientId])
+  @@index([medicalRecordId])
+  @@index([updatedAt])
+}
+
+model Notification {
+  id              String           @id @default(uuid())
+  clientId        String?          @unique
+  patientId       String
+  userId          String?
+  prescriptionId  String?
+  medicalRecordId String?
+  type            NotificationType
+  title           String
+  body            String
+  scheduledTime   DateTime
+  isCompleted     Boolean          @default(false)
+  completedAt     DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  deletedAt       DateTime?
+  syncVersion     Int              @default(1)
+
+  patient       Patient        @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  user          User?          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  prescription  Prescription?  @relation(fields: [prescriptionId], references: [id], onDelete: Restrict)
+  medicalRecord MedicalRecord? @relation(fields: [medicalRecordId], references: [id], onDelete: Restrict)
+
+  @@index([patientId, scheduledTime])
+  @@index([userId, isCompleted, scheduledTime])
+  @@index([updatedAt])
+}
+
+model MedicineStock {
+  id              String    @id @default(uuid())
+  clientId        String?   @unique
+  facilityId      String
+  medicineName    String
+  quantity        Int
+  unit            String
+  minimumQuantity Int       @default(0)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  deletedAt       DateTime?
+  syncVersion     Int       @default(1)
+
+  facility Facility @relation(fields: [facilityId], references: [id], onDelete: Restrict)
+
+  @@index([facilityId])
+  @@index([medicineName])
+  @@index([updatedAt])
+}
+
+model DoctorSchedule {
+  id           String    @id @default(uuid())
+  clientId     String?   @unique
+  facilityId   String
+  doctorId     String
+  scheduleDate DateTime  @db.Date
+  startTime    String
+  endTime      String
+  isPresent    Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+  syncVersion  Int       @default(1)
+
+  facility Facility @relation(fields: [facilityId], references: [id], onDelete: Restrict)
+  doctor   User     @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+
+  @@index([scheduleDate, startTime])
+  @@index([doctorId, scheduleDate])
+  @@index([facilityId, scheduleDate])
+  @@index([updatedAt])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  tokenHash String    @unique
+  userId    String
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorId    String?
+  facilityId String?
+  action     String
+  resource   String
+  resourceId String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  actor    User?     @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  facility Facility? @relation(fields: [facilityId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([resource, resourceId])
+  @@index([actorId])
+}

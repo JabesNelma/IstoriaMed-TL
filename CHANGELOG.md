@@ -4,6 +4,66 @@ Semua perubahan penting pada IstoriaMed-TL dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 versi mengikuti Semantic Versioning.
 
+## [0.3.0] - 2026-12-17
+
+### Added
+- **Monorepo:** `frontend/` (aplikasi Flutter dipindahkan dengan `git mv`),
+  `backend/` (NestJS + Prisma/PostgreSQL), `admin-web/` (React + Vite), dan
+  `docs/` tetap di root.
+- **Backend NestJS + PostgreSQL/Neon + Prisma:** schema `Facility`, `User`,
+  `Patient`, `MedicalRecord`, `Prescription`, `Notification`,
+  `MedicineStock`, `DoctorSchedule`, `RefreshToken`, `AuditLog`; migration
+  `20261217071835_init`; seed super admin dari env (`SUPER_ADMIN_*`) dengan
+  opsi dev staff (`SEED_DEV_STAFF=true`); `.env.example` tanpa secret.
+- **Auth:** register publik hanya role `PATIENT` + profil pasien; login email
+  atau username; JWT access + refresh token dengan rotasi/revoke; hash
+  password bcrypt cost 12; `GET /auth/me`; tidak ada registrasi publik
+  staf/admin.
+- **RBAC & endpoint:** role `PATIENT`, `DOCTOR`, `NURSE`, `MIDWIFE`,
+  `HOSPITAL_ADMIN`, `SUPER_ADMIN`; facility scoping; manajemen fasilitas,
+  akun staf, dan assign/ubah role (SUPER_ADMIN); pasien admin-only (stats,
+  today consultations, CRUD admin); rekam medis append-only (SOAP + audit
+  metadata, tanpa PATCH/DELETE); resep multi-item; notifikasi pasien; stok
+  obat CRUD + adjust; jadwal dokter CRUD + filter tanggal/jam/kehadiran;
+  validasi DTO `class-validator`, CORS, rate limit, Swagger `/docs`, `/health`.
+- **Fondasi offline sync:** field `clientId`/`updatedAt`/`deletedAt`/
+  `syncVersion` + `POST /sync/pull` dan `POST /sync/push` batch
+  transaksional-idempotent, facility-scoped, append-only untuk rekam
+  medis/resep.
+- **Test backend:** 5 suite Jest/Supertest (24 test) untuk auth, RBAC,
+  admin-only patient registration, rekam medis/notifikasi/today consultations,
+  stok, jadwal, dan sync.
+- **Admin web minimum:** login admin, dashboard jumlah pasien, pasien
+  (daftar + tambah), konsultasi hari ini read-only, stok obat, jadwal &
+  kehadiran dokter, pengguna & role khusus SUPER_ADMIN.
+- **Dokumentasi:** `docs/BACKEND_ARCHITECTURE.md`,
+  `docs/releases/v0.3.0.md`, update `PRD.md`, `ROADMAP.md` (v0.3.0 `[x]`,
+  v0.3.1 tetap `[ ]`), `SCHEMA.md`, `SECURITY_LIMITS.md`,
+  `KNOWN_ISSUES.md`, `README.md`.
+
+### Changed
+- Versi aplikasi Flutter dinaikkan ke `0.3.0+24`; `backend/` dan `admin-web/`
+  memakai versi `0.3.0`.
+- Seluruh perintah/test Flutter dijalankan dari `frontend/`; `dart format .`,
+  `flutter analyze`, dan `flutter test` (268 test) lulus dari folder baru.
+- `IstoriaMedApp` meneruskan prop `clock` opsional ke shell agar test jadwal
+  admin deterministik dan tidak bergantung jam dinding.
+
+### Validasi
+- `cd frontend && dart format .`: 163 file, 0 perubahan.
+- `cd frontend && flutter analyze`: `No issues found!`.
+- `cd frontend && flutter test`: 268 test lulus.
+- `cd backend && npm run build`: lulus.
+- `cd backend && npm test`: 5 suite, 24 test lulus (PostgreSQL).
+- `cd backend && npx prisma migrate deploy && npm run prisma:seed`: sukses,
+  seed idempotent.
+- Runtime smoke: `GET /health` ok, `/docs` 200, `POST /auth/login` super admin
+  mengembalikan token.
+- `cd admin-web && npm run lint && npm run build`: lulus.
+- Catatan: kredensial Neon tidak tersedia di environment; verifikasi memakai
+  PostgreSQL 16 lokal via Docker. Integrasi Flutter dengan API dijadwalkan
+  v0.3.1.
+
 ## [0.2.0] - 2026-12-17
 
 ### Added

@@ -16,9 +16,13 @@ class IstoriaMedApp extends StatefulWidget {
     this.activeAccountController,
     this.localeController,
     this.showRoleSelectionOnStart = true,
+    this.clock,
   });
 
   final ThemeMode themeMode;
+
+  /// Sumber waktu opsional untuk test deterministik (diteruskan ke shell).
+  final DateTime Function()? clock;
 
   /// Controller akun aktif. Bila `null`, aplikasi tetap dapat dirender untuk
   /// test shell; fitur yang membutuhkan akun aktif menampilkan state kosong.
@@ -107,7 +111,7 @@ class _IstoriaMedAppState extends State<IstoriaMedApp> {
             },
             home: _showRoleSelection
                 ? RoleSelectionPage(onContinue: _enterShellAfterRoleSelection)
-                : const RoleHomeShell(),
+                : RoleHomeShell(clock: widget.clock),
           );
           final controller = widget.activeAccountController;
           if (controller == null) {

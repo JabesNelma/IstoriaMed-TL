@@ -2,10 +2,11 @@
 
 > **Dokumen:** PRD\
 > **Produk:** IstoriaMed-TL\
-> **Fase:** 1 --- Flutter Mobile, Offline-First, Local-Only\
+> **Fase:** 1 --- Flutter Mobile, Offline-First, Local-Only; Fase 2 ---
+> Backend NestJS + PostgreSQL/Neon + Admin Web (mulai v0.3.0)\
 > **Status:** Baseline implementasi untuk AI Coding Agent (`/autodev`)\
 > **Bahasa dokumen:** Indonesia\
-> **Versi dokumen:** 1.0.0
+> **Versi dokumen:** 1.1.0 (tambahan Fase 2 v0.3.0)
 
 ------------------------------------------------------------------------
 
@@ -845,7 +846,77 @@ mockup atau kode yang belum dijalankan.
 
 ------------------------------------------------------------------------
 
+## 16. Fase 2 --- Backend, Panel Admin Web, dan Integrasi (v0.3.0+)
+
+Bagian ini memperluas PRD fase 1 tanpa menghapus persyaratan fase 1. Sejak
+**v0.3.0** repo dipecah menjadi monorepo: `frontend/` (aplikasi Flutter
+yang sudah ada dipindahkan dengan `git mv`), `backend/` (NestJS +
+PostgreSQL/Neon + Prisma), `admin-web/` (React + Vite), dan `docs/` tetap di
+root repo.
+
+### 16.1 Ruang Lingkup v0.3.0 (selesai di milestone ini)
+
+-   **Backend NestJS + PostgreSQL/Neon + Prisma**: schema `users`,
+    `facilities`, `patients`, `medical_records` (SOAP + audit metadata,
+    append-only), `prescriptions` multi-item, `notifications`,
+    `medicine_stocks`, `doctor_schedules`, `refresh_tokens`, `audit_logs`.
+    Kredensial database dan secret hanya dari environment (`.env.example`
+    disediakan; tidak ada secret yang di-commit). Jika kredensial Neon belum
+    tersedia di environment, pengembangan/verifikasi lokal memakai
+    PostgreSQL via Docker.
+-   **Autentikasi**: register publik hanya membuat role `PATIENT` + profil
+    pasien; login dengan email atau username + password; password di-hash
+    bcrypt; JWT access & refresh token dengan rotasi/revoke; endpoint
+    `/auth/me`; tidak ada registrasi publik untuk role staf/admin.
+-   **Role**: `PATIENT`, `DOCTOR`, `NURSE`, `MIDWIFE`, `HOSPITAL_ADMIN`,
+    `SUPER_ADMIN`.
+    -   `SUPER_ADMIN` (admin pusat/kementerian) membuat/mengelola fasilitas,
+        admin RS, dan tenaga medis, serta assign/ubah role dan fasilitas.
+    -   `HOSPITAL_ADMIN` mengelola pasien di fasilitasnya, stok obat, jadwal
+        & kehadiran dokter, melihat konsultasi hari ini (read-only), serta
+        jumlah/daftar pasien fasilitasnya.
+    -   Hanya admin (`HOSPITAL_ADMIN`/`SUPER_ADMIN`) yang boleh membuat
+        pasien baru via panel admin; `DOCTOR`/`NURSE`/`MIDWIFE` ditolak.
+    -   `DOCTOR`/`NURSE`/`MIDWIFE` menulis rekam medis di fasilitasnya;
+        perawat/bidan hanya S/O (A/P dan resep ditolak).
+-   **Endpoint REST**: `auth`, `users`, `facilities`, `patients` (termasuk
+    `stats` dan `today-consultations`), `medical-records` (tanpa update/delete
+    dan tanpa endpoint hapus), `prescriptions`, `notifications`,
+    `medicine-stocks` (CRUD + adjust), `doctor-schedules` (CRUD + filter
+    tanggal/jam/kehadiran), `sync` (`pull`/`push`), `health`.
+    Dilengkapi validasi DTO `class-validator`, guard RBAC, facility scoping,
+    CORS, rate limit dasar, Swagger/OpenAPI di `/docs`.
+-   **Fondasi offline sync**: field `clientId`/`updatedAt`/`deletedAt`/
+    `syncVersion` pada resource utama; `POST /sync/pull` inkremental dan
+    `POST /sync/push` batch transaksional-idempotent, aman per role dan
+    fasilitas, serta append-only untuk rekam medis/resep.
+-   **Panel admin web minimum** (`admin-web/`): login admin, dashboard jumlah
+    pasien, daftar + tambah pasien, daftar pengguna + assign/ubah role
+    (khusus `SUPER_ADMIN`), konsultasi hari ini read-only, stok obat,
+    jadwal/kehadiran dokter.
+-   **Pengujian**: Jest/Supertest untuk auth, RBAC, pendaftaran pasien
+    admin-only, konsultasi hari ini, stok, jadwal, sync, dan penolakan lintas
+    role/fasilitas; verifikasi build/test/migrate/seed backend, build/lint
+    admin-web, serta `dart format .`, `flutter analyze`, `flutter test` dari
+    `frontend/`.
+
+### 16.2 Bukan Ruang Lingkup v0.3.0 (dijadwalkan v0.3.1)
+
+-   Integrasi aplikasi Flutter dengan API (base URL, penyimpanan token
+    aman, layar login/register/logout).
+-   Penerapan admin-only patient registration di UI APK.
+-   Sinkronisasi offline-first klien gaya WhatsApp (outbox lokal, push batch,
+    pull inkremental, resolusi konflik, indikator sinkronisasi) di Flutter.
+-   Push notification jarak jauh, enkripsi at-rest/enkripsi kolom, verifikasi
+    lisensi medis, atau sertifikasi regulasi klinis.
+
+Detail arsitektur, cara menjalankan, dan status integrasi v0.3.0 vs v0.3.1
+ada di `docs/BACKEND_ARCHITECTURE.md` dan `docs/releases/v0.3.0.md`.
+
+------------------------------------------------------------------------
+
 **Catatan rilis:** Fase 1 adalah prototipe lokal untuk validasi produk.
-Jangan deploy sebagai sistem klinis aktif atau memasukkan data pasien
-nyata sebelum persyaratan keamanan, legal, operasional, dan klinis
-ditinjau serta disetujui.
+Fase 2 (v0.3.0) menambahkan backend dan panel admin sebagai fondasi, namun
+integrasi Flutter baru dijadwalkan v0.3.1. Jangan deploy sebagai sistem
+klinis aktif atau memasukkan data pasien nyata sebelum persyaratan keamanan,
+legal, operasional, dan klinis ditinjau serta disetujui.

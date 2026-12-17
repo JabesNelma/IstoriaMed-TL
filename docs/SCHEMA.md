@@ -516,5 +516,83 @@ rilis.
 
 ------------------------------------------------------------------------
 
-**Status:** Schema dan seeder ini adalah baseline simulasi fase 1, bukan
-rancangan final untuk penyimpanan rekam medis pasien nyata.
+## 11. Backend PostgreSQL Schema (v0.3.0 / Fase 2)
+
+Sejak v0.3.0 repo memiliki backend NestJS di `backend/` dengan database
+**PostgreSQL (Neon)** melalui **Prisma ORM**. Schema SQLite di atas tetap
+menjadi sumber kebenaran aplikasi Flutter fase 1 sampai integrasi v0.3.1.
+Schema backend didefinisikan di `backend/prisma/schema.prisma` dan migration
+Prisma di `backend/prisma/migrations/`.
+
+### 11.1 Tabel Backend
+
+-   `Facility`: fasilitas kesehatan (`id`, `name`, `code` unik, alamat,
+    município, telepon, field sync).
+-   `User`: akun autentikasi (`email` unik, `username` unik, `passwordHash`
+    bcrypt, `fullName`, `role`, `facilityId`, lisensi medis, `isActive`,
+    field sync).
+-   `Patient`: profil pasien (`userId` opsional untuk akun hasil register
+    publik, `facilityId`, biodata, `birthDate`/`birthYear`,
+    `fingerprintToken`, field sync). Pasien yang dibuat admin bisa tanpa akun
+    login.
+-   `MedicalRecord`: SOAP + tanda vital + audit metadata (`examinerId`,
+    `examinerName`, `examinerRole`, `facilityId`, `facilityName`,
+    `createdAt`) dan `nextCheckupDate`; append-only (tanpa update/delete).
+-   `Prescription`: multi-item per `MedicalRecord`, `reminderTimes` JSON
+    array `HH:mm`.
+-   `Notification`: `MEDICATION`/`CHECKUP`, terhubung ke pasien, opsional
+    pengguna/resep/rekam medis, status `isCompleted`/`completedAt`.
+-   `MedicineStock`: stok obat per fasilitas (`quantity`,
+    `minimumQuantity`, `unit`).
+-   `DoctorSchedule`: jadwal & kehadiran dokter per fasilitas
+    (`scheduleDate`, `startTime`, `endTime`, `isPresent`); hanya untuk role
+    `DOCTOR` pada fasilitas yang sama.
+-   `RefreshToken`: hash SHA-256 refresh token, `expiresAt`, `revokedAt`.
+-   `AuditLog`: catatan aksi mutasi (`actorId`, `facilityId`, `action`,
+    `resource`, `resourceId`, `metadata`, `createdAt`).
+
+### 11.2 Enum Role Backend
+
+`PATIENT`, `DOCTOR`, `NURSE`, `MIDWIFE`, `HOSPITAL_ADMIN`, `SUPER_ADMIN`.
+
+Pemetaan dengan role Flutter fase 1:
+
+-   `PATIENT` ↔ `patient`
+-   `DOCTOR` ↔ `doctor`
+-   `NURSE` ↔ `nurse`
+-   `MIDWIFE` ↔ `midwife`
+-   `HOSPITAL_ADMIN` ↔ `admin` (Admin Rumah Sakit)
+-   `SUPER_ADMIN` = admin pusat/kementerian (belum ada padanan UI Flutter
+    fase 1; dijadwalkan v0.3.1).
+
+### 11.3 Field Sinkronisasi Offline-First
+
+Resource utama backend (`Patient`, `MedicalRecord`, `Prescription`,
+`Notification`, `MedicineStock`, `DoctorSchedule`) memiliki:
+
+-   `clientId String? @unique` — ID unik buatan klien untuk idempotensi sync.
+-   `updatedAt DateTime @updatedAt` — kursor pull inkremental.
+-   `deletedAt DateTime?` — soft delete/tombstone untuk pull.
+-   `syncVersion Int @default(1)` — increment setiap mutasi.
+
+Endpoint `POST /sync/pull` dan `POST /sync/push` (batch transaksional,
+idempotent, facility-scoped) didokumentasikan di
+`docs/BACKEND_ARCHITECTURE.md`. Integrasi penuh dengan SQLite/Flutter
+dikerjakan pada v0.3.1.
+
+### 11.4 Seed Backend
+
+`backend/prisma/seed.ts`:
+
+-   `SUPER_ADMIN_*` dari environment (wajib; tidak ada secret hardcoded).
+-   `SEED_DEV_STAFF=true` (opsional, development) membuat fasilitas demo dan
+    akun `HOSPITAL_ADMIN`, `DOCTOR`, `NURSE`, `MIDWIFE` dengan password dari
+    `SEED_DEV_STAFF_PASSWORD`.
+-   Seed tidak membuat pasien/medis fiktif; pasien dibuat lewat API admin
+    atau register publik.
+
+------------------------------------------------------------------------
+
+**Status:** Schema SQLite dan seeder fase 1 adalah baseline simulasi; schema
+backend v0.3.0 adalah fondasi PostgreSQL/Neon untuk pengembangan berikutnya,
+bukan rancangan final untuk penyimpanan rekam medis pasien nyata.

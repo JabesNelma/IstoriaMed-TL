@@ -106,3 +106,22 @@ diperlukan minimal:
 
 Lihat juga [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) dan
 [`releases/v0.1.0.md`](releases/v0.1.0.md).
+
+## 9. Catatan Keamanan Backend v0.3.0
+
+- Backend NestJS menambahkan autentikasi JWT (access + refresh token) dan RBAC
+  server-side untuk role `PATIENT`, `DOCTOR`, `NURSE`, `MIDWIFE`,
+  `HOSPITAL_ADMIN`, `SUPER_ADMIN`. Aplikasi Flutter di `frontend/` belum
+  memakai autentikasi ini sampai v0.3.1.
+- Password di-hash bcrypt (cost 12), refresh token dirotasi dan hash-nya
+  disimpan, logout mencabut refresh token, rate limit dasar diterapkan, CORS
+  dibatasi lewat `CORS_ORIGINS`.
+- Secret (`DATABASE_URL` Neon, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`,
+  kredensial seed super admin) hanya berasal dari environment dan tidak
+  boleh di-commit. `backend/.env.example` hanya berisi placeholder.
+- Rekam medis append-only di API (tidak ada endpoint update/delete) dan
+  metadata audit diambil dari akun pemeriksa terautentikasi.
+- Belum tersedia: enkripsi at-rest/enkripsi kolom, manajemen secret terpusat,
+  rotasi kunci, rate limit terdistribusi, MFA, verifikasi lisensi medis,
+  backup/DR, dan audit anti-tamper tingkat produksi. Backend belum boleh
+  dipakai untuk data pasien nyata sebelum review keamanan/legal.

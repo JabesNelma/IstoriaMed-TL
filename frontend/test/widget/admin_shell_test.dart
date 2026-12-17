@@ -60,6 +60,7 @@ void main() {
         activeAccountController: accountController,
         localeController: LocaleController(initialLocale: const Locale('id')),
         showRoleSelectionOnStart: false,
+        clock: () => fixedNow,
       ),
     );
     await settle(tester);
