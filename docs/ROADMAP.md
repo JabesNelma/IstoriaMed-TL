@@ -94,7 +94,7 @@ memverifikasi tanpa menandai pekerjaan besar selesai sekaligus.
     pemeriksa/fasilitas/tanggal; field kosong ditampilkan sebagai "Tidak
     dicatat"; tidak ada tombol edit/hapus.
 
--   [ ] **v0.0.10** - Notifikasi dan reminder lokal dalam aplikasi.
+-   [x] **v0.0.10** - Notifikasi dan reminder lokal dalam aplikasi.
     Tampilkan reminder obat/kontrol, aksi "Sudah Diminum", persist
     status, dan pembentukan jadwal reminder dari resep. **E2E/QA:**
     menandai reminder mengubah `is_completed`; status bertahan setelah

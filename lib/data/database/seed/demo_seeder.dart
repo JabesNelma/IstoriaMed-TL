@@ -4,6 +4,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/constants/app_settings_keys.dart';
+import '../../../core/constants/reminder_constants.dart';
 import '../database_schema.dart';
 import 'demo_seed_data.dart';
 
@@ -22,10 +23,10 @@ abstract final class DemoSeeder {
   ///
   /// Jadwal dibatasi oleh [reminderHorizonDays] dan `duration_days` resep agar
   /// seeder tidak membuat data notifikasi tak terbatas.
-  static const int reminderHorizonDays = 7;
+  static const int reminderHorizonDays = ReminderConstants.horizonDays;
 
   static const int _checkupOffsetDays = 3;
-  static const int _checkupHour = 9;
+  static const int _checkupHour = ReminderConstants.checkupReminderHour;
   static const int _completedReminderHour = 8;
 
   /// Menjalankan seed demo bila marker belum ada.
