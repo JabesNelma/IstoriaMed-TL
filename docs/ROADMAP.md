@@ -127,7 +127,7 @@ memverifikasi tanpa menandai pekerjaan besar selesai sekaligus.
     terpilih; pemeriksa terdahulu tampil; mock biometric berlabel
     SIMULASI; tidak ada gambar/template sidik jari tersimpan.
 
--   [ ] **v0.0.14** - Form SOAP tahap 1: Subjective dan Objective. Buat
+-   [x] **v0.0.14** - Form SOAP tahap 1: Subjective dan Objective. Buat
     input keluhan utama, tekanan darah sistolik/diastolik, suhu, berat
     badan, dan denyut nadi dengan validasi dan satuan. **E2E/QA:**
     keluhan wajib; nilai non-numerik/negatif ditolak; field opsional

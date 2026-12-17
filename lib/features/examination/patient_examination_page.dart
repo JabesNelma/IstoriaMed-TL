@@ -8,6 +8,7 @@ import '../../data/models/user.dart';
 import '../../data/providers/active_account_controller.dart';
 import '../patient_search/patient_search_labels.dart';
 import 'widgets/pre_examination_summary.dart';
+import 'widgets/soap_subjective_objective_form.dart';
 
 /// Halaman pemeriksaan untuk pasien yang dipilih dari hasil pencarian.
 ///
@@ -162,20 +163,8 @@ class PatientExaminationPage extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           PreExaminationSummary(patient: patient),
-          const SizedBox(height: 16),
-          Card(
-            margin: EdgeInsets.zero,
-            color: colorScheme.surfaceContainerHighest,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                'Form SOAP akan tersedia pada tahap roadmap berikutnya.',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-          ),
+          const SizedBox(height: 20),
+          const SoapSubjectiveObjectiveForm(),
         ],
       ),
     );
