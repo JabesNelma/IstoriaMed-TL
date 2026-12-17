@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 
 import '../../app/localization/l10n.dart';
 import '../../app/providers/active_account_scope.dart';
+import '../../app/providers/sync_scope.dart';
 import '../../core/widgets/state_views.dart';
+import '../../core/widgets/sync_status_icon.dart';
 import '../../data/models/doctor_schedule.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/user.dart';
 import '../../data/providers/active_account_controller.dart';
 import '../../data/repositories/doctor_schedule_repository.dart';
 import '../../data/repositories/user_repository.dart';
+import '../../data/sync/sync_controller.dart';
 import '../profile/profile_labels.dart';
 
 /// Halaman admin untuk mengelola jadwal & kehadiran dokter serta memfilter
@@ -25,6 +28,7 @@ class AdminSchedulesPage extends StatefulWidget {
 class _AdminSchedulesPageState extends State<AdminSchedulesPage> {
   bool _started = false;
   bool _loading = false;
+  SyncState? _lastSyncState;
   Object? _error;
   DateTime? _selectedDate;
   String _selectedTime = '08:00';
@@ -36,17 +40,25 @@ class _AdminSchedulesPageState extends State<AdminSchedulesPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_started) {
+    final controller = ActiveAccountScope.maybeOf(context);
+    final syncState = SyncScope.maybeOf(context)?.state;
+    if (!_started) {
+      _started = true;
+      _lastSyncState = syncState;
+      final now = _now;
+      _selectedDate = DateTime(now.year, now.month, now.day);
+      _selectedTime = DoctorSchedule.formatTimeOfDay(now.hour, now.minute);
+      if (controller != null) {
+        _load(controller);
+      }
       return;
     }
-    _started = true;
-    final now = _now;
-    _selectedDate = DateTime(now.year, now.month, now.day);
-    _selectedTime = DoctorSchedule.formatTimeOfDay(now.hour, now.minute);
-    final controller = ActiveAccountScope.maybeOf(context);
-    if (controller != null) {
+    if (controller != null &&
+        syncState == SyncState.success &&
+        _lastSyncState != SyncState.success) {
       _load(controller);
     }
+    _lastSyncState = syncState;
   }
 
   DoctorScheduleRepository _scheduleRepository(
@@ -479,11 +491,22 @@ class _ScheduleCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              doctorName,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    doctorName,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                SyncStatusIcon(
+                  key: ValueKey<String>('sync-status-schedule-${schedule.id}'),
+                  id: 'schedule-${schedule.id}',
+                  status: schedule.syncStatus,
+                ),
+              ],
             ),
             const SizedBox(height: 4),
             Text(

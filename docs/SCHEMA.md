@@ -300,6 +300,50 @@ CREATE INDEX idx_doctor_schedules_doctor_date
 (divalidasi repository). Rentang jadwal aktif pada filter jam memakai
 `[start_time, end_time)`.
 
+### 3.7 Schema Version 3 (v0.3.1 — sinkronisasi offline-first)
+
+Schema v3 menambahkan metadata sinkronisasi pada tabel yang disinkronkan
+(`users`, `medical_records`, `prescriptions`, `notifications`,
+`medicine_stocks`, `doctor_schedules`) dan tabel antrean lokal
+`sync_outbox`. Migration `migration_v3.dart` memakai `ALTER TABLE ADD COLUMN`
+sehingga database v1/v2 lama tetap aman dan data dipertahankan; baris lama
+mendapat `sync_status = 'synced'`, `client_id = id`, serta `updated_at` diisi
+dari `created_at` bila sebelumnya belum ada.
+
+Kolom tambahan pada tabel sinkronisasi:
+
+- `client_id TEXT` — ID lokal yang dikirim sebagai `clientId` ke `/sync`
+  (default diisi `id`).
+- `remote_id TEXT` — ID baris di backend setelah push/pull.
+- `sync_status TEXT NOT NULL DEFAULT 'synced'` — `pending` (belum/tengah
+  sinkron), `synced` (sudah tersinkron), atau `failed` (ditolak server).
+- `sync_version INTEGER NOT NULL DEFAULT 0` — versi sinkronisasi dari server.
+- `deleted_at TEXT` — tombstone soft-delete; query daftar memfilter
+  `deleted_at IS NULL`.
+- `updated_at TEXT` — timestamp ISO-8601 UTC untuk perubahan lokal
+  (ditambahkan pada `medical_records`, `prescriptions`, `notifications`).
+
+``` sql
+CREATE TABLE sync_outbox (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  resource TEXT NOT NULL,
+  client_id TEXT NOT NULL,
+  operation TEXT NOT NULL DEFAULT 'upsert',
+  payload TEXT,
+  updated_at TEXT NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  last_error TEXT,
+  created_at TEXT NOT NULL,
+  UNIQUE (resource, client_id)
+);
+CREATE INDEX idx_sync_outbox_resource ON sync_outbox(resource, id);
+```
+
+Penulisan data lokal (pasien admin, pemeriksaan/resep/notifikasi, stok obat,
+jadwal dokter, perubahan notifikasi) menulis ke SQLite dan `sync_outbox`
+dalam transaksi yang sama. UI menampilkan status `pending` (ikon jam),
+`synced` (centang dua biru), atau `failed` (ikon error + detail).
+
 ## 4. SQLite Migration
 
 -   `PRAGMA user_version = 1` menandakan schema awal; `user_version = 2`
@@ -485,10 +529,10 @@ menampilkan sukses sebelum commit berhasil.
 
 ## 9. Migration Berikutnya
 
-Jika schema berubah: 1. Naikkan `PRAGMA user_version` (saat ini `2`). 2.
+Jika schema berubah: 1. Naikkan `PRAGMA user_version` (saat ini `3`). 2.
 Tambahkan migration baru, jangan mengedit migration lama yang sudah
 dirilis. 3. Buat test upgrade dari schema sebelumnya (lihat
-`test/integration/migration_test.dart` untuk v1 → v2). 4. Pastikan
+`test/integration/migration_test.dart` untuk v1 → v2 → v3). 4. Pastikan
 foreign key dan indeks tetap benar. 5. Jangan drop kolom/tabel yang
 berisi data tanpa rencana migrasi. 6. Update dokumen ini dan catatan
 rilis.
@@ -562,13 +606,14 @@ Pemetaan dengan role Flutter fase 1:
 -   `NURSE` ↔ `nurse`
 -   `MIDWIFE` ↔ `midwife`
 -   `HOSPITAL_ADMIN` ↔ `admin` (Admin Rumah Sakit)
--   `SUPER_ADMIN` = admin pusat/kementerian (belum ada padanan UI Flutter
-    fase 1; dijadwalkan v0.3.1).
+-   `SUPER_ADMIN` ↔ `admin` (shell admin yang sama di Flutter; role server
+    disimpan di sesi `serverRole` untuk otorisasi API).
 
 ### 11.3 Field Sinkronisasi Offline-First
 
 Resource utama backend (`Patient`, `MedicalRecord`, `Prescription`,
-`Notification`, `MedicineStock`, `DoctorSchedule`) memiliki:
+`Notification`, `MedicineStock`, `DoctorSchedule`) dan resource baca `users`
+(daftar staf fasilitas tanpa hash password) memiliki:
 
 -   `clientId String? @unique` — ID unik buatan klien untuk idempotensi sync.
 -   `updatedAt DateTime @updatedAt` — kursor pull inkremental.
@@ -577,8 +622,10 @@ Resource utama backend (`Patient`, `MedicalRecord`, `Prescription`,
 
 Endpoint `POST /sync/pull` dan `POST /sync/push` (batch transaksional,
 idempotent, facility-scoped) didokumentasikan di
-`docs/BACKEND_ARCHITECTURE.md`. Integrasi penuh dengan SQLite/Flutter
-dikerjakan pada v0.3.1.
+`docs/BACKEND_ARCHITECTURE.md`. Klien Flutter v0.3.1 memakai `clientId`,
+`serverId` opsional (fallback untuk baris server yang belum punya
+`clientId`), outbox lokal, cursor `updatedAt` di `app_settings.sync_cursor`,
+dan tombol sinkronisasi manual di AppBar.
 
 ### 11.4 Seed Backend
 

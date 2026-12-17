@@ -132,3 +132,23 @@ enum NotificationType {
     throw FormatException('Tipe notifikasi tidak valid: $value');
   }
 }
+
+/// Status sinkronisasi baris lokal.
+enum SyncStatus {
+  pending('pending'),
+  synced('synced'),
+  failed('failed');
+
+  const SyncStatus(this.dbValue);
+
+  final String dbValue;
+
+  static SyncStatus parse(String? value) {
+    for (final status in SyncStatus.values) {
+      if (status.dbValue == value) {
+        return status;
+      }
+    }
+    return SyncStatus.synced;
+  }
+}

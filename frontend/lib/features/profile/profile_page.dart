@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 
 import '../../app/localization/l10n.dart';
 import '../../app/providers/active_account_scope.dart';
+import '../../app/providers/auth_scope.dart';
 import '../../app/providers/locale_scope.dart';
 import '../../core/biometric/biometric_service.dart';
 import '../../core/biometric/local_auth_biometric_service.dart';
 import '../../core/widgets/state_views.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/medical_record.dart';
+import '../../data/auth/auth_controller.dart';
 import '../../data/models/user.dart';
 import '../../data/providers/active_account_controller.dart';
 import '../../data/repositories/demo_reset_service.dart';
@@ -242,6 +244,36 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
+  Future<void> _confirmLogout(BuildContext context, AuthController auth) async {
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        key: const ValueKey<String>('profile-logout-dialog'),
+        icon: const Icon(Icons.logout),
+        title: Text(l10n.authLogoutConfirmTitle),
+        content: Text(l10n.authLogoutConfirmMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            key: const ValueKey<String>('profile-logout-confirm'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.profileLogout),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await auth.logout();
+    if (!mounted) return;
+    ScaffoldMessenger.maybeOf(
+      this.context,
+    )?.showSnackBar(SnackBar(content: Text(l10n.authLogoutSuccess)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -328,6 +360,23 @@ class _ProfilePageState extends State<ProfilePage> {
               onPressed: () => _openDemoReset(controller),
             ),
           ],
+          Builder(
+            builder: (context) {
+              final auth = AuthScope.maybeOf(context);
+              if (auth == null) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: OutlinedButton.icon(
+                  key: const ValueKey<String>('profile-logout-button'),
+                  onPressed: auth.isBusy
+                      ? null
+                      : () => _confirmLogout(context, auth),
+                  icon: const Icon(Icons.logout),
+                  label: Text(l10n.profileLogout),
+                ),
+              );
+            },
+          ),
         ],
       ),
     );

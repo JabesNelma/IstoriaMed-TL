@@ -143,19 +143,10 @@ void main() {
         findsOneWidget,
       );
 
-      final registerButton = find.byKey(
-        const ValueKey<String>('patient-search-register'),
-      );
-      await tester.ensureVisible(registerButton);
-      await tester.tap(registerButton);
-      await expectNoOverflow(tester, 'form pendaftaran pada $size');
       expect(
-        find.byKey(const ValueKey<String>('patient-registration-form')),
-        findsOneWidget,
+        find.byKey(const ValueKey<String>('patient-search-register')),
+        findsNothing,
       );
-      await tester.binding.handlePopRoute();
-      await expectNoOverflow(tester, 'kembali dari pendaftaran pada $size');
-
       final resultCard = find.byKey(
         ValueKey<String>('patient-result-${DemoFixtures.patient1Id}'),
       );

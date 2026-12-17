@@ -1,4 +1,5 @@
 import '../../core/utils/date_codec.dart';
+import 'enums.dart';
 import 'mapping_helpers.dart';
 
 /// Model typed untuk baris tabel `doctor_schedules`.
@@ -11,6 +12,7 @@ class DoctorSchedule {
     required this.endTime,
     required this.isPresent,
     required this.updatedAt,
+    this.syncStatus = SyncStatus.synced,
   }) {
     if (!isValidTime(startTime) || !isValidTime(endTime)) {
       throw ArgumentError('Jam jadwal harus berformat HH:mm');
@@ -34,6 +36,7 @@ class DoctorSchedule {
 
   final bool isPresent;
   final DateTime updatedAt;
+  final SyncStatus syncStatus;
 
   /// Apakah jadwal aktif pada [time] (`HH:mm`), memakai rentang
   /// `[startTime, endTime)`.
@@ -53,6 +56,7 @@ class DoctorSchedule {
     String? endTime,
     bool? isPresent,
     DateTime? updatedAt,
+    SyncStatus? syncStatus,
   }) {
     return DoctorSchedule(
       id: id,
@@ -62,6 +66,7 @@ class DoctorSchedule {
       endTime: endTime ?? this.endTime,
       isPresent: isPresent ?? this.isPresent,
       updatedAt: updatedAt ?? this.updatedAt,
+      syncStatus: syncStatus ?? this.syncStatus,
     );
   }
 
@@ -76,6 +81,7 @@ class DoctorSchedule {
       endTime: requireString(row, 'end_time'),
       isPresent: requireBoolFromInt(row, 'is_present'),
       updatedAt: DateCodec.parseTimestamp(requireString(row, 'updated_at'))!,
+      syncStatus: SyncStatus.parse(optionalString(row, 'sync_status')),
     );
   }
 

@@ -66,16 +66,16 @@ void main() {
   });
 
   test(
-    'database baru memakai schema v2 dan data bertahan setelah dibuka ulang',
+    'database baru memakai schema v3 dan data bertahan setelah dibuka ulang',
     () async {
-      expect(DatabaseSchema.version, 2);
+      expect(DatabaseSchema.version, 3);
       final first = AppDatabase(
         factory: databaseFactoryFfi,
         path: dbPath,
         seedOnCreate: false,
       );
       final firstDb = await first.open();
-      expect(await firstDb.getVersion(), 2);
+      expect(await firstDb.getVersion(), 3);
       await firstDb.insert('users', _userRow());
       await firstDb.insert('app_settings', <String, Object?>{
         'setting_key': 'locale',
@@ -110,7 +110,11 @@ void main() {
         whereArgs: <Object?>['locale'],
       );
       expect(settings.single['setting_value'], 'pt');
-      for (final table in <String>['medicine_stocks', 'doctor_schedules']) {
+      for (final table in <String>[
+        'medicine_stocks',
+        'doctor_schedules',
+        'sync_outbox',
+      ]) {
         final rows = await db.rawQuery(
           "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?",
           <Object?>[table],
@@ -120,125 +124,131 @@ void main() {
     },
   );
 
-  test('migration nyata v1 ke v2 mempertahankan data lama, menambah role admin '
-      'dan tabel operasional', () async {
-    final legacy = await _openLegacyV1(
-      dbPath,
-      onCreateData: (db) async {
-        await db.insert('users', _userRow());
-        await db.insert(
-          'users',
-          _userRow(
-            id: 'legacy-doctor-001',
-            role: 'doctor',
-            fullName: 'Dokter Lama Demo',
-            birthDate: '1980-01-01',
-            birthYear: 1980,
-          ),
-        );
-        await db.insert('medical_records', <String, Object?>{
-          'id': 'legacy-record-001',
-          'patient_id': _userId,
-          'examiner_id': 'legacy-doctor-001',
-          'examiner_name': 'Dokter Lama Demo',
-          'examiner_role': 'doctor',
-          'facility_name': 'HNGV Dili',
-          'subjective': 'Keluhan lama (demo)',
-          'created_at': _timestamp,
-        });
-        await db.insert('app_settings', <String, Object?>{
-          'setting_key': 'locale',
-          'setting_value': 'pt',
-          'updated_at': _timestamp,
-        });
-      },
-    );
-    expect(await legacy.getVersion(), 1);
-    await legacy.close();
-
-    final upgraded = AppDatabase(
-      factory: databaseFactoryFfi,
-      path: dbPath,
-      seedOnCreate: false,
-    );
-    addTearDown(upgraded.close);
-    final db = await upgraded.open();
-
-    expect(await db.getVersion(), 2);
-    expect(
-      (await db.rawQuery('PRAGMA foreign_keys')).single['foreign_keys'],
-      1,
-    );
-    final users = await db.query('users', orderBy: 'id ASC');
-    expect(users, hasLength(2));
-    expect(
-      users.map((row) => row['role']),
-      containsAll(<String>['patient', 'doctor']),
-    );
-    final records = await db.query('medical_records');
-    expect(records, hasLength(1));
-    expect(records.single['id'], 'legacy-record-001');
-    expect(records.single['patient_id'], _userId);
-
-    // Role admin kini diterima CHECK constraint users.
-    await db.insert(
-      'users',
-      _userRow(
-        id: 'legacy-admin-001',
-        role: 'admin',
-        fullName: 'Admin Baru Demo',
-        birthDate: '1985-02-02',
-        birthYear: 1985,
-      ),
-    );
-    final admin = await db.query(
-      'users',
-      where: 'id = ?',
-      whereArgs: <Object?>['legacy-admin-001'],
-    );
-    expect(admin.single['role'], 'admin');
-
-    // Index users dibuat ulang setelah rebuild.
-    for (final index in <String>[
-      'idx_users_full_name',
-      'idx_users_birth_date',
-      'idx_users_birth_year',
-      'idx_users_role',
-    ]) {
-      final rows = await db.rawQuery(
-        "SELECT name FROM sqlite_master WHERE type = 'index' AND name = ?",
-        <Object?>[index],
+  test(
+    'migration nyata v1 ke v3 mempertahankan data lama, menambah role admin, '
+    'tabel operasional, dan metadata sync',
+    () async {
+      final legacy = await _openLegacyV1(
+        dbPath,
+        onCreateData: (db) async {
+          await db.insert('users', _userRow());
+          await db.insert(
+            'users',
+            _userRow(
+              id: 'legacy-doctor-001',
+              role: 'doctor',
+              fullName: 'Dokter Lama Demo',
+              birthDate: '1980-01-01',
+              birthYear: 1980,
+            ),
+          );
+          await db.insert('medical_records', <String, Object?>{
+            'id': 'legacy-record-001',
+            'patient_id': _userId,
+            'examiner_id': 'legacy-doctor-001',
+            'examiner_name': 'Dokter Lama Demo',
+            'examiner_role': 'doctor',
+            'facility_name': 'HNGV Dili',
+            'subjective': 'Keluhan lama (demo)',
+            'created_at': _timestamp,
+          });
+          await db.insert('app_settings', <String, Object?>{
+            'setting_key': 'locale',
+            'setting_value': 'pt',
+            'updated_at': _timestamp,
+          });
+        },
       );
-      expect(rows, hasLength(1), reason: index);
-    }
+      expect(await legacy.getVersion(), 1);
+      await legacy.close();
 
-    // Tabel operasional baru dapat dipakai dan FK divalidasi.
-    await db.insert('medicine_stocks', <String, Object?>{
-      'id': 'stock-1',
-      'medicine_name': 'Paracetamol',
-      'quantity': 12,
-      'unit': 'tablet',
-      'minimum_quantity': 3,
-      'updated_at': _timestamp,
-    });
-    await db.insert('doctor_schedules', <String, Object?>{
-      'id': 'schedule-1',
-      'doctor_id': 'legacy-doctor-001',
-      'schedule_date': '2026-12-17',
-      'start_time': '08:00',
-      'end_time': '16:00',
-      'is_present': 1,
-      'updated_at': _timestamp,
-    });
-    expect(await db.rawQuery('PRAGMA foreign_key_check'), isEmpty);
+      final upgraded = AppDatabase(
+        factory: databaseFactoryFfi,
+        path: dbPath,
+        seedOnCreate: false,
+      );
+      addTearDown(upgraded.close);
+      final db = await upgraded.open();
 
-    final settings = await db.query(
-      'app_settings',
-      where: 'setting_key = ?',
-      whereArgs: <Object?>['locale'],
-    );
-    expect(settings.single['setting_value'], 'pt');
-  });
+      expect(await db.getVersion(), 3);
+      expect(
+        (await db.rawQuery('PRAGMA foreign_keys')).single['foreign_keys'],
+        1,
+      );
+      final users = await db.query('users', orderBy: 'id ASC');
+      expect(users, hasLength(2));
+      expect(
+        users.map((row) => row['role']),
+        containsAll(<String>['patient', 'doctor']),
+      );
+      final records = await db.query('medical_records');
+      expect(records, hasLength(1));
+      expect(records.single['id'], 'legacy-record-001');
+      expect(records.single['patient_id'], _userId);
+      expect(records.single['sync_status'], 'synced');
+      expect(records.single['client_id'], 'legacy-record-001');
+      expect(records.single['updated_at'], _timestamp);
+
+      // Role admin kini diterima CHECK constraint users.
+      await db.insert(
+        'users',
+        _userRow(
+          id: 'legacy-admin-001',
+          role: 'admin',
+          fullName: 'Admin Baru Demo',
+          birthDate: '1985-02-02',
+          birthYear: 1985,
+        ),
+      );
+      final admin = await db.query(
+        'users',
+        where: 'id = ?',
+        whereArgs: <Object?>['legacy-admin-001'],
+      );
+      expect(admin.single['role'], 'admin');
+
+      // Index users dibuat ulang setelah rebuild.
+      for (final index in <String>[
+        'idx_users_full_name',
+        'idx_users_birth_date',
+        'idx_users_birth_year',
+        'idx_users_role',
+      ]) {
+        final rows = await db.rawQuery(
+          "SELECT name FROM sqlite_master WHERE type = 'index' AND name = ?",
+          <Object?>[index],
+        );
+        expect(rows, hasLength(1), reason: index);
+      }
+
+      // Tabel operasional baru dapat dipakai dan FK divalidasi.
+      await db.insert('medicine_stocks', <String, Object?>{
+        'id': 'stock-1',
+        'medicine_name': 'Paracetamol',
+        'quantity': 12,
+        'unit': 'tablet',
+        'minimum_quantity': 3,
+        'updated_at': _timestamp,
+      });
+      await db.insert('doctor_schedules', <String, Object?>{
+        'id': 'schedule-1',
+        'doctor_id': 'legacy-doctor-001',
+        'schedule_date': '2026-12-17',
+        'start_time': '08:00',
+        'end_time': '16:00',
+        'is_present': 1,
+        'updated_at': _timestamp,
+      });
+      expect(await db.rawQuery('PRAGMA foreign_key_check'), isEmpty);
+
+      final settings = await db.query(
+        'app_settings',
+        where: 'setting_key = ?',
+        whereArgs: <Object?>['locale'],
+      );
+      expect(settings.single['setting_value'], 'pt');
+    },
+  );
 
   test(
     'migration berurutan v1 ke v3 lewat onUpgrade mempertahankan data lama',
@@ -326,18 +336,18 @@ void main() {
       );
       addTearDown(database.close);
       final db = await database.open();
-      expect(await db.getVersion(), 2);
+      expect(await db.getVersion(), 3);
       await db.insert('users', _userRow());
 
-      await AppDatabase.upgradeSchema(db, 2, 2);
-      expect(await db.getVersion(), 2);
+      await AppDatabase.upgradeSchema(db, 3, 3);
+      expect(await db.getVersion(), 3);
 
       await expectLater(
-        AppDatabase.upgradeSchema(db, 1, 3),
+        AppDatabase.upgradeSchema(db, 1, 4),
         throwsA(isA<StateError>()),
       );
       await expectLater(
-        AppDatabase.upgradeSchema(db, 2, 1),
+        AppDatabase.upgradeSchema(db, 3, 1),
         throwsA(isA<ArgumentError>()),
       );
 

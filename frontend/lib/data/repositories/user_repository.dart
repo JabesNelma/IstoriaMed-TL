@@ -5,6 +5,7 @@ import '../../core/utils/id_generator.dart';
 import '../database/database_schema.dart';
 import '../models/enums.dart';
 import '../models/user.dart';
+import '../sync/sync_outbox.dart';
 import 'base_repository.dart';
 
 /// Repository typed untuk tabel `users`.
@@ -20,7 +21,7 @@ class UserRepository extends BaseRepository {
     final db = await this.db;
     final rows = await db.query(
       DatabaseSchema.usersTable,
-      where: 'id = ?',
+      where: 'id = ? AND deleted_at IS NULL',
       whereArgs: <Object?>[id],
       limit: 1,
     );
@@ -40,7 +41,11 @@ class UserRepository extends BaseRepository {
 
   Future<List<User>> findAll() async {
     final db = await this.db;
-    final rows = await db.query(DatabaseSchema.usersTable, orderBy: 'id ASC');
+    final rows = await db.query(
+      DatabaseSchema.usersTable,
+      where: 'deleted_at IS NULL',
+      orderBy: 'id ASC',
+    );
     return rows.map(User.fromMap).toList(growable: false);
   }
 
@@ -48,7 +53,7 @@ class UserRepository extends BaseRepository {
     final db = await this.db;
     final rows = await db.query(
       DatabaseSchema.usersTable,
-      where: 'role = ?',
+      where: 'role = ? AND deleted_at IS NULL',
       whereArgs: <Object?>[role.dbValue],
       orderBy: 'is_demo DESC, id ASC',
     );
@@ -120,6 +125,7 @@ class UserRepository extends BaseRepository {
     final pattern = '%$escaped%';
     final conditions = <String>[
       'role = ?',
+      'deleted_at IS NULL',
       "full_name COLLATE NOCASE LIKE ? ESCAPE '\\'",
     ];
     final args = <Object?>[UserRole.patient.dbValue, pattern];
@@ -168,8 +174,9 @@ class UserRepository extends BaseRepository {
     }
     final now = _clock().toUtc();
     final resolvedBirthYear = birthYear ?? birthDate?.year;
+    final userId = generateUuidV4();
     final user = User(
-      id: generateUuidV4(),
+      id: userId,
       fullName: trimmedName,
       birthDate: birthDate,
       birthYear: resolvedBirthYear,
@@ -185,8 +192,26 @@ class UserRepository extends BaseRepository {
       isDemo: false,
       createdAt: now,
       updatedAt: now,
+      syncStatus: SyncStatus.pending,
     );
-    await insert(user);
+    await transaction((txn) async {
+      final map = user.toMap()
+        ..['client_id'] = userId
+        ..['sync_status'] = SyncStatus.pending.dbValue
+        ..['updated_at'] = DateCodec.formatTimestamp(now);
+      await txn.insert(
+        DatabaseSchema.usersTable,
+        map,
+        conflictAlgorithm: ConflictAlgorithm.abort,
+      );
+      await enqueueOutbox(
+        txn,
+        resource: SyncResources.patients,
+        clientId: userId,
+        updatedAt: now,
+      );
+    });
+    database.notifyLocalWrite();
     return user;
   }
 
@@ -207,6 +232,7 @@ class UserRepository extends BaseRepository {
     }
     final conditions = <String>[
       'role = ?',
+      'deleted_at IS NULL',
       'TRIM(full_name) = ? COLLATE NOCASE',
     ];
     final args = <Object?>[UserRole.patient.dbValue, trimmedName];
@@ -239,7 +265,7 @@ class UserRepository extends BaseRepository {
     final db = await this.db;
     final rows = await db.query(
       DatabaseSchema.usersTable,
-      where: 'fingerprint_token = ? AND is_demo = 1',
+      where: 'fingerprint_token = ? AND is_demo = 1 AND deleted_at IS NULL',
       whereArgs: <Object?>[token],
       limit: 1,
     );
@@ -253,7 +279,7 @@ class UserRepository extends BaseRepository {
     final db = await this.db;
     final rows = await db.query(
       DatabaseSchema.usersTable,
-      where: 'id = ? AND role = ?',
+      where: 'id = ? AND role = ? AND deleted_at IS NULL',
       whereArgs: <Object?>[id, UserRole.patient.dbValue],
       limit: 1,
     );

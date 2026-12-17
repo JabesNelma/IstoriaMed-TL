@@ -1657,4 +1657,208 @@ class AppLocalizationsId extends AppLocalizations {
   String adminSchedulesEditSemantics(String name) {
     return 'Edit jadwal $name';
   }
+
+  @override
+  String get authWelcomeTitle => 'Selamat datang di IstoriaMed-TL';
+
+  @override
+  String get authWelcomeSubtitle =>
+      'Masuk atau daftar sebagai pasien untuk mengakses rekam medis Anda.';
+
+  @override
+  String get authLoginTitle => 'Masuk';
+
+  @override
+  String get authLoginSubtitle =>
+      'Gunakan email atau username dan password akun Anda.';
+
+  @override
+  String get authIdentifierLabel => 'Email atau username';
+
+  @override
+  String get authIdentifierHint => 'nama@email.com atau username';
+
+  @override
+  String get authPasswordLabel => 'Password';
+
+  @override
+  String get authPasswordHint => 'Minimal 8 karakter';
+
+  @override
+  String get authLoginButton => 'Masuk';
+
+  @override
+  String get authLoginLoading => 'Memproses masuk...';
+
+  @override
+  String get authNoAccountPrompt => 'Belum punya akun?';
+
+  @override
+  String get authRegisterTitle => 'Daftar Pasien';
+
+  @override
+  String get authRegisterSubtitle =>
+      'Pendaftaran publik hanya membuat akun pasien. Tenaga medis dan admin dibuat oleh pengelola fasilitas.';
+
+  @override
+  String get authFullNameLabel => 'Nama lengkap *';
+
+  @override
+  String get authBirthDateLabel => 'Tanggal lahir';
+
+  @override
+  String get authGenderLabel => 'Jenis kelamin';
+
+  @override
+  String get authBloodTypeLabel => 'Golongan darah';
+
+  @override
+  String get authAllergiesLabel => 'Alergi';
+
+  @override
+  String get authMunicipalityLabel => 'Município / alamat';
+
+  @override
+  String get authPostuLabel => 'Postu';
+
+  @override
+  String get authSucoLabel => 'Suco';
+
+  @override
+  String get authAldeiaLabel => 'Aldeia';
+
+  @override
+  String get authPhoneOptionalLabel => 'Nomor telepon (opsional)';
+
+  @override
+  String get authEmailLabel => 'Email *';
+
+  @override
+  String get authUsernameLabel => 'Username *';
+
+  @override
+  String get authPasswordMinHint => 'Password (min. 8 karakter) *';
+
+  @override
+  String get authRegisterButton => 'Daftar & Masuk';
+
+  @override
+  String get authRegisterLoading => 'Mendaftarkan...';
+
+  @override
+  String get authHaveAccountPrompt => 'Sudah punya akun?';
+
+  @override
+  String get authSwitchToLogin => 'Kembali ke Masuk';
+
+  @override
+  String get authSwitchToRegister => 'Daftar sebagai Pasien';
+
+  @override
+  String get authValidationIdentifier => 'Email atau username wajib diisi';
+
+  @override
+  String get authValidationPassword => 'Password wajib diisi';
+
+  @override
+  String get authValidationEmail => 'Format email tidak valid';
+
+  @override
+  String get authValidationUsername =>
+      'Username 3-32 karakter (huruf, angka, . _ -)';
+
+  @override
+  String get authValidationFullName => 'Nama lengkap wajib diisi';
+
+  @override
+  String get authValidationBirthDateFuture =>
+      'Tanggal lahir tidak boleh di masa depan';
+
+  @override
+  String get authErrorInvalidCredentials =>
+      'Email/username atau password salah.';
+
+  @override
+  String get authErrorConflict => 'Email atau username sudah terdaftar.';
+
+  @override
+  String get authErrorValidation =>
+      'Data yang dimasukkan tidak valid. Periksa kembali form.';
+
+  @override
+  String get authErrorNetwork =>
+      'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.';
+
+  @override
+  String get authErrorUnauthorized =>
+      'Akun tidak diizinkan mengakses layanan ini.';
+
+  @override
+  String get authErrorUnknown =>
+      'Terjadi kesalahan saat memproses autentikasi.';
+
+  @override
+  String get authLogoutButton => 'Keluar';
+
+  @override
+  String get authLogoutConfirmTitle => 'Keluar dari aplikasi?';
+
+  @override
+  String get authLogoutConfirmMessage =>
+      'Token sesi akan dihapus dari perangkat dan Anda perlu masuk kembali.';
+
+  @override
+  String get authLogoutSuccess => 'Anda telah keluar.';
+
+  @override
+  String get authSplashMessage => 'Memuat sesi...';
+
+  @override
+  String get syncStatusPending => 'Menunggu sinkronisasi';
+
+  @override
+  String get syncStatusSynced => 'Tersinkron ke cloud';
+
+  @override
+  String get syncStatusFailed => 'Gagal sinkron';
+
+  @override
+  String get syncNow => 'Sinkronkan sekarang';
+
+  @override
+  String get syncNowSyncing => 'Menyinkronkan...';
+
+  @override
+  String get syncLastSync => 'Sinkron terakhir';
+
+  @override
+  String get syncOffline =>
+      'Offline — perubahan tersimpan dan akan dikirim saat online.';
+
+  @override
+  String get syncSuccess => 'Sinkronisasi selesai.';
+
+  @override
+  String get syncFailed => 'Sebagian perubahan gagal disinkronkan.';
+
+  @override
+  String get adminStatsTitle => 'Statistik Pasien';
+
+  @override
+  String get adminStatsTotalPatients => 'Total Pasien';
+
+  @override
+  String get adminStatsError => 'Statistik pasien gagal dimuat dari server.';
+
+  @override
+  String get adminStatsOffline => 'Menampilkan jumlah pasien lokal (offline).';
+
+  @override
+  String get adminPatientsListTitle => 'Pasien Terdaftar';
+
+  @override
+  String get adminPatientsEmpty => 'Belum ada pasien terdaftar.';
+
+  @override
+  String get profileLogout => 'Keluar';
 }

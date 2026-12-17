@@ -54,6 +54,7 @@ void main() {
         IstoriaMedApp(
           activeAccountController: accountController,
           localeController: LocaleController(initialLocale: const Locale('id')),
+          showRoleSelectionOnStart: true,
         ),
       );
       await settle(tester);

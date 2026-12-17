@@ -1,4 +1,5 @@
 import '../../core/utils/date_codec.dart';
+import 'enums.dart';
 import 'mapping_helpers.dart';
 
 /// Model typed untuk baris tabel `medicine_stocks`.
@@ -10,6 +11,7 @@ class MedicineStock {
     required this.unit,
     required this.minimumQuantity,
     required this.updatedAt,
+    this.syncStatus = SyncStatus.synced,
   }) {
     if (quantity < 0) {
       throw ArgumentError.value(
@@ -33,6 +35,7 @@ class MedicineStock {
   final String unit;
   final int minimumQuantity;
   final DateTime updatedAt;
+  final SyncStatus syncStatus;
 
   /// Indikator stok menipis: jumlah tersedia mencapai atau di bawah batas
   /// minimum.
@@ -46,6 +49,7 @@ class MedicineStock {
       unit: requireString(row, 'unit'),
       minimumQuantity: requireInt(row, 'minimum_quantity'),
       updatedAt: DateCodec.parseTimestamp(requireString(row, 'updated_at'))!,
+      syncStatus: SyncStatus.parse(optionalString(row, 'sync_status')),
     );
   }
 
@@ -66,6 +70,7 @@ class MedicineStock {
     String? unit,
     int? minimumQuantity,
     DateTime? updatedAt,
+    SyncStatus? syncStatus,
   }) {
     return MedicineStock(
       id: id,
@@ -74,6 +79,7 @@ class MedicineStock {
       unit: unit ?? this.unit,
       minimumQuantity: minimumQuantity ?? this.minimumQuantity,
       updatedAt: updatedAt ?? this.updatedAt,
+      syncStatus: syncStatus ?? this.syncStatus,
     );
   }
 }

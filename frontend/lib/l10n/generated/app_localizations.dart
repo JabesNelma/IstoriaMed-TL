@@ -2960,6 +2960,390 @@ abstract class AppLocalizations {
   /// In tet, this message translates to:
   /// **'Edita oráriu {name}'**
   String adminSchedulesEditSemantics(String name);
+
+  /// No description provided for @authWelcomeTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Bemvindu ba IstoriaMed-TL'**
+  String get authWelcomeTitle;
+
+  /// No description provided for @authWelcomeSubtitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Tama ka rejista hanesan pasiente atu asesu rejistu mediku Ita-Boot nian.'**
+  String get authWelcomeSubtitle;
+
+  /// No description provided for @authLoginTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Tama'**
+  String get authLoginTitle;
+
+  /// No description provided for @authLoginSubtitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Uza email ka naran uza-na\'in no liafuan-passe.'**
+  String get authLoginSubtitle;
+
+  /// No description provided for @authIdentifierLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Email ka naran uza-na\'in'**
+  String get authIdentifierLabel;
+
+  /// No description provided for @authIdentifierHint.
+  ///
+  /// In tet, this message translates to:
+  /// **'naran@email.com ka uza-na\'in'**
+  String get authIdentifierHint;
+
+  /// No description provided for @authPasswordLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Liafuan-passe'**
+  String get authPasswordLabel;
+
+  /// No description provided for @authPasswordHint.
+  ///
+  /// In tet, this message translates to:
+  /// **'Mínimu 8 karakter'**
+  String get authPasswordHint;
+
+  /// No description provided for @authLoginButton.
+  ///
+  /// In tet, this message translates to:
+  /// **'Tama'**
+  String get authLoginButton;
+
+  /// No description provided for @authLoginLoading.
+  ///
+  /// In tet, this message translates to:
+  /// **'Hein tama...'**
+  String get authLoginLoading;
+
+  /// No description provided for @authNoAccountPrompt.
+  ///
+  /// In tet, this message translates to:
+  /// **'Seidauk iha konta?'**
+  String get authNoAccountPrompt;
+
+  /// No description provided for @authRegisterTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Rejistu Pasiente'**
+  String get authRegisterTitle;
+
+  /// No description provided for @authRegisterSubtitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Rejistu públiku kria de\'it konta pasiente. Obreiru saúde no admin kria husi jestaun unidade.'**
+  String get authRegisterSubtitle;
+
+  /// No description provided for @authFullNameLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Naran kompletu *'**
+  String get authFullNameLabel;
+
+  /// No description provided for @authBirthDateLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Data moris'**
+  String get authBirthDateLabel;
+
+  /// No description provided for @authGenderLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Sexu'**
+  String get authGenderLabel;
+
+  /// No description provided for @authBloodTypeLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Grupu raan'**
+  String get authBloodTypeLabel;
+
+  /// No description provided for @authAllergiesLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Alergia'**
+  String get authAllergiesLabel;
+
+  /// No description provided for @authMunicipalityLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Munisípiu / enderesu'**
+  String get authMunicipalityLabel;
+
+  /// No description provided for @authPostuLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Postu'**
+  String get authPostuLabel;
+
+  /// No description provided for @authSucoLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Suku'**
+  String get authSucoLabel;
+
+  /// No description provided for @authAldeiaLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Aldeia'**
+  String get authAldeiaLabel;
+
+  /// No description provided for @authPhoneOptionalLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Telefone (opsional)'**
+  String get authPhoneOptionalLabel;
+
+  /// No description provided for @authEmailLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Email *'**
+  String get authEmailLabel;
+
+  /// No description provided for @authUsernameLabel.
+  ///
+  /// In tet, this message translates to:
+  /// **'Naran uza-na\'in *'**
+  String get authUsernameLabel;
+
+  /// No description provided for @authPasswordMinHint.
+  ///
+  /// In tet, this message translates to:
+  /// **'Liafuan-passe (mín. 8 karakter) *'**
+  String get authPasswordMinHint;
+
+  /// No description provided for @authRegisterButton.
+  ///
+  /// In tet, this message translates to:
+  /// **'Rejista & Tama'**
+  String get authRegisterButton;
+
+  /// No description provided for @authRegisterLoading.
+  ///
+  /// In tet, this message translates to:
+  /// **'Rejista hela...'**
+  String get authRegisterLoading;
+
+  /// No description provided for @authHaveAccountPrompt.
+  ///
+  /// In tet, this message translates to:
+  /// **'Iha ona konta?'**
+  String get authHaveAccountPrompt;
+
+  /// No description provided for @authSwitchToLogin.
+  ///
+  /// In tet, this message translates to:
+  /// **'Fila ba Tama'**
+  String get authSwitchToLogin;
+
+  /// No description provided for @authSwitchToRegister.
+  ///
+  /// In tet, this message translates to:
+  /// **'Rejista hanesan Pasiente'**
+  String get authSwitchToRegister;
+
+  /// No description provided for @authValidationIdentifier.
+  ///
+  /// In tet, this message translates to:
+  /// **'Email ka naran uza-na\'in obrigatóriu'**
+  String get authValidationIdentifier;
+
+  /// No description provided for @authValidationPassword.
+  ///
+  /// In tet, this message translates to:
+  /// **'Liafuan-passe obrigatóriu'**
+  String get authValidationPassword;
+
+  /// No description provided for @authValidationEmail.
+  ///
+  /// In tet, this message translates to:
+  /// **'Format email la validu'**
+  String get authValidationEmail;
+
+  /// No description provided for @authValidationUsername.
+  ///
+  /// In tet, this message translates to:
+  /// **'Naran uza-na\'in 3-32 karakter (letra, szám, . _ -)'**
+  String get authValidationUsername;
+
+  /// No description provided for @authValidationFullName.
+  ///
+  /// In tet, this message translates to:
+  /// **'Naran kompletu obrigatóriu'**
+  String get authValidationFullName;
+
+  /// No description provided for @authValidationBirthDateFuture.
+  ///
+  /// In tet, this message translates to:
+  /// **'Data moris la bele iha futuru'**
+  String get authValidationBirthDateFuture;
+
+  /// No description provided for @authErrorInvalidCredentials.
+  ///
+  /// In tet, this message translates to:
+  /// **'Email/uza-na\'in ka liafuan-passe sala.'**
+  String get authErrorInvalidCredentials;
+
+  /// No description provided for @authErrorConflict.
+  ///
+  /// In tet, this message translates to:
+  /// **'Email ka naran uza-na\'in rejista ona.'**
+  String get authErrorConflict;
+
+  /// No description provided for @authErrorValidation.
+  ///
+  /// In tet, this message translates to:
+  /// **'Dadus la validu. Verifica fali formuláriu.'**
+  String get authErrorValidation;
+
+  /// No description provided for @authErrorNetwork.
+  ///
+  /// In tet, this message translates to:
+  /// **'La bele konekta ba servidór. Verifica koneksaun internet.'**
+  String get authErrorNetwork;
+
+  /// No description provided for @authErrorUnauthorized.
+  ///
+  /// In tet, this message translates to:
+  /// **'Konta la iha asesu ba servisu ida-ne\'e.'**
+  String get authErrorUnauthorized;
+
+  /// No description provided for @authErrorUnknown.
+  ///
+  /// In tet, this message translates to:
+  /// **'Iha erru bainhira prosesa autentikasaun.'**
+  String get authErrorUnknown;
+
+  /// No description provided for @authLogoutButton.
+  ///
+  /// In tet, this message translates to:
+  /// **'Sai'**
+  String get authLogoutButton;
+
+  /// No description provided for @authLogoutConfirmTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Sai husi aplikasaun?'**
+  String get authLogoutConfirmTitle;
+
+  /// No description provided for @authLogoutConfirmMessage.
+  ///
+  /// In tet, this message translates to:
+  /// **'Token sesaun sei hasai husi dispositivu no Ita tenke tama fali.'**
+  String get authLogoutConfirmMessage;
+
+  /// No description provided for @authLogoutSuccess.
+  ///
+  /// In tet, this message translates to:
+  /// **'Ita sai ona.'**
+  String get authLogoutSuccess;
+
+  /// No description provided for @authSplashMessage.
+  ///
+  /// In tet, this message translates to:
+  /// **'Karega sesaun...'**
+  String get authSplashMessage;
+
+  /// No description provided for @syncStatusPending.
+  ///
+  /// In tet, this message translates to:
+  /// **'Hein sinkronizasaun'**
+  String get syncStatusPending;
+
+  /// No description provided for @syncStatusSynced.
+  ///
+  /// In tet, this message translates to:
+  /// **'Sinkroniza ba nuvem'**
+  String get syncStatusSynced;
+
+  /// No description provided for @syncStatusFailed.
+  ///
+  /// In tet, this message translates to:
+  /// **'Sala sinkronizasaun'**
+  String get syncStatusFailed;
+
+  /// No description provided for @syncNow.
+  ///
+  /// In tet, this message translates to:
+  /// **'Sinkroniza agora'**
+  String get syncNow;
+
+  /// No description provided for @syncNowSyncing.
+  ///
+  /// In tet, this message translates to:
+  /// **'Sinkroniza hela...'**
+  String get syncNowSyncing;
+
+  /// No description provided for @syncLastSync.
+  ///
+  /// In tet, this message translates to:
+  /// **'Sinkronizasaun ikus'**
+  String get syncLastSync;
+
+  /// No description provided for @syncOffline.
+  ///
+  /// In tet, this message translates to:
+  /// **'Offline — alterasaun rai ona no sei haruka bainhira online.'**
+  String get syncOffline;
+
+  /// No description provided for @syncSuccess.
+  ///
+  /// In tet, this message translates to:
+  /// **'Sinkronizasaun kompletu.'**
+  String get syncSuccess;
+
+  /// No description provided for @syncFailed.
+  ///
+  /// In tet, this message translates to:
+  /// **'Alguns alterasaun sai falla.'**
+  String get syncFailed;
+
+  /// No description provided for @adminStatsTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Estatístika Pasiente'**
+  String get adminStatsTitle;
+
+  /// No description provided for @adminStatsTotalPatients.
+  ///
+  /// In tet, this message translates to:
+  /// **'Totál Pasiente'**
+  String get adminStatsTotalPatients;
+
+  /// No description provided for @adminStatsError.
+  ///
+  /// In tet, this message translates to:
+  /// **'Falla karega estatístika husi servidór.'**
+  String get adminStatsError;
+
+  /// No description provided for @adminStatsOffline.
+  ///
+  /// In tet, this message translates to:
+  /// **'Hatudu kontajen pasiente lokál (offline).'**
+  String get adminStatsOffline;
+
+  /// No description provided for @adminPatientsListTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Pasiente Rejistadu'**
+  String get adminPatientsListTitle;
+
+  /// No description provided for @adminPatientsEmpty.
+  ///
+  /// In tet, this message translates to:
+  /// **'Seidauk iha pasiente rejistadu.'**
+  String get adminPatientsEmpty;
+
+  /// No description provided for @profileLogout.
+  ///
+  /// In tet, this message translates to:
+  /// **'Sai'**
+  String get profileLogout;
 }
 
 class _AppLocalizationsDelegate

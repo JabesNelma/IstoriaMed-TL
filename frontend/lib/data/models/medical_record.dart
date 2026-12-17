@@ -25,6 +25,7 @@ class MedicalRecord {
     this.treatmentPlan,
     this.nextCheckupDate,
     required this.createdAt,
+    this.syncStatus = SyncStatus.synced,
   }) {
     if (!examinerRole.isMedicalStaff) {
       throw ArgumentError.value(
@@ -51,6 +52,7 @@ class MedicalRecord {
   final String? treatmentPlan;
   final DateTime? nextCheckupDate;
   final DateTime createdAt;
+  final SyncStatus syncStatus;
 
   factory MedicalRecord.fromMap(Map<String, Object?> row) {
     return MedicalRecord(
@@ -72,6 +74,7 @@ class MedicalRecord {
         optionalString(row, 'next_checkup_date'),
       ),
       createdAt: DateCodec.parseTimestamp(requireString(row, 'created_at'))!,
+      syncStatus: SyncStatus.parse(optionalString(row, 'sync_status')),
     );
   }
 

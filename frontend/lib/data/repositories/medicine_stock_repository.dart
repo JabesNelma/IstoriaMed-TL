@@ -1,8 +1,11 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../../core/utils/date_codec.dart';
 import '../../core/utils/id_generator.dart';
 import '../database/database_schema.dart';
+import '../models/enums.dart';
 import '../models/medicine_stock.dart';
+import '../sync/sync_outbox.dart';
 import 'base_repository.dart';
 
 /// Repository CRUD untuk tabel `medicine_stocks`.
@@ -16,6 +19,7 @@ class MedicineStockRepository extends BaseRepository {
     final db = await this.db;
     final rows = await db.query(
       DatabaseSchema.medicineStocksTable,
+      where: 'deleted_at IS NULL',
       orderBy: 'medicine_name COLLATE NOCASE ASC, id ASC',
     );
     return rows.map(MedicineStock.fromMap).toList(growable: false);
@@ -25,7 +29,7 @@ class MedicineStockRepository extends BaseRepository {
     final db = await this.db;
     final rows = await db.query(
       DatabaseSchema.medicineStocksTable,
-      where: 'id = ?',
+      where: 'id = ? AND deleted_at IS NULL',
       whereArgs: <Object?>[id],
       limit: 1,
     );
@@ -62,20 +66,34 @@ class MedicineStockRepository extends BaseRepository {
     if (trimmedUnit.isEmpty) {
       throw ArgumentError.value(unit, 'unit', 'Satuan wajib diisi');
     }
+    final now = _clock().toUtc();
     final stock = MedicineStock(
       id: id ?? generateUuidV4(),
       medicineName: trimmedName,
       quantity: quantity,
       unit: trimmedUnit,
       minimumQuantity: minimumQuantity,
-      updatedAt: _clock().toUtc(),
+      updatedAt: now,
+      syncStatus: SyncStatus.pending,
     );
-    final db = await this.db;
-    await db.insert(
-      DatabaseSchema.medicineStocksTable,
-      stock.toMap(),
-      conflictAlgorithm: ConflictAlgorithm.abort,
-    );
+    await transaction((txn) async {
+      final map = stock.toMap()
+        ..['client_id'] = stock.id
+        ..['sync_status'] = SyncStatus.pending.dbValue
+        ..['updated_at'] = DateCodec.formatTimestamp(now);
+      await txn.insert(
+        DatabaseSchema.medicineStocksTable,
+        map,
+        conflictAlgorithm: ConflictAlgorithm.abort,
+      );
+      await enqueueOutbox(
+        txn,
+        resource: SyncResources.medicineStocks,
+        clientId: stock.id,
+        updatedAt: now,
+      );
+    });
+    database.notifyLocalWrite();
     return stock;
   }
 
@@ -92,21 +110,35 @@ class MedicineStockRepository extends BaseRepository {
     if (trimmedUnit.isEmpty) {
       throw ArgumentError.value(stock.unit, 'unit', 'Satuan wajib diisi');
     }
+    final now = _clock().toUtc();
     final updated = stock.copyWith(
       medicineName: trimmedName,
       unit: trimmedUnit,
-      updatedAt: _clock().toUtc(),
+      updatedAt: now,
+      syncStatus: SyncStatus.pending,
     );
-    final db = await this.db;
-    final count = await db.update(
-      DatabaseSchema.medicineStocksTable,
-      updated.toMap()..remove('id'),
-      where: 'id = ?',
-      whereArgs: <Object?>[updated.id],
-    );
-    if (count == 0) {
-      throw StateError('Stok obat tidak ditemukan: ${stock.id}');
-    }
+    await transaction((txn) async {
+      final count = await txn.update(
+        DatabaseSchema.medicineStocksTable,
+        updated.toMap()
+          ..remove('id')
+          ..['client_id'] = updated.id
+          ..['sync_status'] = SyncStatus.pending.dbValue
+          ..['updated_at'] = DateCodec.formatTimestamp(now),
+        where: 'id = ? AND deleted_at IS NULL',
+        whereArgs: <Object?>[updated.id],
+      );
+      if (count == 0) {
+        throw StateError('Stok obat tidak ditemukan: ${stock.id}');
+      }
+      await enqueueOutbox(
+        txn,
+        resource: SyncResources.medicineStocks,
+        clientId: updated.id,
+        updatedAt: now,
+      );
+    });
+    database.notifyLocalWrite();
     return updated;
   }
 
@@ -133,29 +165,58 @@ class MedicineStockRepository extends BaseRepository {
           'Stok tidak mencukupi untuk dikurangi',
         );
       }
+      final now = _clock().toUtc();
       final updated = current.copyWith(
         quantity: nextQuantity,
-        updatedAt: _clock().toUtc(),
+        updatedAt: now,
+        syncStatus: SyncStatus.pending,
       );
       await txn.update(
         DatabaseSchema.medicineStocksTable,
         <String, Object?>{
           'quantity': updated.quantity,
           'updated_at': updated.toMap()['updated_at'],
+          'sync_status': SyncStatus.pending.dbValue,
         },
         where: 'id = ?',
         whereArgs: <Object?>[id],
       );
+      await enqueueOutbox(
+        txn,
+        resource: SyncResources.medicineStocks,
+        clientId: id,
+        updatedAt: now,
+      );
       return updated;
+    }).then((value) {
+      database.notifyLocalWrite();
+      return value;
     });
   }
 
   Future<void> deleteById(String id) async {
-    final db = await this.db;
-    await db.delete(
-      DatabaseSchema.medicineStocksTable,
-      where: 'id = ?',
-      whereArgs: <Object?>[id],
-    );
+    final now = _clock().toUtc();
+    final timestamp = DateCodec.formatTimestamp(now)!;
+    await transaction((txn) async {
+      final count = await txn.update(
+        DatabaseSchema.medicineStocksTable,
+        <String, Object?>{
+          'deleted_at': timestamp,
+          'updated_at': timestamp,
+          'sync_status': SyncStatus.pending.dbValue,
+        },
+        where: 'id = ? AND deleted_at IS NULL',
+        whereArgs: <Object?>[id],
+      );
+      if (count == 0) return;
+      await enqueueOutbox(
+        txn,
+        resource: SyncResources.medicineStocks,
+        clientId: id,
+        operation: 'delete',
+        updatedAt: now,
+      );
+    });
+    database.notifyLocalWrite();
   }
 }

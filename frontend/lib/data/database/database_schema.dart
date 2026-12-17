@@ -6,7 +6,7 @@
 abstract final class DatabaseSchema {
   /// Versi schema aktif. Nilai `1` adalah baseline fase 1; `2` menambahkan
   /// role admin dan tabel operasional admin.
-  static const int version = 2;
+  static const int version = 3;
 
   static const int baselineVersion = 1;
 
@@ -17,6 +17,7 @@ abstract final class DatabaseSchema {
   static const String appSettingsTable = 'app_settings';
   static const String medicineStocksTable = 'medicine_stocks';
   static const String doctorSchedulesTable = 'doctor_schedules';
+  static const String syncOutboxTable = 'sync_outbox';
 
   static const List<String> tableNames = <String>[
     usersTable,
@@ -24,6 +25,17 @@ abstract final class DatabaseSchema {
     prescriptionsTable,
     notificationsTable,
     appSettingsTable,
+    medicineStocksTable,
+    doctorSchedulesTable,
+    syncOutboxTable,
+  ];
+
+  /// Tabel yang memiliki kolom metadata sinkronisasi sejak schema v3.
+  static const List<String> syncableTables = <String>[
+    usersTable,
+    medicalRecordsTable,
+    prescriptionsTable,
+    notificationsTable,
     medicineStocksTable,
     doctorSchedulesTable,
   ];
@@ -199,6 +211,25 @@ CREATE TABLE IF NOT EXISTS doctor_schedules (
         'ON doctor_schedules(schedule_date, start_time)',
     'CREATE INDEX IF NOT EXISTS idx_doctor_schedules_doctor_date '
         'ON doctor_schedules(doctor_id, schedule_date)',
+  ];
+
+  /// Statement tambahan schema v3: metadata sinkronisasi + outbox lokal.
+  static const List<String> v3CreateStatements = <String>[
+    '''
+CREATE TABLE IF NOT EXISTS sync_outbox (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  resource TEXT NOT NULL,
+  client_id TEXT NOT NULL,
+  operation TEXT NOT NULL DEFAULT 'upsert',
+  payload TEXT,
+  updated_at TEXT NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  last_error TEXT,
+  created_at TEXT NOT NULL,
+  UNIQUE (resource, client_id)
+)''',
+    'CREATE INDEX IF NOT EXISTS idx_sync_outbox_resource '
+        'ON sync_outbox(resource, id)',
   ];
 
   /// Daftar kolom tabel `users` versi 2 untuk rebuild table pada migration.

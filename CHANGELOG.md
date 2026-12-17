@@ -4,6 +4,65 @@ Semua perubahan penting pada IstoriaMed-TL dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 versi mengikuti Semantic Versioning.
 
+## [0.3.1] - 2026-12-17
+
+### Added
+- **Auth nyata di APK Flutter:** halaman awal `AuthGate` (splash → Welcome/
+  Login/Register) memakai backend NestJS; register publik hanya membuat role
+  `PATIENT` + profil pasien (biodata, email/username, password), login
+  email/username + password, panggil `/auth/me`, simpan access/refresh token
+  di `flutter_secure_storage`, arahkan shell sesuai role server, dan logout
+  menghapus token. Role picker demo hanya tersisa lewat
+  `--dart-define=DEMO_MODE=true`.
+- **Sesi offline:** setelah pernah login, token + sesi + data lokal tetap
+  dapat membuka aplikasi saat offline lalu memvalidasi ulang saat online.
+- **Admin-only patient registration di APK:** tombol/form pendaftaran pasien
+  dihapus dari flow tenaga medis; `RolePolicy` dan UI hanya mengizinkan
+  `admin` (`HOSPITAL_ADMIN`/`SUPER_ADMIN`). Dashboard admin menampilkan
+  “Total Pasien” dari `/patients/stats` + daftar pasien dengan indikator sync.
+- **Sinkronisasi offline-first gaya WhatsApp:** schema SQLite v3 (metadata
+  `client_id`, `remote_id`, `sync_status`, `sync_version`, `deleted_at`,
+  `updated_at`; tabel `sync_outbox`), penulisan lokal + outbox atomik,
+  `SyncService` push batch idempotent ke `/sync/push` per resource,
+  pull inkremental berbasis cursor `updatedAt` dari `/sync/pull`, tombstone
+  soft-delete, dan penanganan kegagalan (`failed`) tanpa loop retry.
+- **Indikator status sync:** ikon jam (pending), centang dua biru (synced),
+  ikon error + keterangan (failed) pada Istoria, notifikasi, pasien admin,
+  stok obat, dan jadwal dokter; tombol sinkron manual di AppBar + sinkron
+  otomatis setelah tulis, app start, dan resume.
+- **Backend sync extension:** resource read-only `users` (staf fasilitas tanpa
+  hash password), field `serverId` opsional pada push untuk baris buatan REST,
+  serta dukungan pasien sync `SUPER_ADMIN` tanpa `facilityId`.
+- **Konfigurasi Android & API:** `--dart-define=API_BASE_URL` (default
+  emulator `http://10.0.2.2:3000`, dokumentasi IP LAN untuk HP fisik),
+  permission `INTERNET`, dependensi `http` dan `flutter_secure_storage`.
+- **Test:** unit/widget/integration Flutter untuk auth controller, alur
+  register/login/logout/role routing, offline restore, admin stats, sync
+  offline→online, retry tanpa duplikasi, pull dua arah/perangkat lain,
+  tombstone, failed push 403, dan indikator status; test backend tambahan
+  untuk pull `users` + fallback `serverId`.
+
+### Changed
+- Token `ROLE` register publik tetap ditolak backend; role lokal Flutter
+  memetakan `HOSPITAL_ADMIN`/`SUPER_ADMIN` ke shell `admin` dengan role server
+  tersimpan di sesi.
+- Test fase 1 yang mengasumsikan mode offline-only/no-network dan pendaftaran
+  pasien oleh tenaga medis disesuaikan dengan fase 2 tanpa menghilangkan
+  perilaku offline.
+- Versi aplikasi Flutter dinaikkan ke `0.3.1+25`; versi
+  `backend/` dan `admin-web/` dinaikkan ke `0.3.1`.
+- Dokumentasi diperbarui: `docs/releases/v0.3.1.md`,
+  `docs/BACKEND_ARCHITECTURE.md`, `docs/SCHEMA.md`, `docs/KNOWN_ISSUES.md`,
+  `README.md`.
+
+### Validasi
+- `cd frontend && dart format .` — bersih.
+- `cd frontend && flutter analyze` — `No issues found!`.
+- `cd frontend && flutter test` — 287 test lulus.
+- `cd frontend && flutter build apk --debug` — lihat `docs/releases/v0.3.1.md`.
+- `cd backend && npm run build && npm test` — 5 suite / 25 test lulus.
+- `cd admin-web && npm run lint && npm run build` — lulus.
+
 ## [0.3.0] - 2026-12-17
 
 ### Added

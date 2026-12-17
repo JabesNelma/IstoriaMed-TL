@@ -81,11 +81,11 @@ void main() {
       }
     });
 
-    test('manifest Android tidak meminta izin jaringan', () {
+    test('manifest Android hanya meminta izin yang diperlukan fase 2', () {
       final manifest = File(
         'android/app/src/main/AndroidManifest.xml',
       ).readAsStringSync();
-      expect(manifest, isNot(contains('android.permission.INTERNET')));
+      expect(manifest, contains('android.permission.INTERNET'));
       expect(
         manifest,
         isNot(contains('android.permission.ACCESS_NETWORK_STATE')),
@@ -95,6 +95,7 @@ void main() {
       ).allMatches(manifest).map((m) => m.group(1)!).toSet();
       expect(
         permissions.difference(<String>{
+          'android.permission.INTERNET',
           'android.permission.USE_BIOMETRIC',
           'android.permission.USE_FINGERPRINT',
         }),

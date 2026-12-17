@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../app/localization/l10n.dart';
 import '../../app/providers/active_account_scope.dart';
+import '../../app/providers/sync_scope.dart';
 import '../../core/widgets/state_views.dart';
+import '../../core/widgets/sync_status_icon.dart';
 import '../../data/models/medicine_stock.dart';
 import '../../data/providers/active_account_controller.dart';
 import '../../data/repositories/medicine_stock_repository.dart';
+import '../../data/sync/sync_controller.dart';
 
 /// Halaman admin untuk mengelola stok obat rumah sakit.
 class AdminStockPage extends StatefulWidget {
@@ -18,20 +21,29 @@ class AdminStockPage extends StatefulWidget {
 class _AdminStockPageState extends State<AdminStockPage> {
   bool _started = false;
   bool _loading = false;
+  SyncState? _lastSyncState;
   Object? _error;
   List<MedicineStock> _stocks = const <MedicineStock>[];
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_started) {
+    final controller = ActiveAccountScope.maybeOf(context);
+    final syncState = SyncScope.maybeOf(context)?.state;
+    if (!_started) {
+      _started = true;
+      _lastSyncState = syncState;
+      if (controller != null) {
+        _load(controller);
+      }
       return;
     }
-    _started = true;
-    final controller = ActiveAccountScope.maybeOf(context);
-    if (controller != null) {
+    if (controller != null &&
+        syncState == SyncState.success &&
+        _lastSyncState != SyncState.success) {
       _load(controller);
     }
+    _lastSyncState = syncState;
   }
 
   MedicineStockRepository _repository(ActiveAccountController controller) {
@@ -321,11 +333,24 @@ class _StockCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        stock.medicineName,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              stock.medicineName,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          SyncStatusIcon(
+                            key: ValueKey<String>(
+                              'sync-status-stock-${stock.id}',
+                            ),
+                            id: 'stock-${stock.id}',
+                            status: stock.syncStatus,
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 4),
                       Text(

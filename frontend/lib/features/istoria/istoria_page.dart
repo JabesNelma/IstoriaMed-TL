@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import '../../app/localization/l10n.dart';
 
 import '../../app/providers/active_account_scope.dart';
+import '../../app/providers/sync_scope.dart';
 import '../../core/widgets/state_views.dart';
 import '../../data/models/istoria_entry.dart';
 import '../../data/providers/active_account_controller.dart';
 import '../../data/repositories/istoria_repository.dart';
+import '../../data/sync/sync_controller.dart';
 import 'istoria_detail_page.dart';
 import 'widgets/istoria_timeline_item.dart';
 
@@ -23,6 +25,7 @@ class IstoriaPage extends StatefulWidget {
 
 class _IstoriaPageState extends State<IstoriaPage> {
   String? _loadedUserId;
+  SyncState? _lastSyncState;
   List<IstoriaEntry>? _entries;
   Object? _entriesError;
   bool _loading = false;
@@ -32,9 +35,18 @@ class _IstoriaPageState extends State<IstoriaPage> {
     super.didChangeDependencies();
     final controller = ActiveAccountScope.maybeOf(context);
     final activeId = controller?.activeUser?.id;
+    final syncState = SyncScope.maybeOf(context)?.state;
     if (activeId == _loadedUserId) {
+      if (controller != null &&
+          activeId != null &&
+          syncState == SyncState.success &&
+          _lastSyncState != SyncState.success) {
+        _loadTimeline(controller, activeId);
+      }
+      _lastSyncState = syncState;
       return;
     }
+    _lastSyncState = syncState;
     _loadedUserId = activeId;
     _entries = null;
     _entriesError = null;

@@ -19,6 +19,7 @@
 .svn/
 .swiftpm/
 migrate_working_dir/
+local.properties
 
 # IntelliJ related
 *.iml
@@ -36,6 +37,9 @@ migrate_working_dir/
 build/
 **/build/
 **/coverage/
+
+# Stray Flutter artifacts at repository root
+/android/
 
 # Node / NestJS / Next.js
 node_modules/

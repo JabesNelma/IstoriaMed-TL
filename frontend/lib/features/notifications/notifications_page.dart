@@ -3,11 +3,13 @@ import 'package:flutter/material.dart' hide Notification;
 import '../../app/localization/l10n.dart';
 
 import '../../app/providers/active_account_scope.dart';
+import '../../app/providers/sync_scope.dart';
 import '../../core/widgets/state_views.dart';
 import '../../data/models/notification.dart';
 import '../../data/providers/active_account_controller.dart';
 import '../../data/repositories/notification_repository.dart';
 import '../../data/repositories/reminder_scheduler.dart';
+import '../../data/sync/sync_controller.dart';
 import 'widgets/notification_card.dart';
 
 /// Tab Notifikasi: daftar pengingat obat dan kontrol milik akun aktif.
@@ -27,6 +29,7 @@ class NotificationsPage extends StatefulWidget {
 
 class _NotificationsPageState extends State<NotificationsPage> {
   String? _loadedUserId;
+  SyncState? _lastSyncState;
   List<Notification>? _notifications;
   Object? _loadError;
   bool _loading = false;
@@ -37,9 +40,18 @@ class _NotificationsPageState extends State<NotificationsPage> {
     super.didChangeDependencies();
     final controller = ActiveAccountScope.maybeOf(context);
     final activeId = controller?.activeUser?.id;
+    final syncState = SyncScope.maybeOf(context)?.state;
     if (activeId == _loadedUserId) {
+      if (controller != null &&
+          activeId != null &&
+          syncState == SyncState.success &&
+          _lastSyncState != SyncState.success) {
+        _loadNotifications(controller, activeId);
+      }
+      _lastSyncState = syncState;
       return;
     }
+    _lastSyncState = syncState;
     _loadedUserId = activeId;
     _notifications = null;
     _loadError = null;

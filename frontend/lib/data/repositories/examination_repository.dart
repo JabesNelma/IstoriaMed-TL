@@ -8,6 +8,7 @@ import '../models/medical_record.dart';
 import '../models/notification.dart';
 import '../models/prescription.dart';
 import '../models/user.dart';
+import '../sync/sync_outbox.dart';
 import 'base_repository.dart';
 import 'reminder_scheduler.dart';
 
@@ -174,6 +175,7 @@ class ExaminationRepository extends BaseRepository {
       treatmentPlan: _normalize(treatmentPlan),
       nextCheckupDate: nextCheckupDate,
       createdAt: createdAtUtc,
+      syncStatus: SyncStatus.pending,
     );
 
     final prescriptionModels = <Prescription>[];
@@ -231,32 +233,61 @@ class ExaminationRepository extends BaseRepository {
       );
     }
 
-    return transaction((txn) async {
+    final timestamp = createdAtUtc.toIso8601String();
+    await transaction((txn) async {
       await txn.insert(
         DatabaseSchema.medicalRecordsTable,
-        record.toMap(),
+        record.toMap()
+          ..['client_id'] = record.id
+          ..['sync_status'] = SyncStatus.pending.dbValue
+          ..['updated_at'] = timestamp,
         conflictAlgorithm: ConflictAlgorithm.abort,
+      );
+      await enqueueOutbox(
+        txn,
+        resource: SyncResources.medicalRecords,
+        clientId: record.id,
+        updatedAt: createdAtUtc,
       );
       for (final prescription in prescriptionModels) {
         await txn.insert(
           DatabaseSchema.prescriptionsTable,
-          prescription.toMap(),
+          prescription.toMap()
+            ..['client_id'] = prescription.id
+            ..['sync_status'] = SyncStatus.pending.dbValue
+            ..['updated_at'] = timestamp,
           conflictAlgorithm: ConflictAlgorithm.abort,
+        );
+        await enqueueOutbox(
+          txn,
+          resource: SyncResources.prescriptions,
+          clientId: prescription.id,
+          updatedAt: createdAtUtc,
         );
       }
       for (final notification in notifications) {
         await txn.insert(
           DatabaseSchema.notificationsTable,
-          notification.toMap(),
+          notification.toMap()
+            ..['client_id'] = notification.id
+            ..['sync_status'] = SyncStatus.pending.dbValue
+            ..['updated_at'] = timestamp,
           conflictAlgorithm: ConflictAlgorithm.abort,
         );
+        await enqueueOutbox(
+          txn,
+          resource: SyncResources.notifications,
+          clientId: notification.id,
+          updatedAt: createdAtUtc,
+        );
       }
-      return SavedExamination(
-        record: record,
-        prescriptions: List<Prescription>.unmodifiable(prescriptionModels),
-        notifications: List<Notification>.unmodifiable(notifications),
-      );
     });
+    database.notifyLocalWrite();
+    return SavedExamination(
+      record: record,
+      prescriptions: List<Prescription>.unmodifiable(prescriptionModels),
+      notifications: List<Notification>.unmodifiable(notifications),
+    );
   }
 
   /// Repository tidak menyediakan pembaruan metadata audit maupun catatan

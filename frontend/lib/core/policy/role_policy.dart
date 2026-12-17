@@ -31,7 +31,8 @@ enum AppCapability {
 ///
 /// Matriks mengikuti `docs/PRD.md` bagian 3.2:
 /// - Semua role memiliki fitur pasien miliknya sendiri.
-/// - Tenaga medis dapat mencari/mendaftarkan pasien dan membuat pemeriksaan.
+/// - Tenaga medis dapat mencari pasien yang sudah ada dan membuat pemeriksaan;
+///   pendaftaran pasien baru hanya untuk admin rumah sakit.
 /// - Dokter dapat mengisi seluruh SOAP dan meresepkan.
 /// - Perawat dan bidan hanya dapat mengisi S/O; A/P dan resep tidak diizinkan.
 /// - Admin rumah sakit dapat mendaftarkan pasien dan mengelola operasional
@@ -52,7 +53,6 @@ abstract final class RolePolicy {
   static const Set<AppCapability> _medicalSharedCapabilities = <AppCapability>{
     ..._ownCapabilities,
     AppCapability.searchPatients,
-    AppCapability.registerPatient,
     AppCapability.viewPatientHistory,
     AppCapability.createExamination,
     AppCapability.editSoapSubjective,

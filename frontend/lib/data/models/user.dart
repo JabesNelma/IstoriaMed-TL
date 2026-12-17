@@ -24,6 +24,7 @@ class User {
     required this.isDemo,
     required this.createdAt,
     required this.updatedAt,
+    this.syncStatus = SyncStatus.synced,
   }) {
     if (birthYear != null && (birthYear! < 1900 || birthYear! > 2200)) {
       throw ArgumentError.value(
@@ -53,6 +54,7 @@ class User {
   final bool isDemo;
   final DateTime createdAt;
   final DateTime updatedAt;
+  final SyncStatus syncStatus;
 
   bool get isMedicalStaff => role.isMedicalStaff;
 
@@ -77,6 +79,7 @@ class User {
       isDemo: requireBoolFromInt(row, 'is_demo'),
       createdAt: DateCodec.parseTimestamp(requireString(row, 'created_at'))!,
       updatedAt: DateCodec.parseTimestamp(requireString(row, 'updated_at'))!,
+      syncStatus: SyncStatus.parse(optionalString(row, 'sync_status')),
     );
   }
 

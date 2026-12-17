@@ -62,6 +62,7 @@ void main() {
         key: key,
         activeAccountController: accountController,
         localeController: LocaleController(initialLocale: locale),
+        showRoleSelectionOnStart: true,
       ),
     );
     await settle(tester);
@@ -253,6 +254,7 @@ void main() {
           themeMode: themeMode,
           activeAccountController: accountController,
           localeController: LocaleController(initialLocale: const Locale('id')),
+          showRoleSelectionOnStart: true,
         ),
       );
       await settle(tester);

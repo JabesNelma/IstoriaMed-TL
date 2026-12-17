@@ -7,6 +7,7 @@ import '../models/enums.dart';
 import '../models/medical_record.dart';
 import '../models/notification.dart';
 import '../models/prescription.dart';
+import '../sync/sync_outbox.dart';
 import 'base_repository.dart';
 
 /// Membentuk jadwal reminder lokal di tabel `notifications` dari data resep
@@ -34,21 +35,25 @@ class ReminderScheduler extends BaseRepository {
     final today = DateTime(reference.year, reference.month, reference.day);
     final createdAtUtc = reference.toUtc();
 
-    return transaction((txn) async {
-      var inserted = 0;
-      inserted += await _ensureMedicationReminders(
+    final inserted = await transaction((txn) async {
+      var count = 0;
+      count += await _ensureMedicationReminders(
         txn,
         patientId: patientId,
         today: today,
         createdAtUtc: createdAtUtc,
       );
-      inserted += await _ensureCheckupReminders(
+      count += await _ensureCheckupReminders(
         txn,
         patientId: patientId,
         createdAtUtc: createdAtUtc,
       );
-      return inserted;
+      return count;
     });
+    if (inserted > 0) {
+      database.notifyLocalWrite();
+    }
+    return inserted;
   }
 
   Future<int> _ensureMedicationReminders(
@@ -85,8 +90,17 @@ class ReminderScheduler extends BaseRepository {
         }
         await txn.insert(
           DatabaseSchema.notificationsTable,
-          reminder.toMap(),
+          reminder.toMap()
+            ..['client_id'] = reminder.id
+            ..['sync_status'] = SyncStatus.pending.dbValue
+            ..['updated_at'] = DateCodec.formatTimestamp(createdAtUtc),
           conflictAlgorithm: ConflictAlgorithm.abort,
+        );
+        await enqueueOutbox(
+          txn,
+          resource: SyncResources.notifications,
+          clientId: reminder.id,
+          updatedAt: createdAtUtc,
         );
         inserted++;
       }
@@ -127,8 +141,17 @@ class ReminderScheduler extends BaseRepository {
 
       await txn.insert(
         DatabaseSchema.notificationsTable,
-        reminder.toMap(),
+        reminder.toMap()
+          ..['client_id'] = reminder.id
+          ..['sync_status'] = SyncStatus.pending.dbValue
+          ..['updated_at'] = DateCodec.formatTimestamp(createdAtUtc),
         conflictAlgorithm: ConflictAlgorithm.abort,
+      );
+      await enqueueOutbox(
+        txn,
+        resource: SyncResources.notifications,
+        clientId: reminder.id,
+        updatedAt: createdAtUtc,
       );
       inserted++;
     }

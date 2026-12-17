@@ -5,6 +5,7 @@ import '../../core/utils/id_generator.dart';
 import '../database/database_schema.dart';
 import '../models/doctor_schedule.dart';
 import '../models/enums.dart';
+import '../sync/sync_outbox.dart';
 import 'base_repository.dart';
 
 /// Repository CRUD dan filter untuk tabel `doctor_schedules`.
@@ -18,7 +19,7 @@ class DoctorScheduleRepository extends BaseRepository {
     final db = await this.db;
     final rows = await db.query(
       DatabaseSchema.doctorSchedulesTable,
-      where: 'schedule_date = ?',
+      where: 'schedule_date = ? AND deleted_at IS NULL',
       whereArgs: <Object?>[DateCodec.formatDateOnly(date)],
       orderBy: 'start_time ASC, doctor_id ASC',
     );
@@ -36,7 +37,8 @@ class DoctorScheduleRepository extends BaseRepository {
     final db = await this.db;
     final rows = await db.query(
       DatabaseSchema.doctorSchedulesTable,
-      where: 'schedule_date = ? AND start_time <= ? AND end_time > ?',
+      where:
+          'schedule_date = ? AND deleted_at IS NULL AND start_time <= ? AND end_time > ?',
       whereArgs: <Object?>[DateCodec.formatDateOnly(date), time, time],
       orderBy: 'start_time ASC, doctor_id ASC',
     );
@@ -50,7 +52,7 @@ class DoctorScheduleRepository extends BaseRepository {
     final db = await this.db;
     final rows = await db.query(
       DatabaseSchema.doctorSchedulesTable,
-      where: 'doctor_id = ? AND schedule_date = ?',
+      where: 'doctor_id = ? AND schedule_date = ? AND deleted_at IS NULL',
       whereArgs: <Object?>[doctorId, DateCodec.formatDateOnly(date)],
       orderBy: 'start_time ASC',
     );
@@ -61,7 +63,7 @@ class DoctorScheduleRepository extends BaseRepository {
     final db = await this.db;
     final rows = await db.query(
       DatabaseSchema.doctorSchedulesTable,
-      where: 'id = ?',
+      where: 'id = ? AND deleted_at IS NULL',
       whereArgs: <Object?>[id],
       limit: 1,
     );
@@ -80,6 +82,7 @@ class DoctorScheduleRepository extends BaseRepository {
     required bool isPresent,
   }) async {
     await _ensureDoctor(doctorId);
+    final now = _clock().toUtc();
     final schedule = DoctorSchedule(
       id: id ?? generateUuidV4(),
       doctorId: doctorId,
@@ -91,19 +94,33 @@ class DoctorScheduleRepository extends BaseRepository {
       startTime: startTime,
       endTime: endTime,
       isPresent: isPresent,
-      updatedAt: _clock().toUtc(),
+      updatedAt: now,
+      syncStatus: SyncStatus.pending,
     );
-    final db = await this.db;
-    await db.insert(
-      DatabaseSchema.doctorSchedulesTable,
-      schedule.toMap(),
-      conflictAlgorithm: ConflictAlgorithm.abort,
-    );
+    await transaction((txn) async {
+      final map = schedule.toMap()
+        ..['client_id'] = schedule.id
+        ..['sync_status'] = SyncStatus.pending.dbValue
+        ..['updated_at'] = DateCodec.formatTimestamp(now);
+      await txn.insert(
+        DatabaseSchema.doctorSchedulesTable,
+        map,
+        conflictAlgorithm: ConflictAlgorithm.abort,
+      );
+      await enqueueOutbox(
+        txn,
+        resource: SyncResources.doctorSchedules,
+        clientId: schedule.id,
+        updatedAt: now,
+      );
+    });
+    database.notifyLocalWrite();
     return schedule;
   }
 
   Future<DoctorSchedule> updateSchedule(DoctorSchedule schedule) async {
     await _ensureDoctor(schedule.doctorId);
+    final now = _clock().toUtc();
     final updated = DoctorSchedule(
       id: schedule.id,
       doctorId: schedule.doctorId,
@@ -115,44 +132,84 @@ class DoctorScheduleRepository extends BaseRepository {
       startTime: schedule.startTime,
       endTime: schedule.endTime,
       isPresent: schedule.isPresent,
-      updatedAt: _clock().toUtc(),
+      updatedAt: now,
+      syncStatus: SyncStatus.pending,
     );
-    final db = await this.db;
-    final count = await db.update(
-      DatabaseSchema.doctorSchedulesTable,
-      updated.toMap()..remove('id'),
-      where: 'id = ?',
-      whereArgs: <Object?>[updated.id],
-    );
-    if (count == 0) {
-      throw StateError('Jadwal dokter tidak ditemukan: ${schedule.id}');
-    }
+    await transaction((txn) async {
+      final count = await txn.update(
+        DatabaseSchema.doctorSchedulesTable,
+        updated.toMap()
+          ..remove('id')
+          ..['client_id'] = updated.id
+          ..['sync_status'] = SyncStatus.pending.dbValue
+          ..['updated_at'] = DateCodec.formatTimestamp(now),
+        where: 'id = ? AND deleted_at IS NULL',
+        whereArgs: <Object?>[updated.id],
+      );
+      if (count == 0) {
+        throw StateError('Jadwal dokter tidak ditemukan: ${schedule.id}');
+      }
+      await enqueueOutbox(
+        txn,
+        resource: SyncResources.doctorSchedules,
+        clientId: updated.id,
+        updatedAt: now,
+      );
+    });
+    database.notifyLocalWrite();
     return updated;
   }
 
   Future<void> setAttendance(String id, {required bool isPresent}) async {
-    final db = await this.db;
-    final count = await db.update(
-      DatabaseSchema.doctorSchedulesTable,
-      <String, Object?>{
-        'is_present': isPresent ? 1 : 0,
-        'updated_at': DateCodec.formatTimestamp(_clock().toUtc()),
-      },
-      where: 'id = ?',
-      whereArgs: <Object?>[id],
-    );
-    if (count == 0) {
-      throw StateError('Jadwal dokter tidak ditemukan: $id');
-    }
+    final now = _clock().toUtc();
+    await transaction((txn) async {
+      final count = await txn.update(
+        DatabaseSchema.doctorSchedulesTable,
+        <String, Object?>{
+          'is_present': isPresent ? 1 : 0,
+          'updated_at': DateCodec.formatTimestamp(now),
+          'sync_status': SyncStatus.pending.dbValue,
+        },
+        where: 'id = ? AND deleted_at IS NULL',
+        whereArgs: <Object?>[id],
+      );
+      if (count == 0) {
+        throw StateError('Jadwal dokter tidak ditemukan: $id');
+      }
+      await enqueueOutbox(
+        txn,
+        resource: SyncResources.doctorSchedules,
+        clientId: id,
+        updatedAt: now,
+      );
+    });
+    database.notifyLocalWrite();
   }
 
   Future<void> deleteById(String id) async {
-    final db = await this.db;
-    await db.delete(
-      DatabaseSchema.doctorSchedulesTable,
-      where: 'id = ?',
-      whereArgs: <Object?>[id],
-    );
+    final now = _clock().toUtc();
+    final timestamp = DateCodec.formatTimestamp(now)!;
+    await transaction((txn) async {
+      final count = await txn.update(
+        DatabaseSchema.doctorSchedulesTable,
+        <String, Object?>{
+          'deleted_at': timestamp,
+          'updated_at': timestamp,
+          'sync_status': SyncStatus.pending.dbValue,
+        },
+        where: 'id = ? AND deleted_at IS NULL',
+        whereArgs: <Object?>[id],
+      );
+      if (count == 0) return;
+      await enqueueOutbox(
+        txn,
+        resource: SyncResources.doctorSchedules,
+        clientId: id,
+        operation: 'delete',
+        updatedAt: now,
+      );
+    });
+    database.notifyLocalWrite();
   }
 
   Future<void> _ensureDoctor(String doctorId) async {
@@ -160,7 +217,7 @@ class DoctorScheduleRepository extends BaseRepository {
     final rows = await db.query(
       DatabaseSchema.usersTable,
       columns: <String>['id'],
-      where: 'id = ? AND role = ?',
+      where: 'id = ? AND role = ? AND deleted_at IS NULL',
       whereArgs: <Object?>[doctorId, UserRole.doctor.dbValue],
       limit: 1,
     );

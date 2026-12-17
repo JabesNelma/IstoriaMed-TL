@@ -439,6 +439,58 @@ describe('Offline sync foundation (pull/push batch, idempotent, scoped)', () => 
     expect(patientsPull.body.changes.patients[0].id).toBe(patientA.id);
   });
 
+  it('users pull exposes facility staff without secrets and serverId fallback updates server-created row', async () => {
+    const { adminA, doctorA, patientAUser, facilityA } = await seed();
+
+    const usersPull = await request(app.getHttpServer())
+      .post('/sync/pull')
+      .set(auth(adminA.accessToken))
+      .send({ resource: 'users' })
+      .expect(200);
+    const users = usersPull.body.changes.users as Array<Record<string, unknown>>;
+    expect(users.some((u) => u.id === doctorA.user.id)).toBe(true);
+    expect(users.some((u) => u.facilityId === facilityA.id)).toBe(true);
+    for (const user of users) {
+      expect(user).not.toHaveProperty('passwordHash');
+    }
+
+    await request(app.getHttpServer())
+      .post('/sync/pull')
+      .set(auth(patientAUser.accessToken))
+      .send({ resource: 'users' })
+      .expect(403);
+
+    // Pasien dibuat via REST (clientId null), lalu diubah dari klien yang
+    // menyimpan server id sebagai fallback -> tidak membuat duplikat.
+    const created = await request(app.getHttpServer())
+      .post('/patients')
+      .set(auth(adminA.accessToken))
+      .send({ fullName: 'Server Created Patient', birthDate: '1990-01-01' })
+      .expect(201);
+    const updated = await request(app.getHttpServer())
+      .post('/sync/push')
+      .set(auth(adminA.accessToken))
+      .send({
+        changes: [
+          {
+            resource: 'patients',
+            clientId: created.body.id,
+            serverId: created.body.id,
+            operation: 'upsert',
+            updatedAt: new Date(Date.now() + 60_000).toISOString(),
+            data: { fullName: 'Updated Via Server Id', phone: '70001111' },
+          },
+        ],
+      })
+      .expect(200);
+    expect(updated.body.results[0].status).toBe('updated');
+    expect(updated.body.results[0].serverId).toBe(created.body.id);
+    const count = await prisma.patient.count({
+      where: { fullName: 'Updated Via Server Id' },
+    });
+    expect(count).toBe(1);
+  });
+
   it('batch push is atomic and rolls back on a rejected change', async () => {
     const { adminA, patientA } = await seed();
     await request(app.getHttpServer())

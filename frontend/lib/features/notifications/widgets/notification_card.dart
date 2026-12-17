@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' hide Notification;
 
 import '../../../app/localization/l10n.dart';
 
+import '../../../core/widgets/sync_status_icon.dart';
 import '../../../data/models/enums.dart';
 import '../../../data/models/notification.dart';
 import '../notifications_labels.dart';
@@ -137,6 +138,13 @@ class NotificationCard extends StatelessWidget {
                       color: colorScheme.onSurfaceVariant,
                     ),
                   ),
+                SyncStatusIcon(
+                  key: ValueKey<String>(
+                    'sync-status-notification-${notification.id}',
+                  ),
+                  id: 'notification-${notification.id}',
+                  status: notification.syncStatus,
+                ),
                 if (canCompleteMedication)
                   Semantics(
                     button: true,

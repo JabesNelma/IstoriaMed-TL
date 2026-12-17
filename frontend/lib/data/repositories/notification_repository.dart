@@ -2,7 +2,9 @@ import 'package:sqflite/sqflite.dart';
 
 import '../../core/utils/date_codec.dart';
 import '../database/database_schema.dart';
+import '../models/enums.dart';
 import '../models/notification.dart';
+import '../sync/sync_outbox.dart';
 import 'base_repository.dart';
 
 /// Repository untuk tabel `notifications`.
@@ -13,19 +15,52 @@ class NotificationRepository extends BaseRepository {
   final DateTime Function() _clock;
 
   Future<void> insert(Notification notification) async {
-    final db = await this.db;
+    await transaction((txn) async {
+      await _insertWithSync(txn, notification);
+    });
+    database.notifyLocalWrite();
+  }
+
+  Future<bool> _isPatientUser(DatabaseExecutor db, String userId) async {
+    final rows = await db.query(
+      DatabaseSchema.usersTable,
+      columns: <String>['role'],
+      where: 'id = ?',
+      whereArgs: <Object?>[userId],
+      limit: 1,
+    );
+    return rows.isNotEmpty && rows.first['role'] == UserRole.patient.dbValue;
+  }
+
+  Future<void> _insertWithSync(
+    DatabaseExecutor db,
+    Notification notification,
+  ) async {
+    final now = _clock().toUtc();
+    final map = notification.toMap()
+      ..['client_id'] = notification.id
+      ..['sync_status'] = SyncStatus.pending.dbValue
+      ..['updated_at'] = DateCodec.formatTimestamp(now);
     await db.insert(
       DatabaseSchema.notificationsTable,
-      notification.toMap(),
+      map,
       conflictAlgorithm: ConflictAlgorithm.abort,
     );
+    if (await _isPatientUser(db, notification.userId)) {
+      await enqueueOutbox(
+        db,
+        resource: SyncResources.notifications,
+        clientId: notification.id,
+        updatedAt: now,
+      );
+    }
   }
 
   Future<Notification?> findById(String id) async {
     final db = await this.db;
     final rows = await db.query(
       DatabaseSchema.notificationsTable,
-      where: 'id = ?',
+      where: 'id = ? AND deleted_at IS NULL',
       whereArgs: <Object?>[id],
       limit: 1,
     );
@@ -40,7 +75,7 @@ class NotificationRepository extends BaseRepository {
     bool? isCompleted,
   }) async {
     final db = await this.db;
-    final conditions = <String>['user_id = ?'];
+    final conditions = <String>['user_id = ?', 'deleted_at IS NULL'];
     final args = <Object?>[userId];
     if (isCompleted != null) {
       conditions.add('is_completed = ?');
@@ -72,7 +107,8 @@ class NotificationRepository extends BaseRepository {
     final db = await this.db;
     final rows = await db.query(
       DatabaseSchema.notificationsTable,
-      where: 'user_id = ? AND scheduled_time >= ? AND scheduled_time < ?',
+      where:
+          'user_id = ? AND deleted_at IS NULL AND scheduled_time >= ? AND scheduled_time < ?',
       whereArgs: <Object?>[
         userId,
         DateCodec.formatTimestamp(startUtc),
@@ -87,46 +123,110 @@ class NotificationRepository extends BaseRepository {
   Future<void> markCompleted(String id, {DateTime? completedAt}) async {
     final db = await this.db;
     final timestamp = (completedAt ?? _clock()).toUtc().toIso8601String();
-    final updated = await db.update(
+    final rows = await db.query(
       DatabaseSchema.notificationsTable,
-      <String, Object?>{'is_completed': 1, 'completed_at': timestamp},
-      where: 'id = ?',
+      columns: <String>['user_id'],
+      where: 'id = ? AND deleted_at IS NULL',
       whereArgs: <Object?>[id],
+      limit: 1,
     );
-    if (updated == 0) {
+    if (rows.isEmpty) {
       throw StateError('Notifikasi tidak ditemukan: $id');
     }
+    final userId = rows.first['user_id'] as String;
+    await transaction((txn) async {
+      await txn.update(
+        DatabaseSchema.notificationsTable,
+        <String, Object?>{
+          'is_completed': 1,
+          'completed_at': timestamp,
+          'updated_at': timestamp,
+          'sync_status': SyncStatus.pending.dbValue,
+        },
+        where: 'id = ?',
+        whereArgs: <Object?>[id],
+      );
+      if (await _isPatientUser(txn, userId)) {
+        await enqueueOutbox(
+          txn,
+          resource: SyncResources.notifications,
+          clientId: id,
+          updatedAt: completedAt ?? _clock(),
+        );
+      }
+    });
+    database.notifyLocalWrite();
   }
 
   /// Memperbarui isi notifikasi yang boleh diubah (tanpa membuat ulang).
   Future<void> update(Notification notification) async {
-    final db = await this.db;
-    final updated = await db.update(
-      DatabaseSchema.notificationsTable,
-      <String, Object?>{
-        'prescription_id': notification.prescriptionId,
-        'medical_record_id': notification.medicalRecordId,
-        'type': notification.type.dbValue,
-        'title': notification.title,
-        'body': notification.body,
-        'scheduled_time': notification.toMap()['scheduled_time'],
-        'is_completed': notification.isCompleted ? 1 : 0,
-        'completed_at': notification.toMap()['completed_at'],
-      },
-      where: 'id = ?',
-      whereArgs: <Object?>[notification.id],
-    );
-    if (updated == 0) {
-      throw StateError('Notifikasi tidak ditemukan: ${notification.id}');
-    }
+    final now = _clock().toUtc();
+    await transaction((txn) async {
+      final updated = await txn.update(
+        DatabaseSchema.notificationsTable,
+        <String, Object?>{
+          'prescription_id': notification.prescriptionId,
+          'medical_record_id': notification.medicalRecordId,
+          'type': notification.type.dbValue,
+          'title': notification.title,
+          'body': notification.body,
+          'scheduled_time': notification.toMap()['scheduled_time'],
+          'is_completed': notification.isCompleted ? 1 : 0,
+          'completed_at': notification.toMap()['completed_at'],
+          'updated_at': DateCodec.formatTimestamp(now),
+          'sync_status': SyncStatus.pending.dbValue,
+        },
+        where: 'id = ? AND deleted_at IS NULL',
+        whereArgs: <Object?>[notification.id],
+      );
+      if (updated == 0) {
+        throw StateError('Notifikasi tidak ditemukan: ${notification.id}');
+      }
+      if (await _isPatientUser(txn, notification.userId)) {
+        await enqueueOutbox(
+          txn,
+          resource: SyncResources.notifications,
+          clientId: notification.id,
+          updatedAt: now,
+        );
+      }
+    });
+    database.notifyLocalWrite();
   }
 
   Future<void> deleteById(String id) async {
-    final db = await this.db;
-    await db.delete(
-      DatabaseSchema.notificationsTable,
-      where: 'id = ?',
-      whereArgs: <Object?>[id],
-    );
+    final now = _clock().toUtc();
+    final timestamp = DateCodec.formatTimestamp(now)!;
+    await transaction((txn) async {
+      final rows = await txn.query(
+        DatabaseSchema.notificationsTable,
+        columns: <String>['user_id'],
+        where: 'id = ? AND deleted_at IS NULL',
+        whereArgs: <Object?>[id],
+        limit: 1,
+      );
+      if (rows.isEmpty) return;
+      final userId = rows.first['user_id'] as String;
+      await txn.update(
+        DatabaseSchema.notificationsTable,
+        <String, Object?>{
+          'deleted_at': timestamp,
+          'updated_at': timestamp,
+          'sync_status': SyncStatus.pending.dbValue,
+        },
+        where: 'id = ?',
+        whereArgs: <Object?>[id],
+      );
+      if (await _isPatientUser(txn, userId)) {
+        await enqueueOutbox(
+          txn,
+          resource: SyncResources.notifications,
+          clientId: id,
+          operation: 'delete',
+          updatedAt: now,
+        );
+      }
+    });
+    database.notifyLocalWrite();
   }
 }

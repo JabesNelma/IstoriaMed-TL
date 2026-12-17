@@ -10,6 +10,7 @@ import '../../core/policy/role_policy.dart';
 import '../../core/utils/date_codec.dart';
 import '../../core/widgets/demo_badge.dart';
 import '../../core/widgets/state_views.dart';
+import '../../core/widgets/sync_status_icon.dart';
 import '../../data/models/user.dart';
 import '../../data/providers/active_account_controller.dart';
 import '../../data/repositories/user_repository.dart';
@@ -17,7 +18,6 @@ import '../examination/mock_biometric_identifier.dart';
 import '../examination/patient_examination_page.dart';
 import '../examination/pre_examination_labels.dart';
 import '../examination/widgets/biometric_identification_dialog.dart';
-import '../patient_registration/patient_registration_page.dart';
 import 'patient_search_labels.dart';
 
 /// Flow pemeriksaan pasien tahap identifikasi: pencarian manual parsial nama,
@@ -224,28 +224,6 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
     await _selectPatient(selected);
   }
 
-  Future<void> _openRegistration(ActiveAccountController controller) async {
-    final created = await Navigator.of(context).push<User>(
-      MaterialPageRoute<User>(builder: (_) => const PatientRegistrationPage()),
-    );
-    if (created == null || !mounted) {
-      return;
-    }
-    _nameController.clear();
-    _birthYearController.clear();
-    _birthDateController.clear();
-    _nameError = null;
-    _birthYearError = null;
-    _birthDateError = null;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        key: const ValueKey<String>('patient-registration-snackbar'),
-        content: Text(context.l10n.newPatientRegistered(created.fullName)),
-      ),
-    );
-    await _submitSearch(controller);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -418,12 +396,6 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
                 onPressed: () => _resetFilters(controller),
                 icon: const Icon(Icons.filter_alt_off_outlined),
                 label: Text(l10n.patientSearchReset),
-              ),
-              OutlinedButton.icon(
-                key: const ValueKey<String>('patient-search-register'),
-                onPressed: () => _openRegistration(controller),
-                icon: const Icon(Icons.person_add_alt_1),
-                label: Text(l10n.patientSearchRegister),
               ),
             ],
           ),
@@ -623,6 +595,11 @@ class _PatientResultCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
+                SyncStatusIcon(
+                  key: ValueKey<String>('sync-status-patient-${patient.id}'),
+                  id: 'patient-${patient.id}',
+                  status: patient.syncStatus,
+                ),
                 const Icon(Icons.chevron_right),
               ],
             ),

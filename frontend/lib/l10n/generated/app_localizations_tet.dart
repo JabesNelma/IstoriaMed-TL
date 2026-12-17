@@ -1646,4 +1646,207 @@ class AppLocalizationsTet extends AppLocalizations {
   String adminSchedulesEditSemantics(String name) {
     return 'Edita oráriu $name';
   }
+
+  @override
+  String get authWelcomeTitle => 'Bemvindu ba IstoriaMed-TL';
+
+  @override
+  String get authWelcomeSubtitle =>
+      'Tama ka rejista hanesan pasiente atu asesu rejistu mediku Ita-Boot nian.';
+
+  @override
+  String get authLoginTitle => 'Tama';
+
+  @override
+  String get authLoginSubtitle =>
+      'Uza email ka naran uza-na\'in no liafuan-passe.';
+
+  @override
+  String get authIdentifierLabel => 'Email ka naran uza-na\'in';
+
+  @override
+  String get authIdentifierHint => 'naran@email.com ka uza-na\'in';
+
+  @override
+  String get authPasswordLabel => 'Liafuan-passe';
+
+  @override
+  String get authPasswordHint => 'Mínimu 8 karakter';
+
+  @override
+  String get authLoginButton => 'Tama';
+
+  @override
+  String get authLoginLoading => 'Hein tama...';
+
+  @override
+  String get authNoAccountPrompt => 'Seidauk iha konta?';
+
+  @override
+  String get authRegisterTitle => 'Rejistu Pasiente';
+
+  @override
+  String get authRegisterSubtitle =>
+      'Rejistu públiku kria de\'it konta pasiente. Obreiru saúde no admin kria husi jestaun unidade.';
+
+  @override
+  String get authFullNameLabel => 'Naran kompletu *';
+
+  @override
+  String get authBirthDateLabel => 'Data moris';
+
+  @override
+  String get authGenderLabel => 'Sexu';
+
+  @override
+  String get authBloodTypeLabel => 'Grupu raan';
+
+  @override
+  String get authAllergiesLabel => 'Alergia';
+
+  @override
+  String get authMunicipalityLabel => 'Munisípiu / enderesu';
+
+  @override
+  String get authPostuLabel => 'Postu';
+
+  @override
+  String get authSucoLabel => 'Suku';
+
+  @override
+  String get authAldeiaLabel => 'Aldeia';
+
+  @override
+  String get authPhoneOptionalLabel => 'Telefone (opsional)';
+
+  @override
+  String get authEmailLabel => 'Email *';
+
+  @override
+  String get authUsernameLabel => 'Naran uza-na\'in *';
+
+  @override
+  String get authPasswordMinHint => 'Liafuan-passe (mín. 8 karakter) *';
+
+  @override
+  String get authRegisterButton => 'Rejista & Tama';
+
+  @override
+  String get authRegisterLoading => 'Rejista hela...';
+
+  @override
+  String get authHaveAccountPrompt => 'Iha ona konta?';
+
+  @override
+  String get authSwitchToLogin => 'Fila ba Tama';
+
+  @override
+  String get authSwitchToRegister => 'Rejista hanesan Pasiente';
+
+  @override
+  String get authValidationIdentifier =>
+      'Email ka naran uza-na\'in obrigatóriu';
+
+  @override
+  String get authValidationPassword => 'Liafuan-passe obrigatóriu';
+
+  @override
+  String get authValidationEmail => 'Format email la validu';
+
+  @override
+  String get authValidationUsername =>
+      'Naran uza-na\'in 3-32 karakter (letra, szám, . _ -)';
+
+  @override
+  String get authValidationFullName => 'Naran kompletu obrigatóriu';
+
+  @override
+  String get authValidationBirthDateFuture => 'Data moris la bele iha futuru';
+
+  @override
+  String get authErrorInvalidCredentials =>
+      'Email/uza-na\'in ka liafuan-passe sala.';
+
+  @override
+  String get authErrorConflict => 'Email ka naran uza-na\'in rejista ona.';
+
+  @override
+  String get authErrorValidation =>
+      'Dadus la validu. Verifica fali formuláriu.';
+
+  @override
+  String get authErrorNetwork =>
+      'La bele konekta ba servidór. Verifica koneksaun internet.';
+
+  @override
+  String get authErrorUnauthorized =>
+      'Konta la iha asesu ba servisu ida-ne\'e.';
+
+  @override
+  String get authErrorUnknown => 'Iha erru bainhira prosesa autentikasaun.';
+
+  @override
+  String get authLogoutButton => 'Sai';
+
+  @override
+  String get authLogoutConfirmTitle => 'Sai husi aplikasaun?';
+
+  @override
+  String get authLogoutConfirmMessage =>
+      'Token sesaun sei hasai husi dispositivu no Ita tenke tama fali.';
+
+  @override
+  String get authLogoutSuccess => 'Ita sai ona.';
+
+  @override
+  String get authSplashMessage => 'Karega sesaun...';
+
+  @override
+  String get syncStatusPending => 'Hein sinkronizasaun';
+
+  @override
+  String get syncStatusSynced => 'Sinkroniza ba nuvem';
+
+  @override
+  String get syncStatusFailed => 'Sala sinkronizasaun';
+
+  @override
+  String get syncNow => 'Sinkroniza agora';
+
+  @override
+  String get syncNowSyncing => 'Sinkroniza hela...';
+
+  @override
+  String get syncLastSync => 'Sinkronizasaun ikus';
+
+  @override
+  String get syncOffline =>
+      'Offline — alterasaun rai ona no sei haruka bainhira online.';
+
+  @override
+  String get syncSuccess => 'Sinkronizasaun kompletu.';
+
+  @override
+  String get syncFailed => 'Alguns alterasaun sai falla.';
+
+  @override
+  String get adminStatsTitle => 'Estatístika Pasiente';
+
+  @override
+  String get adminStatsTotalPatients => 'Totál Pasiente';
+
+  @override
+  String get adminStatsError => 'Falla karega estatístika husi servidór.';
+
+  @override
+  String get adminStatsOffline => 'Hatudu kontajen pasiente lokál (offline).';
+
+  @override
+  String get adminPatientsListTitle => 'Pasiente Rejistadu';
+
+  @override
+  String get adminPatientsEmpty => 'Seidauk iha pasiente rejistadu.';
+
+  @override
+  String get profileLogout => 'Sai';
 }

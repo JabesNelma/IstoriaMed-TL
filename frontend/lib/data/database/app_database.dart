@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import '../../core/constants/app_constants.dart';
 import 'database_schema.dart';
 import 'migrations/migration_v2.dart';
+import 'migrations/migration_v3.dart';
 import 'migrations/schema_migrator.dart';
 import 'seed/demo_seeder.dart';
 
@@ -39,6 +42,16 @@ class AppDatabase {
 
   Database? _database;
   Future<Database>? _opening;
+  final StreamController<void> _writes = StreamController<void>.broadcast();
+
+  /// Dipancarkan setelah perubahan lokal siap disinkronkan.
+  Stream<void> get writes => _writes.stream;
+
+  void notifyLocalWrite() {
+    if (!_writes.isClosed) {
+      _writes.add(null);
+    }
+  }
 
   bool get isOpen => _database?.isOpen ?? false;
 
@@ -135,6 +148,7 @@ class AppDatabase {
   /// `newVersion`.
   static final Map<int, SchemaMigration> _migrations = <int, SchemaMigration>{
     2: migrateToV2,
+    3: migrateToV3,
   };
 
   static final SchemaMigrator _migrator = SchemaMigrator(_migrations);

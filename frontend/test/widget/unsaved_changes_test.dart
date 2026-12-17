@@ -97,7 +97,7 @@ void main() {
   testWidgets('form pendaftaran meminta konfirmasi sebelum keluar', (
     tester,
   ) async {
-    await controller.switchToRole(UserRole.doctor);
+    await controller.switchToRole(UserRole.admin);
     await pumpLauncher(tester, (_) => const PatientRegistrationPage());
 
     expect(
@@ -154,7 +154,7 @@ void main() {
   testWidgets('form pendaftaran bersih dapat ditutup tanpa dialog', (
     tester,
   ) async {
-    await controller.switchToRole(UserRole.doctor);
+    await controller.switchToRole(UserRole.admin);
     await pumpLauncher(tester, (_) => const PatientRegistrationPage());
 
     await tester.binding.handlePopRoute();

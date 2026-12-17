@@ -674,7 +674,13 @@
   "adminConsultationsEmptyTitle": "Seidauk iha konsulta ohin",
   "adminConsultationsEmptyMessage": "Rekam médiku ne'ebé kria ohin sei mosu iha ne'e.",
   "adminConsultationsCount": "{count} konsulta ohin",
-  "@adminConsultationsCount": {"placeholders": {"count": {"type": "int"}}},
+  "@adminConsultationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "adminConsultationPatientLabel": "Paziente",
   "adminConsultationExaminerLabel": "Doutór/Pemeriksa",
   "adminConsultationTimeLabel": "Oras",
@@ -682,7 +688,13 @@
   "adminConsultationDiagnosisLabel": "Diagnóstiku",
   "adminConsultationFacilityLabel": "Fasilidade",
   "adminConsultationsDateLabel": "Data ohin: {date}",
-  "@adminConsultationsDateLabel": {"placeholders": {"date": {"type": "String"}}},
+  "@adminConsultationsDateLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "adminStockTitle": "Estoke Ai-moruk",
   "adminStockSubtitle": "Jere estoke ai-moruk ospitál no haree indikador stok menipis.",
   "adminStockLoading": "Karega estoke ai-moruk...",
@@ -703,24 +715,72 @@
   "adminStockLowBadge": "Stok menipis",
   "adminStockNormalBadge": "Stok seguru",
   "adminStockQuantityValue": "{quantity} {unit}",
-  "@adminStockQuantityValue": {"placeholders": {"quantity": {"type": "int"}, "unit": {"type": "String"}}},
+  "@adminStockQuantityValue": {
+    "placeholders": {
+      "quantity": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "adminStockMinimumValue": "Mín. {minimum} {unit}",
-  "@adminStockMinimumValue": {"placeholders": {"minimum": {"type": "int"}, "unit": {"type": "String"}}},
+  "@adminStockMinimumValue": {
+    "placeholders": {
+      "minimum": {
+        "type": "int"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "adminStockIncrease": "Aumenta stok",
   "adminStockDecrease": "Hamenus stok",
   "adminStockEdit": "Edita ai-moruk",
   "adminStockDelete": "Hamoos ai-moruk",
   "adminStockIncreaseSemantics": "Aumenta stok {name}",
-  "@adminStockIncreaseSemantics": {"placeholders": {"name": {"type": "String"}}},
+  "@adminStockIncreaseSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "adminStockDecreaseSemantics": "Hamenus stok {name}",
-  "@adminStockDecreaseSemantics": {"placeholders": {"name": {"type": "String"}}},
+  "@adminStockDecreaseSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "adminStockEditSemantics": "Edita ai-moruk {name}",
-  "@adminStockEditSemantics": {"placeholders": {"name": {"type": "String"}}},
+  "@adminStockEditSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "adminStockDeleteSemantics": "Hamoos ai-moruk {name}",
-  "@adminStockDeleteSemantics": {"placeholders": {"name": {"type": "String"}}},
+  "@adminStockDeleteSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "adminStockDeleteTitle": "Hamoos ai-moruk?",
   "adminStockDeleteMessage": "Ai-moruk {name} sei hamoos husi estoke. Asaun ida ne'e la bele fila fali.",
-  "@adminStockDeleteMessage": {"placeholders": {"name": {"type": "String"}}},
+  "@adminStockDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "adminStockDeleteConfirm": "Hamoos",
   "adminStockValidationName": "Naran ai-moruk obrigatóriu",
   "adminStockValidationQuantity": "Kuantidade tenke númeru inteiru 0 ka liu",
@@ -730,11 +790,29 @@
   "adminStockDeleteError": "Estoke fui hamoos husi database lokál.",
   "adminStockAdjustError": "Kuantidade estoke fui muda.",
   "adminStockCreatedSuccess": "Ai-moruk {name} rai ona.",
-  "@adminStockCreatedSuccess": {"placeholders": {"name": {"type": "String"}}},
+  "@adminStockCreatedSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "adminStockUpdatedSuccess": "Ai-moruk {name} update ona.",
-  "@adminStockUpdatedSuccess": {"placeholders": {"name": {"type": "String"}}},
+  "@adminStockUpdatedSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "adminStockDeletedSuccess": "Ai-moruk {name} hamoos ona.",
-  "@adminStockDeletedSuccess": {"placeholders": {"name": {"type": "String"}}},
+  "@adminStockDeletedSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "adminStockInsufficientMessage": "Stok la naton atu hamenus.",
   "adminSchedulesTitle": "Oráriu Doutór",
   "adminSchedulesSubtitle": "Jere oráriu no hadir doutór. Filtra data no oras atu haree doutór ne'ebé serbisu ka la hadir.",
@@ -748,9 +826,24 @@
   "adminSchedulesEmptyTitle": "Laiha oráriu doutór",
   "adminSchedulesEmptyMessage": "Seidauk iha oráriu doutór ba data no oras ne'e.",
   "adminSchedulesCount": "{count} oráriu",
-  "@adminSchedulesCount": {"placeholders": {"count": {"type": "int"}}},
+  "@adminSchedulesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "adminSchedulesListHeading": "Oráriu ativu {date} oras {time}",
-  "@adminSchedulesListHeading": {"placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}},
+  "@adminSchedulesListHeading": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "adminSchedulesAddButton": "Aumenta Oráriu",
   "adminSchedulesDialogAddTitle": "Aumenta Oráriu Doutór",
   "adminSchedulesDialogEditTitle": "Edita Oráriu Doutór",
@@ -764,16 +857,40 @@
   "adminSchedulesPresentBadge": "Hadir",
   "adminSchedulesAbsentBadge": "La hadir / absen",
   "adminSchedulesShiftValue": "{start}–{end}",
-  "@adminSchedulesShiftValue": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}}},
+  "@adminSchedulesShiftValue": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
   "adminSchedulesDelete": "Hamoos oráriu",
   "adminSchedulesDeleteTitle": "Hamoos oráriu?",
   "adminSchedulesDeleteMessage": "Oráriu {name} sei hamoos. Asaun ida ne'e la bele fila fali.",
-  "@adminSchedulesDeleteMessage": {"placeholders": {"name": {"type": "String"}}},
+  "@adminSchedulesDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "adminSchedulesDeleteConfirm": "Hamoos",
   "adminSchedulesMarkPresent": "Marka hadir",
   "adminSchedulesMarkAbsent": "Marka la hadir",
   "adminSchedulesAttendanceSemantics": "{name}: {status}",
-  "@adminSchedulesAttendanceSemantics": {"placeholders": {"name": {"type": "String"}, "status": {"type": "String"}}},
+  "@adminSchedulesAttendanceSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "adminSchedulesValidationDoctor": "Doutór obrigatóriu",
   "adminSchedulesValidationTime": "Oras tenke formatu HH:mm",
   "adminSchedulesValidationStartEnd": "Oras hahu tenke antes oras remata",
@@ -782,12 +899,103 @@
   "adminSchedulesDeleteError": "Oráriu fui hamoos husi database lokál.",
   "adminSchedulesAttendanceError": "Estadu hadir fui update.",
   "adminSchedulesSavedSuccess": "Oráriu {name} rai ona.",
-  "@adminSchedulesSavedSuccess": {"placeholders": {"name": {"type": "String"}}},
+  "@adminSchedulesSavedSuccess": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "adminSchedulesDeletedSuccess": "Oráriu hamoos ona.",
   "adminSchedulesAttendanceUpdated": "{name}: {status}",
-  "@adminSchedulesAttendanceUpdated": {"placeholders": {"name": {"type": "String"}, "status": {"type": "String"}}},
+  "@adminSchedulesAttendanceUpdated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "adminSchedulesDeleteSemantics": "Hamoos oráriu {name}",
-  "@adminSchedulesDeleteSemantics": {"placeholders": {"name": {"type": "String"}}},
+  "@adminSchedulesDeleteSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "adminSchedulesEditSemantics": "Edita oráriu {name}",
-  "@adminSchedulesEditSemantics": {"placeholders": {"name": {"type": "String"}}}
+  "@adminSchedulesEditSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "authWelcomeTitle": "Bemvindu ba IstoriaMed-TL",
+  "authWelcomeSubtitle": "Tama ka rejista hanesan pasiente atu asesu rejistu mediku Ita-Boot nian.",
+  "authLoginTitle": "Tama",
+  "authLoginSubtitle": "Uza email ka naran uza-na'in no liafuan-passe.",
+  "authIdentifierLabel": "Email ka naran uza-na'in",
+  "authIdentifierHint": "naran@email.com ka uza-na'in",
+  "authPasswordLabel": "Liafuan-passe",
+  "authPasswordHint": "Mínimu 8 karakter",
+  "authLoginButton": "Tama",
+  "authLoginLoading": "Hein tama...",
+  "authNoAccountPrompt": "Seidauk iha konta?",
+  "authRegisterTitle": "Rejistu Pasiente",
+  "authRegisterSubtitle": "Rejistu públiku kria de'it konta pasiente. Obreiru saúde no admin kria husi jestaun unidade.",
+  "authFullNameLabel": "Naran kompletu *",
+  "authBirthDateLabel": "Data moris",
+  "authGenderLabel": "Sexu",
+  "authBloodTypeLabel": "Grupu raan",
+  "authAllergiesLabel": "Alergia",
+  "authMunicipalityLabel": "Munisípiu / enderesu",
+  "authPostuLabel": "Postu",
+  "authSucoLabel": "Suku",
+  "authAldeiaLabel": "Aldeia",
+  "authPhoneOptionalLabel": "Telefone (opsional)",
+  "authEmailLabel": "Email *",
+  "authUsernameLabel": "Naran uza-na'in *",
+  "authPasswordMinHint": "Liafuan-passe (mín. 8 karakter) *",
+  "authRegisterButton": "Rejista & Tama",
+  "authRegisterLoading": "Rejista hela...",
+  "authHaveAccountPrompt": "Iha ona konta?",
+  "authSwitchToLogin": "Fila ba Tama",
+  "authSwitchToRegister": "Rejista hanesan Pasiente",
+  "authValidationIdentifier": "Email ka naran uza-na'in obrigatóriu",
+  "authValidationPassword": "Liafuan-passe obrigatóriu",
+  "authValidationEmail": "Format email la validu",
+  "authValidationUsername": "Naran uza-na'in 3-32 karakter (letra, szám, . _ -)",
+  "authValidationFullName": "Naran kompletu obrigatóriu",
+  "authValidationBirthDateFuture": "Data moris la bele iha futuru",
+  "authErrorInvalidCredentials": "Email/uza-na'in ka liafuan-passe sala.",
+  "authErrorConflict": "Email ka naran uza-na'in rejista ona.",
+  "authErrorValidation": "Dadus la validu. Verifica fali formuláriu.",
+  "authErrorNetwork": "La bele konekta ba servidór. Verifica koneksaun internet.",
+  "authErrorUnauthorized": "Konta la iha asesu ba servisu ida-ne'e.",
+  "authErrorUnknown": "Iha erru bainhira prosesa autentikasaun.",
+  "authLogoutButton": "Sai",
+  "authLogoutConfirmTitle": "Sai husi aplikasaun?",
+  "authLogoutConfirmMessage": "Token sesaun sei hasai husi dispositivu no Ita tenke tama fali.",
+  "authLogoutSuccess": "Ita sai ona.",
+  "authSplashMessage": "Karega sesaun...",
+  "syncStatusPending": "Hein sinkronizasaun",
+  "syncStatusSynced": "Sinkroniza ba nuvem",
+  "syncStatusFailed": "Sala sinkronizasaun",
+  "syncNow": "Sinkroniza agora",
+  "syncNowSyncing": "Sinkroniza hela...",
+  "syncLastSync": "Sinkronizasaun ikus",
+  "syncOffline": "Offline — alterasaun rai ona no sei haruka bainhira online.",
+  "syncSuccess": "Sinkronizasaun kompletu.",
+  "syncFailed": "Alguns alterasaun sai falla.",
+  "adminStatsTitle": "Estatístika Pasiente",
+  "adminStatsTotalPatients": "Totál Pasiente",
+  "adminStatsError": "Falla karega estatístika husi servidór.",
+  "adminStatsOffline": "Hatudu kontajen pasiente lokál (offline).",
+  "adminPatientsListTitle": "Pasiente Rejistadu",
+  "adminPatientsEmpty": "Seidauk iha pasiente rejistadu.",
+  "profileLogout": "Sai"
 }

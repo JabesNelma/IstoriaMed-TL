@@ -9,6 +9,7 @@ import '../models/enums.dart';
 import '../models/medical_record.dart';
 import '../models/mapping_helpers.dart';
 import '../models/user.dart';
+import '../sync/sync_outbox.dart';
 import 'base_repository.dart';
 
 /// Repository untuk `medical_records`.
@@ -105,14 +106,27 @@ class MedicalRecordRepository extends BaseRepository {
       treatmentPlan: treatmentPlan,
       nextCheckupDate: nextCheckupDate,
       createdAt: (createdAt ?? _clock()).toUtc(),
+      syncStatus: SyncStatus.pending,
     );
 
-    final db = await this.db;
-    await db.insert(
-      DatabaseSchema.medicalRecordsTable,
-      record.toMap(),
-      conflictAlgorithm: ConflictAlgorithm.abort,
-    );
+    await transaction((txn) async {
+      final map = record.toMap()
+        ..['client_id'] = record.id
+        ..['sync_status'] = SyncStatus.pending.dbValue
+        ..['updated_at'] = DateCodec.formatTimestamp(record.createdAt);
+      await txn.insert(
+        DatabaseSchema.medicalRecordsTable,
+        map,
+        conflictAlgorithm: ConflictAlgorithm.abort,
+      );
+      await enqueueOutbox(
+        txn,
+        resource: SyncResources.medicalRecords,
+        clientId: record.id,
+        updatedAt: record.createdAt,
+      );
+    });
+    database.notifyLocalWrite();
     return record;
   }
 
@@ -120,7 +134,7 @@ class MedicalRecordRepository extends BaseRepository {
     final db = await this.db;
     final rows = await db.query(
       DatabaseSchema.medicalRecordsTable,
-      where: 'id = ?',
+      where: 'id = ? AND deleted_at IS NULL',
       whereArgs: <Object?>[id],
       limit: 1,
     );
@@ -134,7 +148,7 @@ class MedicalRecordRepository extends BaseRepository {
     final db = await this.db;
     final rows = await db.query(
       DatabaseSchema.medicalRecordsTable,
-      where: 'patient_id = ?',
+      where: 'patient_id = ? AND deleted_at IS NULL',
       whereArgs: <Object?>[patientId],
       // Indeks `idx_records_patient_created` sudah mengurutkan `created_at
       // DESC`; tie-break `id` dilakukan di Dart agar query tidak memakai
@@ -157,7 +171,7 @@ class MedicalRecordRepository extends BaseRepository {
 SELECT m.*, u.full_name AS patient_full_name
 FROM ${DatabaseSchema.medicalRecordsTable} m
 INNER JOIN ${DatabaseSchema.usersTable} u ON u.id = m.patient_id
-WHERE m.created_at >= ? AND m.created_at < ?
+WHERE m.deleted_at IS NULL AND m.created_at >= ? AND m.created_at < ?
 ORDER BY m.created_at DESC, m.id ASC
 ''',
       <Object?>[
@@ -179,7 +193,7 @@ ORDER BY m.created_at DESC, m.id ASC
     final db = await this.db;
     final rows = await db.query(
       DatabaseSchema.medicalRecordsTable,
-      where: 'examiner_id = ?',
+      where: 'examiner_id = ? AND deleted_at IS NULL',
       whereArgs: <Object?>[examinerId],
       orderBy: 'created_at DESC',
     );

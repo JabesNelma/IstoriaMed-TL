@@ -1,10 +1,12 @@
-# IstoriaMed-TL --- Arsitektur Backend & Monorepo (v0.3.0)
+# IstoriaMed-TL --- Arsitektur Backend & Monorepo (v0.3.1)
 
-> **Cakupan:** restrukturisasi monorepo, backend NestJS + PostgreSQL/Neon +
-> Prisma, panel admin web minimum, fondasi sinkronisasi offline-first.
-> **Bukan cakupan v0.3.0:** integrasi aplikasi Flutter dengan API, layar
-> login/register di APK, offline sync klien gaya WhatsApp, dan penerapan
-> admin-only patient registration di UI Flutter (dijadwalkan v0.3.1).
+> **Cakupan v0.3.0:** restrukturisasi monorepo, backend NestJS +
+> PostgreSQL/Neon + Prisma, panel admin web minimum, fondasi sinkronisasi
+> offline-first.
+> **Cakupan v0.3.1:** integrasi aplikasi Flutter dengan API (auth
+> login/register publik/logout, `/auth/me`, token aman), admin-only patient
+> registration di APK, statistik pasien `/patients/stats`, dan sinkronisasi
+> offline-first gaya WhatsApp (outbox SQLite, push/pull, indikator status).
 
 ------------------------------------------------------------------------
 
@@ -106,7 +108,9 @@ Tabel utama: `Facility`, `User`, `Patient`, `MedicalRecord`, `Prescription`,
 ### Fields
 
 Resource: `patients`, `medical_records`, `prescriptions`, `notifications`,
-`medicine_stocks`, `doctor_schedules`.
+`medicine_stocks`, `doctor_schedules`, dan `users` (read-only pull untuk
+daftar staf/tenaga medis fasilitas; field `passwordHash` tidak pernah
+dikembalikan).
 
 - `clientId`: ID unik yang dibuat klien untuk idempotensi.
 - `updatedAt`: timestamp server; dipakai sebagai kursor pull.
@@ -125,12 +129,16 @@ Body: `{ resource?: SyncResource, since?: ISO8601, facilityId?: uuid }`.
     miliknya.
   - `DOCTOR/NURSE/MIDWIFE/HOSPITAL_ADMIN`: hanya data fasilitasnya.
   - `SUPER_ADMIN`: semua atau filter `facilityId`.
+- Resource `users` tidak tersedia untuk `PATIENT` (403), dan push `users`
+  ditolak karena akun staf dikelola server.
 - Resource di luar izin role ditolak (403).
 
 ### `POST /sync/push`
 
-Body: `{ changes: [{ resource, clientId, operation, data, updatedAt }] }`
-(maks 100 perubahan per batch, dijalankan dalam satu transaksi).
+Body: `{ changes: [{ resource, clientId, operation, data, updatedAt, serverId? }] }`
+(maks 100 perubahan per batch, dijalankan dalam satu transaksi). `serverId`
+opsional dipakai untuk baris yang dibuat lewat REST (tanpa `clientId`) agar
+update dari klien tidak membuat duplikat.
 
 - **Idempotent:** bila `clientId` sudah ada dan `updatedAt` masuk <= `updatedAt`
   server (atau tidak dikirim), hasilnya `skipped` tanpa perubahan.
@@ -148,9 +156,32 @@ Body: `{ changes: [{ resource, clientId, operation, data, updatedAt }] }`
 - Respon: `{ serverTime, results: [{ resource, clientId, status, serverId?, syncVersion? }] }`
   dengan status `created | updated | deleted | skipped`.
 
-Integrasi klien Flutter (schema lokal, antrean outbox, konflik, auth token,
-UI register/login, admin-only patient registration di APK) **belum
-diimplementasikan di v0.3.0** dan menjadi lingkup v0.3.1.
+### Klien Flutter v0.3.1
+
+- **Auth & token:** `ApiClient` memanggil `/auth/login`,
+  `/auth/register`, `/auth/refresh`, `/auth/logout`, `/auth/me`. Token
+  access/refresh disimpan via `flutter_secure_storage`; `AuthController`
+  menyimpan sesi terakhir di `app_settings`, sehingga aplikasi tetap dapat
+  dibuka offline setelah pernah login lalu memvalidasi ulang saat online.
+- **Role:** `PATIENT`, `DOCTOR`, `NURSE`, `MIDWIFE`, `HOSPITAL_ADMIN`,
+  `SUPER_ADMIN` dipetakan ke role UI Flutter (`patient`, `doctor`, `nurse`,
+  `midwife`, `admin`); `SUPER_ADMIN` memakai shell admin dan role server
+  tersimpan di sesi. Register publik APK hanya membuat pasien; form
+  pendaftaran pasien hanya tersedia di shell admin.
+- **Offline-first:** semua penulisan lokal masuk SQLite + tabel
+  `sync_outbox` dalam transaksi yang sama. `SyncService` mendorong outbox per
+  resource secara batch idempotent (`clientId`), menarik perubahan
+  inkremental `POST /sync/pull` sejak cursor `updatedAt`, menerapkan
+  tombstone `deletedAt`, dan menolak update/delete rekam medis/resep.
+  Sinkronisasi otomatis dipicu setelah tulis lokal, saat app start/resume
+  (online), dan lewat tombol sinkronisasi manual di AppBar.
+- **Indikator status:** ikon jam = `pending`, centang dua biru = `synced`,
+  ikon error + keterangan = `failed`, ditampilkan pada daftar Istoria,
+  notifikasi, pasien admin, stok obat, dan jadwal dokter.
+- **Konfigurasi:** `--dart-define=API_BASE_URL=...` (default emulator
+  `http://10.0.2.2:3000`; HP fisik pakai IP LAN server) dan
+  `--dart-define=DEMO_MODE=true` hanya untuk build demo/test role picker
+  lokal. Default produksi memakai autentikasi backend.
 
 ## 6. Menjalankan Backend
 
@@ -238,7 +269,7 @@ Halaman minimum:
 - Pengguna & Role (khusus `SUPER_ADMIN`): buat akun staf, assign/ubah role dan
   fasilitas.
 
-## 8. Menjalankan Flutter
+## 8. Menjalankan Flutter (v0.3.1)
 
 ``` bash
 cd frontend
@@ -246,22 +277,57 @@ flutter pub get
 dart format .
 flutter analyze
 flutter test
+flutter build apk --debug
 ```
 
-Aplikasi Flutter v0.2.0 masih local-only (SQLite) dan belum memanggil backend.
+### 8.1 Menghubungkan ke backend
+
+- **Emulator Android:** default `API_BASE_URL=http://10.0.2.2:3000` sudah
+  mengarah ke `localhost` mesin developer.
+- **HP fisik di jaringan LAN:** pastikan backend mendengarkan di `0.0.0.0`
+  dan HP satu Wi-Fi; build dengan IP LAN, misalnya:
+
+``` bash
+flutter build apk --debug --dart-define=API_BASE_URL=http://192.168.1.10:3000
+flutter run --dart-define=API_BASE_URL=http://192.168.1.10:3000
+```
+
+- **Demo/test role picker lokal:** `--dart-define=DEMO_MODE=true`. Tanpa flag
+  ini, halaman awal adalah autentikasi backend (Welcome/Login/Register).
+- Android Manifest meminta izin `INTERNET` dan mengizinkan cleartext HTTP
+  untuk pengembangan LAN; gunakan HTTPS di produksi.
+- Login akun staf/admin memakai akun hasil seed backend
+  (`SUPER_ADMIN_*` atau `SEED_DEV_STAFF=true`). Register publik APK selalu
+  membuat role `PATIENT` + profil pasien.
+
+### 8.2 Alur testing
+
+``` bash
+# Frontend (unit/widget/integration SQLite + mock backend)
+cd frontend
+flutter test
+# Backend (PostgreSQL nyata; default localhost:54323 database istoriamed_test)
+cd ../backend
+npm run build
+npm test
+# Admin web
+cd ../admin-web
+npm run lint
+npm run build
+```
 
 ## 9. Status Integrasi v0.3.0 vs v0.3.1
 
-| Item | v0.3.0 (selesai di milestone ini) | v0.3.1 (belum) |
+| Item | v0.3.0 | v0.3.1 |
 | --- | --- | --- |
-| Struktur monorepo `frontend/` | ya | - |
-| Backend NestJS + Prisma + PostgreSQL/Neon | ya | - |
-| Auth register publik PATIENT, login, refresh, `/auth/me` | ya (API) | layar & penyimpanan token di Flutter |
-| RBAC + facility scoping | ya (API) | penyesuaian UI role Flutter |
-| Admin-only patient registration di backend | ya (API) | penerapan di APK / alur admin |
-| Endpoint patients/records/prescriptions/notifications/stocks/schedules | ya | koneksi dari Flutter |
-| Fondasi sync push/pull + fields sync | ya (API) | klien offline-first WhatsApp-style di Flutter |
-| Admin web minimum | ya | peningkatan UI/UX bila perlu |
+| Struktur monorepo `frontend/` | ya | ya |
+| Backend NestJS + Prisma + PostgreSQL/Neon | ya | ya |
+| Auth register publik PATIENT, login, refresh, `/auth/me` | ya (API) | ya (API + Flutter secure token, auth gate, logout) |
+| RBAC + facility scoping | ya (API) | ya (UI RolePolicy admin-only patient registration) |
+| Admin-only patient registration | ya (API) | ya (APK: form hanya di shell admin) |
+| Endpoint patients/records/prescriptions/notifications/stocks/schedules | ya | koneksi + cache lokal Flutter |
+| Sync push/pull + fields sync | ya (API) | ya (outbox lokal, cursor, tombstone, indikator WhatsApp-style) |
+| Admin web minimum | ya | ya |
 | Integrasi Flutter dengan API | belum | ya |
 
 ## 10. Catatan Keamanan

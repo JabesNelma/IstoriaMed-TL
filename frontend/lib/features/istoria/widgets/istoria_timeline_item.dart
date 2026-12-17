@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/localization/l10n.dart';
 
+import '../../../core/widgets/sync_status_icon.dart';
 import '../../../data/models/istoria_entry.dart';
 import '../istoria_labels.dart';
 
@@ -110,10 +111,20 @@ class IstoriaTimelineItem extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 4),
-                Icon(
-                  Icons.chevron_right,
-                  color: colorScheme.onSurfaceVariant,
-                  semanticLabel: l10n.openExamDetailSemantics,
+                Column(
+                  children: [
+                    SyncStatusIcon(
+                      key: ValueKey<String>('sync-status-record-${record.id}'),
+                      id: 'record-${record.id}',
+                      status: record.syncStatus,
+                    ),
+                    const SizedBox(height: 8),
+                    Icon(
+                      Icons.chevron_right,
+                      color: colorScheme.onSurfaceVariant,
+                      semanticLabel: l10n.openExamDetailSemantics,
+                    ),
+                  ],
                 ),
               ],
             ),

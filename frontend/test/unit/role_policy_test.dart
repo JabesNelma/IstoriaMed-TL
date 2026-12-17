@@ -56,7 +56,6 @@ void main() {
     test('dokter memiliki SOAP lengkap, resep, dan pencarian pasien', () {
       for (final capability in <AppCapability>[
         AppCapability.searchPatients,
-        AppCapability.registerPatient,
         AppCapability.viewPatientHistory,
         AppCapability.createExamination,
         AppCapability.editSoapSubjective,
@@ -68,6 +67,10 @@ void main() {
       ]) {
         expect(RolePolicy.can(UserRole.doctor, capability), isTrue);
       }
+      expect(
+        RolePolicy.can(UserRole.doctor, AppCapability.registerPatient),
+        isFalse,
+      );
       expect(RolePolicy.canAccessOtherPatients(UserRole.doctor), isTrue);
     });
 
@@ -75,7 +78,6 @@ void main() {
       for (final role in <UserRole>[UserRole.nurse, UserRole.midwife]) {
         for (final capability in <AppCapability>[
           AppCapability.searchPatients,
-          AppCapability.registerPatient,
           AppCapability.viewPatientHistory,
           AppCapability.createExamination,
           AppCapability.editSoapSubjective,
@@ -83,6 +85,7 @@ void main() {
         ]) {
           expect(RolePolicy.can(role, capability), isTrue);
         }
+        expect(RolePolicy.can(role, AppCapability.registerPatient), isFalse);
         for (final capability in <AppCapability>[
           AppCapability.editSoapAssessment,
           AppCapability.editSoapPlan,

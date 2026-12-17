@@ -113,7 +113,7 @@ void main() {
   testWidgets('nama kosong, tanggal kosong, dan tanggal masa depan ditolak', (
     tester,
   ) async {
-    await controller.switchToRole(UserRole.doctor);
+    await controller.switchToRole(UserRole.admin);
     await pumpRegistrationPage(tester);
 
     await tapKey(tester, 'patient-registration-save');
@@ -149,16 +149,10 @@ void main() {
   });
 
   testWidgets(
-    'pasien baru tanpa telepon tersimpan sebagai patient dari flow pencarian',
+    'pasien baru tanpa telepon tersimpan sebagai patient oleh admin',
     (tester) async {
-      await controller.switchToRole(UserRole.doctor);
-      await pumpSearchPage(tester);
-
-      await tapKey(tester, 'patient-search-register');
-      expect(
-        find.byKey(const ValueKey<String>('patient-registration-form')),
-        findsOneWidget,
-      );
+      await controller.switchToRole(UserRole.admin);
+      await pumpRegistrationPage(tester);
 
       await tester.enterText(
         find.byKey(const ValueKey<String>('patient-registration-name')),
@@ -194,19 +188,6 @@ void main() {
       expect(find.text('Role: Pasien'), findsOneWidget);
       expect(find.text('Telepon: Tidak diisi'), findsOneWidget);
 
-      await tapKey(tester, 'patient-registration-success-ok');
-
-      expect(
-        find.byKey(const ValueKey<String>('patient-search-name')),
-        findsOneWidget,
-      );
-      expect(
-        find.text('Pasien baru berhasil didaftarkan: Ana Baru Demo'),
-        findsOneWidget,
-      );
-      expect(find.text('4 pasien ditemukan'), findsOneWidget);
-      expect(find.text('Ana Baru Demo'), findsWidgets);
-
       final stored = await tester.runAsync(
         () => UserRepository(appDatabase).searchPatients(query: 'ana baru'),
       );
@@ -217,17 +198,36 @@ void main() {
       expect(patient.birthDate, DateTime(2000, 5, 6));
       expect(patient.birthYear, 2000);
       expect(patient.municipality, 'Dili');
+      expect(patient.syncStatus, SyncStatus.pending);
 
-      // Akun aktif tetap dokter yang sedang login.
-      expect(controller.role, UserRole.doctor);
-      expect(controller.activeUserId, DemoFixtures.doctorId);
+      // Akun aktif tetap admin yang sedang login.
+      expect(controller.role, UserRole.admin);
+      expect(controller.activeUserId, DemoFixtures.adminId);
+    },
+  );
+
+  testWidgets(
+    'tenaga medis ditolak mendaftarkan pasien dan tidak melihat tombol daftar',
+    (tester) async {
+      await controller.switchToRole(UserRole.doctor);
+      await pumpRegistrationPage(tester);
+      expect(
+        find.byKey(const ValueKey<String>('patient-registration-denied')),
+        findsOneWidget,
+      );
+
+      await pumpSearchPage(tester);
+      expect(
+        find.byKey(const ValueKey<String>('patient-search-register')),
+        findsNothing,
+      );
     },
   );
 
   testWidgets(
     'hanya tanggal lahir yang diminta dan birth_year diturunkan otomatis',
     (tester) async {
-      await controller.switchToRole(UserRole.midwife);
+      await controller.switchToRole(UserRole.admin);
       await pumpRegistrationPage(tester);
 
       expect(
@@ -270,7 +270,7 @@ void main() {
   testWidgets(
     'duplikasi memberi peringatan, tidak auto-merge, dan butuh konfirmasi',
     (tester) async {
-      await controller.switchToRole(UserRole.nurse);
+      await controller.switchToRole(UserRole.admin);
       await pumpRegistrationPage(tester);
 
       await tester.enterText(
@@ -343,7 +343,7 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     tester.view.physicalSize = const Size(320, 480);
 
-    await controller.switchToRole(UserRole.doctor);
+    await controller.switchToRole(UserRole.admin);
     await pumpRegistrationPage(tester, theme: AppTheme.dark);
     expect(tester.takeException(), isNull);
 

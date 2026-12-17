@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../app/localization/l10n.dart';
 
 import '../../app/providers/active_account_scope.dart';
+import '../../app/providers/sync_scope.dart';
 import '../../core/policy/role_policy.dart';
 import '../../core/utils/date_codec.dart';
 import '../../core/widgets/demo_badge.dart';
@@ -141,6 +144,7 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
     }
 
     setState(() => _saving = true);
+    final sync = SyncScope.maybeOf(context);
     final repository = UserRepository(controller.database);
     try {
       final fullName = _nameController.text.trim();
@@ -191,6 +195,7 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
         return;
       }
       _saved = true;
+      unawaited(sync?.syncNow());
       await _showSuccess(patient);
       if (!mounted) {
         return;

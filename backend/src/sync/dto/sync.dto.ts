@@ -22,6 +22,7 @@ export enum SyncResource {
   NOTIFICATIONS = 'notifications',
   MEDICINE_STOCKS = 'medicine_stocks',
   DOCTOR_SCHEDULES = 'doctor_schedules',
+  USERS = 'users',
 }
 
 export class SyncPullDto {
@@ -66,6 +67,12 @@ export class SyncPushChangeDto {
   @IsOptional()
   @IsISO8601()
   updatedAt?: string;
+
+  @ApiPropertyOptional({ description: 'Server id for rows created without a clientId' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  serverId?: string;
 }
 
 export class SyncPushDto {

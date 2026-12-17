@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:istoriamed_tl/app/localization/l10n.dart';
 import 'package:istoriamed_tl/core/constants/app_constants.dart';
+import 'package:istoriamed_tl/app/providers/sync_scope.dart';
 import 'package:istoriamed_tl/core/widgets/demo_badge.dart';
 
 /// Kerangka dasar aplikasi: AppBar dengan indikator DEMO dan area konten aman.
@@ -21,8 +22,30 @@ class AppShell extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        actions: const [
-          Padding(
+        actions: [
+          Builder(
+            builder: (context) {
+              final sync = SyncScope.maybeOf(context);
+              if (sync == null) {
+                return const SizedBox.shrink();
+              }
+              return IconButton(
+                key: const ValueKey<String>('sync-now-button'),
+                tooltip: sync.isSyncing
+                    ? context.l10n.syncNowSyncing
+                    : context.l10n.syncNow,
+                onPressed: sync.isSyncing ? null : () => sync.syncNow(),
+                icon: sync.isSyncing
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.cloud_sync_outlined),
+              );
+            },
+          ),
+          const Padding(
             padding: EdgeInsets.only(right: 16),
             child: Center(child: DemoBadge()),
           ),

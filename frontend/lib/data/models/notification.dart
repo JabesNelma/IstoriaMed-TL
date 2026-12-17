@@ -16,6 +16,7 @@ class Notification {
     required this.isCompleted,
     this.completedAt,
     required this.createdAt,
+    this.syncStatus = SyncStatus.synced,
   });
 
   final String id;
@@ -29,6 +30,7 @@ class Notification {
   final bool isCompleted;
   final DateTime? completedAt;
   final DateTime createdAt;
+  final SyncStatus syncStatus;
 
   factory Notification.fromMap(Map<String, Object?> row) {
     return Notification(
@@ -47,6 +49,7 @@ class Notification {
         optionalString(row, 'completed_at'),
       ),
       createdAt: DateCodec.parseTimestamp(requireString(row, 'created_at'))!,
+      syncStatus: SyncStatus.parse(optionalString(row, 'sync_status')),
     );
   }
 

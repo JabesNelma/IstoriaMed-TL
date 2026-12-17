@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/constants/app_settings_keys.dart';
 import '../../core/policy/role_policy.dart';
 import '../database/app_database.dart';
 import '../models/enums.dart';
@@ -78,6 +79,14 @@ class ActiveAccountController extends ChangeNotifier {
     }
     await _settingsRepository.setActiveUserId(user.id);
     _activeUser = user;
+    _error = null;
+    notifyListeners();
+  }
+
+  /// Menghapus sesi akun aktif tanpa menghapus data lokal.
+  Future<void> clearActiveUser() async {
+    await _settingsRepository.deleteValue(AppSettingsKeys.activeUserId);
+    _activeUser = null;
     _error = null;
     notifyListeners();
   }

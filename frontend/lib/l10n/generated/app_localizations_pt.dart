@@ -1666,4 +1666,207 @@ class AppLocalizationsPt extends AppLocalizations {
   String adminSchedulesEditSemantics(String name) {
     return 'Editar horário de $name';
   }
+
+  @override
+  String get authWelcomeTitle => 'Bem-vindo ao IstoriaMed-TL';
+
+  @override
+  String get authWelcomeSubtitle =>
+      'Entre ou registe-se como paciente para aceder ao seu registo médico.';
+
+  @override
+  String get authLoginTitle => 'Entrar';
+
+  @override
+  String get authLoginSubtitle =>
+      'Use o email ou nome de utilizador e a palavra-passe da sua conta.';
+
+  @override
+  String get authIdentifierLabel => 'Email ou nome de utilizador';
+
+  @override
+  String get authIdentifierHint => 'nome@email.com ou utilizador';
+
+  @override
+  String get authPasswordLabel => 'Palavra-passe';
+
+  @override
+  String get authPasswordHint => 'Mínimo 8 caracteres';
+
+  @override
+  String get authLoginButton => 'Entrar';
+
+  @override
+  String get authLoginLoading => 'A entrar...';
+
+  @override
+  String get authNoAccountPrompt => 'Ainda não tem conta?';
+
+  @override
+  String get authRegisterTitle => 'Registo de Paciente';
+
+  @override
+  String get authRegisterSubtitle =>
+      'O registo público cria apenas contas de paciente. Pessoal de saúde e administradores são criados pela gestão da unidade.';
+
+  @override
+  String get authFullNameLabel => 'Nome completo *';
+
+  @override
+  String get authBirthDateLabel => 'Data de nascimento';
+
+  @override
+  String get authGenderLabel => 'Sexo';
+
+  @override
+  String get authBloodTypeLabel => 'Grupo sanguíneo';
+
+  @override
+  String get authAllergiesLabel => 'Alergias';
+
+  @override
+  String get authMunicipalityLabel => 'Município / endereço';
+
+  @override
+  String get authPostuLabel => 'Posto';
+
+  @override
+  String get authSucoLabel => 'Suco';
+
+  @override
+  String get authAldeiaLabel => 'Aldeia';
+
+  @override
+  String get authPhoneOptionalLabel => 'Telefone (opcional)';
+
+  @override
+  String get authEmailLabel => 'Email *';
+
+  @override
+  String get authUsernameLabel => 'Nome de utilizador *';
+
+  @override
+  String get authPasswordMinHint => 'Palavra-passe (mín. 8 caracteres) *';
+
+  @override
+  String get authRegisterButton => 'Registar e Entrar';
+
+  @override
+  String get authRegisterLoading => 'A registar...';
+
+  @override
+  String get authHaveAccountPrompt => 'Já tem conta?';
+
+  @override
+  String get authSwitchToLogin => 'Voltar a Entrar';
+
+  @override
+  String get authSwitchToRegister => 'Registar como Paciente';
+
+  @override
+  String get authValidationIdentifier =>
+      'Email ou nome de utilizador obrigatório';
+
+  @override
+  String get authValidationPassword => 'Palavra-passe obrigatória';
+
+  @override
+  String get authValidationEmail => 'Formato de email inválido';
+
+  @override
+  String get authValidationUsername =>
+      'Nome de utilizador com 3-32 caracteres (letras, números, . _ -)';
+
+  @override
+  String get authValidationFullName => 'Nome completo obrigatório';
+
+  @override
+  String get authValidationBirthDateFuture =>
+      'Data de nascimento não pode estar no futuro';
+
+  @override
+  String get authErrorInvalidCredentials =>
+      'Email/utilizador ou palavra-passe incorretos.';
+
+  @override
+  String get authErrorConflict => 'Email ou nome de utilizador já registado.';
+
+  @override
+  String get authErrorValidation => 'Dados inválidos. Verifique o formulário.';
+
+  @override
+  String get authErrorNetwork =>
+      'Não foi possível ligar ao servidor. Verifique a ligação à internet.';
+
+  @override
+  String get authErrorUnauthorized => 'A conta não tem acesso a este serviço.';
+
+  @override
+  String get authErrorUnknown => 'Ocorreu um erro ao processar a autenticação.';
+
+  @override
+  String get authLogoutButton => 'Sair';
+
+  @override
+  String get authLogoutConfirmTitle => 'Sair da aplicação?';
+
+  @override
+  String get authLogoutConfirmMessage =>
+      'O token de sessão será removido do dispositivo e terá de entrar novamente.';
+
+  @override
+  String get authLogoutSuccess => 'Sessão terminada.';
+
+  @override
+  String get authSplashMessage => 'A carregar sessão...';
+
+  @override
+  String get syncStatusPending => 'A aguardar sincronização';
+
+  @override
+  String get syncStatusSynced => 'Sincronizado com a nuvem';
+
+  @override
+  String get syncStatusFailed => 'Falha na sincronização';
+
+  @override
+  String get syncNow => 'Sincronizar agora';
+
+  @override
+  String get syncNowSyncing => 'A sincronizar...';
+
+  @override
+  String get syncLastSync => 'Última sincronização';
+
+  @override
+  String get syncOffline =>
+      'Offline — alterações guardadas serão enviadas quando houver ligação.';
+
+  @override
+  String get syncSuccess => 'Sincronização concluída.';
+
+  @override
+  String get syncFailed => 'Algumas alterações falharam ao sincronizar.';
+
+  @override
+  String get adminStatsTitle => 'Estatísticas de Pacientes';
+
+  @override
+  String get adminStatsTotalPatients => 'Total de Pacientes';
+
+  @override
+  String get adminStatsError => 'Falha ao carregar estatísticas do servidor.';
+
+  @override
+  String get adminStatsOffline =>
+      'A mostrar contagem local de pacientes (offline).';
+
+  @override
+  String get adminPatientsListTitle => 'Pacientes Registados';
+
+  @override
+  String get adminPatientsEmpty => 'Ainda não há pacientes registados.';
+
+  @override
+  String get profileLogout => 'Sair';
 }

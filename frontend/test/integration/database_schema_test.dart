@@ -121,19 +121,19 @@ void main() {
   }
 
   test(
-    'database baru dibuat dengan nama stabil dan schema version 2',
+    'database baru dibuat dengan nama stabil dan schema version 3',
     () async {
       expect(AppConstants.databaseName, 'istoriamed_tl.db');
       expect(File(dbPath).existsSync(), isTrue);
 
       expect(await db.getVersion(), DatabaseSchema.version);
-      expect(await db.getVersion(), 2);
+      expect(await db.getVersion(), 3);
       final rows = await db.rawQuery('PRAGMA user_version');
-      expect(rows.single['user_version'], 2);
+      expect(rows.single['user_version'], 3);
     },
   );
 
-  test('semua tabel dan kolom schema v2 tersedia', () async {
+  test('semua tabel dan kolom schema v3 tersedia', () async {
     final tableRows = await db.rawQuery(
       "SELECT name FROM sqlite_master WHERE type = 'table' "
       "AND name NOT LIKE 'sqlite_%'",
@@ -162,6 +162,11 @@ void main() {
         'is_demo',
         'created_at',
         'updated_at',
+        'client_id',
+        'remote_id',
+        'sync_status',
+        'sync_version',
+        'deleted_at',
       ],
       'medical_records': <String>[
         'id',
@@ -180,6 +185,12 @@ void main() {
         'treatment_plan',
         'next_checkup_date',
         'created_at',
+        'client_id',
+        'remote_id',
+        'sync_status',
+        'sync_version',
+        'deleted_at',
+        'updated_at',
       ],
       'prescriptions': <String>[
         'id',
@@ -192,6 +203,12 @@ void main() {
         'reminder_times',
         'start_date',
         'created_at',
+        'client_id',
+        'remote_id',
+        'sync_status',
+        'sync_version',
+        'deleted_at',
+        'updated_at',
       ],
       'notifications': <String>[
         'id',
@@ -205,6 +222,12 @@ void main() {
         'is_completed',
         'completed_at',
         'created_at',
+        'client_id',
+        'remote_id',
+        'sync_status',
+        'sync_version',
+        'deleted_at',
+        'updated_at',
       ],
       'app_settings': <String>['setting_key', 'setting_value', 'updated_at'],
       'medicine_stocks': <String>[
@@ -214,6 +237,11 @@ void main() {
         'unit',
         'minimum_quantity',
         'updated_at',
+        'client_id',
+        'remote_id',
+        'sync_status',
+        'sync_version',
+        'deleted_at',
       ],
       'doctor_schedules': <String>[
         'id',
@@ -223,6 +251,22 @@ void main() {
         'end_time',
         'is_present',
         'updated_at',
+        'client_id',
+        'remote_id',
+        'sync_status',
+        'sync_version',
+        'deleted_at',
+      ],
+      'sync_outbox': <String>[
+        'id',
+        'resource',
+        'client_id',
+        'operation',
+        'payload',
+        'updated_at',
+        'attempts',
+        'last_error',
+        'created_at',
       ],
     };
 

@@ -26,6 +26,7 @@ const ALL_RESOURCES: SyncResource[] = [
   ...PATIENT_RESOURCES,
   SyncResource.MEDICINE_STOCKS,
   SyncResource.DOCTOR_SCHEDULES,
+  SyncResource.USERS,
 ];
 
 function allowedResources(role: Role): SyncResource[] {
@@ -284,6 +285,31 @@ export class SyncService {
           },
           orderBy: { updatedAt: 'asc' },
         });
+      case SyncResource.USERS:
+        return this.prisma.user.findMany({
+          where: {
+            role: { not: Role.PATIENT },
+            ...(facilityId ? { facilityId } : {}),
+            ...sinceFilter,
+          },
+          select: {
+            id: true,
+            email: true,
+            username: true,
+            fullName: true,
+            role: true,
+            facilityId: true,
+            phone: true,
+            medicalLicenseNo: true,
+            isActive: true,
+            clientId: true,
+            syncVersion: true,
+            createdAt: true,
+            updatedAt: true,
+            deletedAt: true,
+          },
+          orderBy: { updatedAt: 'asc' },
+        });
       case SyncResource.MEDICINE_STOCKS:
         return this.prisma.medicineStock.findMany({
           where: {
@@ -391,6 +417,8 @@ export class SyncService {
           operation,
           incomingUpdatedAt,
         );
+      case SyncResource.USERS:
+        throw new ForbiddenException('Users are managed by the server only');
       default:
         throw new BadRequestException('Unsupported sync resource');
     }
@@ -406,8 +434,13 @@ export class SyncService {
     if (actor.role !== Role.HOSPITAL_ADMIN && actor.role !== Role.SUPER_ADMIN) {
       throw new ForbiddenException('Only admins can sync patient changes');
     }
-    const existing = await tx.patient.findUnique({
-      where: { clientId: change.clientId },
+    const existing = await tx.patient.findFirst({
+      where: {
+        OR: [
+          { clientId: change.clientId },
+          ...(change.serverId ? [{ id: change.serverId }] : []),
+        ],
+      },
     });
     if (existing) {
       this.assertFacilityAccess(actor, existing.facilityId);
@@ -498,8 +531,12 @@ export class SyncService {
         status: 'skipped',
       };
     }
-    const facilityId = this.resolveCreateFacility(actor, change.data);
     const data = change.data ?? {};
+    const facilityId =
+      actor.role === Role.SUPER_ADMIN &&
+      !optionalString(data, 'facilityId')
+        ? null
+        : this.resolveCreateFacility(actor, data);
     const birthDate = optionalDate(data, 'birthDate') ?? null;
     if (birthDate && birthDate.getTime() > Date.now()) {
       throw new BadRequestException('birthDate cannot be in the future');
@@ -548,8 +585,13 @@ export class SyncService {
     if (!actor.facilityId) {
       throw new ForbiddenException('Account is not assigned to a facility');
     }
-    const existing = await tx.medicalRecord.findUnique({
-      where: { clientId: change.clientId },
+    const existing = await tx.medicalRecord.findFirst({
+      where: {
+        OR: [
+          { clientId: change.clientId },
+          ...(change.serverId ? [{ id: change.serverId }] : []),
+        ],
+      },
     });
     if (existing) {
       this.assertFacilityAccess(actor, existing.facilityId);
@@ -638,8 +680,13 @@ export class SyncService {
     if (!actor.facilityId) {
       throw new ForbiddenException('Account is not assigned to a facility');
     }
-    const existing = await tx.prescription.findUnique({
-      where: { clientId: change.clientId },
+    const existing = await tx.prescription.findFirst({
+      where: {
+        OR: [
+          { clientId: change.clientId },
+          ...(change.serverId ? [{ id: change.serverId }] : []),
+        ],
+      },
       include: { patient: { select: { facilityId: true } } },
     });
     if (existing) {
@@ -718,8 +765,13 @@ export class SyncService {
     if (actor.role !== Role.PATIENT || !actor.patientId) {
       throw new ForbiddenException('Only patients can sync their notifications');
     }
-    const existing = await tx.notification.findUnique({
-      where: { clientId: change.clientId },
+    const existing = await tx.notification.findFirst({
+      where: {
+        OR: [
+          { clientId: change.clientId },
+          ...(change.serverId ? [{ id: change.serverId }] : []),
+        ],
+      },
     });
     if (existing) {
       if (existing.patientId !== actor.patientId) {
@@ -824,8 +876,13 @@ export class SyncService {
     if (actor.role !== Role.HOSPITAL_ADMIN && actor.role !== Role.SUPER_ADMIN) {
       throw new ForbiddenException('Only admins can sync medicine stocks');
     }
-    const existing = await tx.medicineStock.findUnique({
-      where: { clientId: change.clientId },
+    const existing = await tx.medicineStock.findFirst({
+      where: {
+        OR: [
+          { clientId: change.clientId },
+          ...(change.serverId ? [{ id: change.serverId }] : []),
+        ],
+      },
     });
     if (existing) {
       this.assertFacilityAccess(actor, existing.facilityId);
@@ -926,8 +983,13 @@ export class SyncService {
     if (actor.role !== Role.HOSPITAL_ADMIN && actor.role !== Role.SUPER_ADMIN) {
       throw new ForbiddenException('Only admins can sync doctor schedules');
     }
-    const existing = await tx.doctorSchedule.findUnique({
-      where: { clientId: change.clientId },
+    const existing = await tx.doctorSchedule.findFirst({
+      where: {
+        OR: [
+          { clientId: change.clientId },
+          ...(change.serverId ? [{ id: change.serverId }] : []),
+        ],
+      },
     });
     if (existing) {
       this.assertFacilityAccess(actor, existing.facilityId);
