@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart' hide Notification;
 
+import '../../app/localization/l10n.dart';
+
 import '../../app/providers/active_account_scope.dart';
 import '../../core/widgets/state_views.dart';
 import '../../data/models/notification.dart';
@@ -117,36 +119,34 @@ class _NotificationsPageState extends State<NotificationsPage> {
         _notifications = updated;
         _completingIds.remove(notification.id);
       });
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        const SnackBar(content: Text('Pengingat obat ditandai sudah diminum.')),
-      );
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.maybeOf(
+        context,
+      )?.showSnackBar(SnackBar(content: Text(context.l10n.markTakenSuccess)));
     } catch (_) {
       if (!mounted) {
         return;
       }
       setState(() => _completingIds.remove(notification.id));
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Gagal memperbarui status pengingat. Silakan coba lagi.',
-          ),
-        ),
-      );
+      ScaffoldMessenger.maybeOf(
+        context,
+      )?.showSnackBar(SnackBar(content: Text(context.l10n.markTakenError)));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final controller = ActiveAccountScope.maybeOf(context);
     if (controller == null) {
       return Semantics(
-        label: 'Halaman Notifikasi',
-        child: const EmptyStateView(
+        label: l10n.notificationsSemantics,
+        child: EmptyStateView(
           icon: Icons.notifications_none,
-          title: 'Notifikasi',
-          message:
-              'Akun aktif belum dimuat. Jalankan aplikasi dari main agar '
-              'pengingat dalam aplikasi dapat ditampilkan.',
+          title: l10n.tabNotifications,
+          message: l10n.notificationsNotLoadedMessage,
         ),
       );
     }
@@ -154,37 +154,37 @@ class _NotificationsPageState extends State<NotificationsPage> {
     final user = controller.activeUser;
     if (user == null) {
       if (controller.isLoading) {
-        return const LoadingStateView(message: 'Memuat akun aktif...');
+        return LoadingStateView(message: l10n.loadingActiveAccount);
       }
       if (controller.error != null) {
         return ErrorStateView(
-          message: 'Akun aktif gagal dimuat dari database lokal.',
+          message: l10n.activeAccountLoadError,
           onRetry: () {
             controller.load();
           },
         );
       }
       return Semantics(
-        label: 'Halaman Notifikasi',
-        child: const EmptyStateView(
+        label: l10n.notificationsSemantics,
+        child: EmptyStateView(
           icon: Icons.notifications_none,
-          title: 'Notifikasi',
-          message: 'Belum ada akun aktif yang dapat ditampilkan.',
+          title: l10n.tabNotifications,
+          message: l10n.noActiveAccount,
         ),
       );
     }
 
     if (_loading) {
       return Semantics(
-        label: 'Halaman Notifikasi',
-        child: const LoadingStateView(message: 'Memuat pengingat...'),
+        label: l10n.notificationsSemantics,
+        child: LoadingStateView(message: l10n.notificationsLoading),
       );
     }
     if (_loadError != null) {
       return Semantics(
-        label: 'Halaman Notifikasi',
+        label: l10n.notificationsSemantics,
         child: ErrorStateView(
-          message: 'Pengingat gagal dimuat dari database lokal.',
+          message: l10n.notificationsError,
           onRetry: () => _retry(controller),
         ),
       );
@@ -192,20 +192,17 @@ class _NotificationsPageState extends State<NotificationsPage> {
     final notifications = _notifications;
     if (notifications == null) {
       return Semantics(
-        label: 'Halaman Notifikasi',
-        child: const LoadingStateView(message: 'Memuat pengingat...'),
+        label: l10n.notificationsSemantics,
+        child: LoadingStateView(message: l10n.notificationsLoading),
       );
     }
     if (notifications.isEmpty) {
       return Semantics(
-        label: 'Halaman Notifikasi',
-        child: const EmptyStateView(
+        label: l10n.notificationsSemantics,
+        child: EmptyStateView(
           icon: Icons.notifications_none,
-          title: 'Belum ada pengingat',
-          message:
-              'Pengingat dalam aplikasi (bukan push notification) untuk obat '
-              'dan jadwal kontrol akan muncul di sini setelah resep atau '
-              'jadwal kontrol tercatat.',
+          title: l10n.notificationsEmptyTitle,
+          message: l10n.notificationsEmptyMessage,
         ),
       );
     }
@@ -215,7 +212,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
     final completedCount = notifications.length - pendingCount;
 
     return Semantics(
-      label: 'Halaman Notifikasi',
+      label: l10n.notificationsSemantics,
       child: ListView.separated(
         key: const ValueKey<String>('notifications-list'),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
@@ -283,19 +280,20 @@ class _NotificationsHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Notifikasi & Pengingat',
+          l10n.notificationsHeaderTitle,
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: 4),
         Text(
-          '$pendingCount belum selesai • $completedCount selesai',
+          l10n.notificationsSummary(pendingCount, completedCount),
           key: const ValueKey<String>('notifications-summary'),
           style: theme.textTheme.bodySmall?.copyWith(
             color: colorScheme.onSurfaceVariant,
@@ -320,8 +318,7 @@ class _NotificationsHeader extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Pengingat dalam aplikasi, bukan push notification. '
-                  'Pengingat yang sudah lewat tidak ditandai selesai otomatis.',
+                  l10n.notificationsInAppNotice,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),

@@ -4,6 +4,39 @@ Semua perubahan penting pada IstoriaMed-TL dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 versi mengikuti Semantic Versioning.
 
+## [0.0.17] - 2026-12-17
+
+### Added
+- Dukungan tiga bahasa: Tetum (`tet`, default), Português (`pt`), dan
+  Indonesia (`id`) melalui ARB `lib/l10n/app_tet.arb`, `app_pt.arb`,
+  `app_id.arb`, konfigurasi `l10n.yaml`, dan kode generated di
+  `lib/l10n/generated/`.
+- `LocaleController` (`lib/data/providers/locale_controller.dart`) dengan
+  default `tet`, fallback locale tak dikenal ke `tet`, dan persistensi ke
+  `app_settings` key `locale` sehingga bertahan setelah restart.
+- `LocaleScope` (`lib/app/providers/locale_scope.dart`) dan pemilih bahasa
+  `LanguageSelectorCard` di halaman Profil untuk mengganti locale instan
+  tanpa restart.
+- `LocaleDateFormatter` (`lib/core/utils/locale_date_formatter.dart`) untuk
+  format tanggal/waktu sesuai locale.
+- Test paritas key ARB, persistensi locale, dan widget tiga bahasa
+  (`test/unit/localization_test.dart`,
+  `test/integration/locale_controller_test.dart`,
+  `test/widget/localization_widget_test.dart`).
+- Laporan rilis `docs/releases/v0.0.17.md`.
+
+### Changed
+- Seluruh label UI statis dipindahkan ke resource localization;
+  input rekam medis/nama orang tetap ditampilkan apa adanya.
+- `pubspec.yaml`: versi aplikasi dinaikkan menjadi `0.0.17+17`;
+  ditambahkan `flutter_localizations`, `intl`, dan `flutter: generate: true`.
+- `docs/ROADMAP.md`: milestone v0.0.17 ditandai selesai.
+
+### Validasi
+- `dart format .`: 121 file diperiksa, 0 perubahan.
+- `flutter analyze`: tidak ada issue.
+- `flutter test`: 209 test lulus.
+
 ## [0.0.6] - 2026-12-17
 
 ### Added

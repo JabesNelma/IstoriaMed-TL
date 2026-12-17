@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../app/localization/l10n.dart';
+
 import '../../core/widgets/demo_badge.dart';
 import '../../data/models/istoria_entry.dart';
 import '../../data/models/prescription.dart';
@@ -19,11 +21,12 @@ class IstoriaDetailPage extends StatelessWidget {
     final record = entry.record;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Detail Pemeriksaan',
+        title: Text(
+          l10n.istoriaDetailTitle,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -36,7 +39,7 @@ class IstoriaDetailPage extends StatelessWidget {
       ),
       body: SafeArea(
         child: Semantics(
-          label: 'Detail Pemeriksaan',
+          label: l10n.istoriaDetailTitle,
           child: SingleChildScrollView(
             key: const ValueKey<String>('istoria-detail-scroll'),
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
@@ -51,14 +54,14 @@ class IstoriaDetailPage extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Catatan Pemeriksaan',
+                          l10n.istoriaRecordCardTitle,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Data simulasi (DEMO) — hanya baca.',
+                          l10n.istoriaRecordDemoNote,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
@@ -66,15 +69,15 @@ class IstoriaDetailPage extends StatelessWidget {
                         const SizedBox(height: 12),
                         _MetadataRow(
                           icon: Icons.event_outlined,
-                          label: 'Tanggal',
-                          value: IstoriaLabels.dateTime(record.createdAt),
+                          label: l10n.fieldDate,
+                          value: IstoriaLabels.dateTime(l10n, record.createdAt),
                           valueKey: const ValueKey<String>(
                             'istoria-detail-date',
                           ),
                         ),
                         _MetadataRow(
                           icon: Icons.local_hospital_outlined,
-                          label: 'Fasilitas',
+                          label: l10n.fieldFacility,
                           value: record.facilityName,
                           valueKey: const ValueKey<String>(
                             'istoria-detail-facility',
@@ -82,10 +85,10 @@ class IstoriaDetailPage extends StatelessWidget {
                         ),
                         _MetadataRow(
                           icon: Icons.badge_outlined,
-                          label: 'Pemeriksa',
+                          label: l10n.fieldExaminer,
                           value:
                               '${record.examinerName} '
-                              '(${IstoriaLabels.role(record.examinerRole)})',
+                              '(${IstoriaLabels.role(l10n, record.examinerRole)})',
                           valueKey: const ValueKey<String>(
                             'istoria-detail-examiner',
                           ),
@@ -96,12 +99,15 @@ class IstoriaDetailPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 _SoapSection(
-                  title: 'S — Subjective',
+                  title: l10n.soapSectionSubjective,
                   icon: Icons.record_voice_over_outlined,
                   children: [
                     _FieldBlock(
-                      label: 'Keluhan Utama',
-                      value: IstoriaLabels.orNotRecorded(record.subjective),
+                      label: l10n.fieldChiefComplaint,
+                      value: IstoriaLabels.orNotRecorded(
+                        l10n,
+                        record.subjective,
+                      ),
                       valueKey: const ValueKey<String>(
                         'istoria-detail-subjective',
                       ),
@@ -110,12 +116,13 @@ class IstoriaDetailPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 _SoapSection(
-                  title: 'O — Objective',
+                  title: l10n.soapSectionObjective,
                   icon: Icons.monitor_heart_outlined,
                   children: [
                     _FieldBlock(
-                      label: 'Tekanan Darah Sistolik',
+                      label: l10n.fieldSystolic,
                       value: IstoriaLabels.systolic(
+                        l10n,
                         record.bloodPressureSystolic,
                       ),
                       valueKey: const ValueKey<String>(
@@ -123,8 +130,9 @@ class IstoriaDetailPage extends StatelessWidget {
                       ),
                     ),
                     _FieldBlock(
-                      label: 'Tekanan Darah Diastolik',
+                      label: l10n.fieldDiastolic,
                       value: IstoriaLabels.diastolic(
+                        l10n,
                         record.bloodPressureDiastolic,
                       ),
                       valueKey: const ValueKey<String>(
@@ -132,22 +140,25 @@ class IstoriaDetailPage extends StatelessWidget {
                       ),
                     ),
                     _FieldBlock(
-                      label: 'Suhu Tubuh',
-                      value: IstoriaLabels.temperature(record.temperature),
+                      label: l10n.fieldTemperature,
+                      value: IstoriaLabels.temperature(
+                        l10n,
+                        record.temperature,
+                      ),
                       valueKey: const ValueKey<String>(
                         'istoria-detail-vital-temperature',
                       ),
                     ),
                     _FieldBlock(
-                      label: 'Berat Badan',
-                      value: IstoriaLabels.weight(record.weight),
+                      label: l10n.fieldWeight,
+                      value: IstoriaLabels.weight(l10n, record.weight),
                       valueKey: const ValueKey<String>(
                         'istoria-detail-vital-weight',
                       ),
                     ),
                     _FieldBlock(
-                      label: 'Denyut Nadi',
-                      value: IstoriaLabels.pulse(record.pulse),
+                      label: l10n.fieldPulse,
+                      value: IstoriaLabels.pulse(l10n, record.pulse),
                       valueKey: const ValueKey<String>(
                         'istoria-detail-vital-pulse',
                       ),
@@ -156,12 +167,13 @@ class IstoriaDetailPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 _SoapSection(
-                  title: 'A — Assessment',
+                  title: l10n.soapSectionAssessment,
                   icon: Icons.fact_check_outlined,
                   children: [
                     _FieldBlock(
-                      label: 'Diagnosis',
+                      label: l10n.fieldDiagnosis,
                       value: IstoriaLabels.orNotRecorded(
+                        l10n,
                         record.assessmentDiagnosis,
                       ),
                       valueKey: const ValueKey<String>(
@@ -172,24 +184,27 @@ class IstoriaDetailPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 _SoapSection(
-                  title: 'P — Plan',
+                  title: l10n.soapSectionPlan,
                   icon: Icons.assignment_outlined,
                   children: [
                     _FieldBlock(
-                      label: 'Rencana Penanganan',
-                      value: IstoriaLabels.orNotRecorded(record.treatmentPlan),
+                      label: l10n.fieldTreatmentPlan,
+                      value: IstoriaLabels.orNotRecorded(
+                        l10n,
+                        record.treatmentPlan,
+                      ),
                       valueKey: const ValueKey<String>('istoria-detail-plan'),
                     ),
                     _FieldBlock(
-                      label: 'Kontrol Berikutnya',
-                      value: IstoriaLabels.date(record.nextCheckupDate),
+                      label: l10n.fieldNextCheckup,
+                      value: IstoriaLabels.date(l10n, record.nextCheckupDate),
                       valueKey: const ValueKey<String>(
                         'istoria-detail-next-checkup',
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Obat / Resep',
+                      l10n.medicationsTitle,
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -197,7 +212,7 @@ class IstoriaDetailPage extends StatelessWidget {
                     const SizedBox(height: 8),
                     if (entry.prescriptions.isEmpty)
                       Text(
-                        IstoriaLabels.notRecorded,
+                        l10n.notRecorded,
                         key: const ValueKey<String>(
                           'istoria-detail-prescriptions-empty',
                         ),
@@ -223,9 +238,7 @@ class IstoriaDetailPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Catatan pemeriksaan bersifat read-only. Metadata pemeriksa '
-                  'dan isi SOAP tidak dapat diubah atau dihapus dari layar '
-                  'ini.',
+                  l10n.istoriaReadOnlyNote,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -380,6 +393,7 @@ class _PrescriptionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     return Container(
       key: ValueKey<String>('istoria-detail-rx-${prescription.id}'),
@@ -399,19 +413,25 @@ class _PrescriptionTile extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Dosis/aturan pakai: ${prescription.dosage}',
+            l10n.prescriptionDosage(prescription.dosage),
             style: theme.textTheme.bodySmall,
           ),
           Text(
-            'Frekuensi: ${IstoriaLabels.frequency(prescription.frequencyPerDay)}',
+            l10n.prescriptionFrequency(
+              IstoriaLabels.frequency(l10n, prescription.frequencyPerDay),
+            ),
             style: theme.textTheme.bodySmall,
           ),
           Text(
-            'Durasi: ${IstoriaLabels.duration(prescription.durationDays)}',
+            l10n.prescriptionDuration(
+              IstoriaLabels.duration(l10n, prescription.durationDays),
+            ),
             style: theme.textTheme.bodySmall,
           ),
           Text(
-            'Waktu pengingat: ${IstoriaLabels.reminderTimes(prescription)}',
+            l10n.prescriptionReminderTimes(
+              IstoriaLabels.reminderTimes(l10n, prescription),
+            ),
             style: theme.textTheme.bodySmall,
           ),
         ],

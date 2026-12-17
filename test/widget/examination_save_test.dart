@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:istoriamed_tl/app/localization/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/app/providers/active_account_scope.dart';
 import 'package:istoriamed_tl/app/theme/app_theme.dart';
@@ -72,6 +73,9 @@ void main() {
       ActiveAccountScope(
         controller: controller,
         child: MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('id'),
           theme: theme ?? AppTheme.light,
           home: PatientExaminationPage(patient: patient),
         ),
@@ -162,7 +166,14 @@ void main() {
         find.byKey(const ValueKey<String>('soap-save-success')),
         findsOneWidget,
       );
-      expect(find.text(SoapFormLabels.saveSuccess), findsOneWidget);
+      expect(
+        find.text(
+          SoapFormLabels(
+            lookupAppLocalizations(const Locale('id')),
+          ).saveSuccess,
+        ),
+        findsOneWidget,
+      );
 
       final stored = await tester.runAsync(() async {
         final doctor = await UserRepository(
@@ -308,6 +319,9 @@ void main() {
     tester.view.physicalSize = const Size(800, 2400);
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('id'),
         theme: AppTheme.light,
         home: Scaffold(
           body: SingleChildScrollView(
@@ -333,7 +347,12 @@ void main() {
       find.byKey(const ValueKey<String>('soap-save-error')),
       findsOneWidget,
     );
-    expect(find.text(SoapFormLabels.saveError), findsOneWidget);
+    expect(
+      find.text(
+        SoapFormLabels(lookupAppLocalizations(const Locale('id'))).saveError,
+      ),
+      findsOneWidget,
+    );
     expect(
       find.byKey(const ValueKey<String>('soap-save-success')),
       findsNothing,

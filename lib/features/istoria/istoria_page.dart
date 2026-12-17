@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../app/localization/l10n.dart';
+
 import '../../app/providers/active_account_scope.dart';
 import '../../core/widgets/state_views.dart';
 import '../../data/models/istoria_entry.dart';
@@ -91,16 +93,15 @@ class _IstoriaPageState extends State<IstoriaPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final controller = ActiveAccountScope.maybeOf(context);
     if (controller == null) {
       return Semantics(
-        label: 'Halaman Istoria',
-        child: const EmptyStateView(
+        label: l10n.istoriaSemantics,
+        child: EmptyStateView(
           icon: Icons.history,
-          title: 'Istoria',
-          message:
-              'Akun aktif belum dimuat. Jalankan aplikasi dari main agar '
-              'riwayat pemeriksaan pribadi dapat ditampilkan.',
+          title: l10n.istoriaTitle,
+          message: l10n.istoriaNotLoadedMessage,
         ),
       );
     }
@@ -108,37 +109,37 @@ class _IstoriaPageState extends State<IstoriaPage> {
     final user = controller.activeUser;
     if (user == null) {
       if (controller.isLoading) {
-        return const LoadingStateView(message: 'Memuat akun aktif...');
+        return LoadingStateView(message: l10n.loadingActiveAccount);
       }
       if (controller.error != null) {
         return ErrorStateView(
-          message: 'Akun aktif gagal dimuat dari database lokal.',
+          message: l10n.activeAccountLoadError,
           onRetry: () {
             controller.load();
           },
         );
       }
       return Semantics(
-        label: 'Halaman Istoria',
-        child: const EmptyStateView(
+        label: l10n.istoriaSemantics,
+        child: EmptyStateView(
           icon: Icons.history,
-          title: 'Istoria',
-          message: 'Belum ada akun aktif yang dapat ditampilkan.',
+          title: l10n.istoriaTitle,
+          message: l10n.noActiveAccount,
         ),
       );
     }
 
     if (_loading) {
       return Semantics(
-        label: 'Halaman Istoria',
-        child: const LoadingStateView(message: 'Memuat riwayat pemeriksaan...'),
+        label: l10n.istoriaSemantics,
+        child: LoadingStateView(message: l10n.istoriaLoading),
       );
     }
     if (_entriesError != null) {
       return Semantics(
-        label: 'Halaman Istoria',
+        label: l10n.istoriaSemantics,
         child: ErrorStateView(
-          message: 'Riwayat pemeriksaan gagal dimuat dari database lokal.',
+          message: l10n.istoriaError,
           onRetry: () => _retry(controller),
         ),
       );
@@ -146,25 +147,23 @@ class _IstoriaPageState extends State<IstoriaPage> {
     final entries = _entries;
     if (entries == null) {
       return Semantics(
-        label: 'Halaman Istoria',
-        child: const LoadingStateView(message: 'Memuat riwayat pemeriksaan...'),
+        label: l10n.istoriaSemantics,
+        child: LoadingStateView(message: l10n.istoriaLoading),
       );
     }
     if (entries.isEmpty) {
       return Semantics(
-        label: 'Halaman Istoria',
-        child: const EmptyStateView(
+        label: l10n.istoriaSemantics,
+        child: EmptyStateView(
           icon: Icons.history,
-          title: 'Belum ada riwayat pemeriksaan',
-          message:
-              'Pemeriksaan yang tercatat untuk akun ini akan muncul di sini '
-              'dari yang terbaru ke yang terlama.',
+          title: l10n.istoriaEmptyTitle,
+          message: l10n.istoriaEmptyMessage,
         ),
       );
     }
 
     return Semantics(
-      label: 'Halaman Istoria',
+      label: l10n.istoriaSemantics,
       child: ListView.separated(
         key: const ValueKey<String>('istoria-timeline'),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
@@ -194,25 +193,26 @@ class _TimelineHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Istoria Pribadi',
+          l10n.istoriaSelfTitle,
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: 4),
         Text(
-          '$count pemeriksaan • terbaru ke terlama',
+          l10n.istoriaCount(count),
           style: theme.textTheme.bodySmall?.copyWith(
             color: colorScheme.onSurfaceVariant,
           ),
         ),
         Text(
-          'Hanya pemeriksaan milik akun aktif yang ditampilkan.',
+          l10n.istoriaActiveOnly,
           style: theme.textTheme.bodySmall?.copyWith(
             color: colorScheme.onSurfaceVariant,
           ),

@@ -1,97 +1,104 @@
+import '../../app/localization/l10n.dart';
+import '../../core/utils/locale_date_formatter.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/prescription.dart';
 
-/// Label tampilan Istoria dalam Bahasa Indonesia (sebelum i18n v0.0.17).
+/// Label tampilan Istoria yang diformat sesuai locale aktif.
 abstract final class IstoriaLabels {
-  static const String notRecorded = 'Tidak dicatat';
+  static String notRecorded(AppLocalizations l10n) => l10n.notRecorded;
 
-  static String role(UserRole role) {
+  static String role(AppLocalizations l10n, UserRole role) {
     return switch (role) {
-      UserRole.patient => 'Pasien',
-      UserRole.doctor => 'Dokter',
-      UserRole.nurse => 'Perawat',
-      UserRole.midwife => 'Bidan',
+      UserRole.patient => l10n.rolePatient,
+      UserRole.doctor => l10n.roleDoctor,
+      UserRole.nurse => l10n.roleNurse,
+      UserRole.midwife => l10n.roleMidwife,
     };
   }
 
-  static String orNotRecorded(String? value) {
+  static String orNotRecorded(AppLocalizations l10n, String? value) {
     final trimmed = value?.trim();
     if (trimmed == null || trimmed.isEmpty) {
-      return notRecorded;
+      return notRecorded(l10n);
     }
     return trimmed;
   }
 
-  static String date(DateTime? value) {
+  static String date(AppLocalizations l10n, DateTime? value) {
     if (value == null) {
-      return notRecorded;
+      return notRecorded(l10n);
     }
-    final day = value.day.toString().padLeft(2, '0');
-    final month = value.month.toString().padLeft(2, '0');
-    final year = value.year.toString().padLeft(4, '0');
-    return '$day/$month/$year';
+    return LocaleDateFormatter.date(value, l10n.localeName);
   }
 
-  static String dateTime(DateTime? value) {
+  static String dateTime(AppLocalizations l10n, DateTime? value) {
     if (value == null) {
-      return notRecorded;
+      return notRecorded(l10n);
     }
     final local = value.toLocal();
-    final hour = local.hour.toString().padLeft(2, '0');
-    final minute = local.minute.toString().padLeft(2, '0');
-    return '${date(local)} $hour:$minute';
+    return '${date(l10n, local)} ${LocaleDateFormatter.time(local)}';
   }
 
-  static String systolic(int? value) {
+  static String systolic(AppLocalizations l10n, int? value) {
     if (value == null) {
-      return notRecorded;
+      return notRecorded(l10n);
     }
-    return '$value mmHg';
+    return '$value ${l10n.unitBloodPressure}';
   }
 
-  static String diastolic(int? value) {
+  static String diastolic(AppLocalizations l10n, int? value) {
     if (value == null) {
-      return notRecorded;
+      return notRecorded(l10n);
     }
-    return '$value mmHg';
+    return '$value ${l10n.unitBloodPressure}';
   }
 
-  static String temperature(double? value) {
+  static String temperature(AppLocalizations l10n, double? value) {
     if (value == null) {
-      return notRecorded;
+      return notRecorded(l10n);
     }
-    return '${_formatNumber(value)} °C';
+    return '${_formatNumber(value)} ${l10n.unitTemperature}';
   }
 
-  static String weight(double? value) {
+  static String weight(AppLocalizations l10n, double? value) {
     if (value == null) {
-      return notRecorded;
+      return notRecorded(l10n);
     }
-    return '${_formatNumber(value)} kg';
+    return '${_formatNumber(value)} ${l10n.unitWeight}';
   }
 
-  static String pulse(int? value) {
+  static String pulse(AppLocalizations l10n, int? value) {
     if (value == null) {
-      return notRecorded;
+      return notRecorded(l10n);
     }
-    return '$value bpm';
+    return '$value ${l10n.unitPulse}';
   }
 
-  static String frequency(int perDay) => '$perDay kali per hari';
+  static String frequency(AppLocalizations l10n, int perDay) {
+    return l10n.frequencyPerDay(perDay);
+  }
 
-  static String duration(int days) => '$days hari';
+  static String duration(AppLocalizations l10n, int days) {
+    return l10n.durationDays(days);
+  }
 
-  static String reminderTimes(Prescription prescription) {
+  static String reminderTimes(
+    AppLocalizations l10n,
+    Prescription prescription,
+  ) {
     final times = prescription.reminderTimes;
     if (times == null || times.isEmpty) {
-      return notRecorded;
+      return notRecorded(l10n);
     }
     return times.join(', ');
   }
 
-  static String medicationNames(List<Prescription> prescriptions) {
+  static String medicationNames(
+    AppLocalizations l10n,
+    List<Prescription> prescriptions,
+  ) {
     if (prescriptions.isEmpty) {
-      return notRecorded;
+      return notRecorded(l10n);
     }
     return prescriptions.map((item) => item.medicineName).join(', ');
   }

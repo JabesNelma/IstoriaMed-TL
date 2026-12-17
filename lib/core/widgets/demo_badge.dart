@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:istoriamed_tl/app/localization/l10n.dart';
 import 'package:istoriamed_tl/core/constants/app_constants.dart';
 
 /// Label visual yang menandai bahwa aplikasi/data berstatus DEMO.
@@ -11,7 +12,7 @@ class DemoBadge extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Semantics(
-      label: 'Indikator mode demo',
+      label: context.l10n.demoIndicatorSemantics,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(

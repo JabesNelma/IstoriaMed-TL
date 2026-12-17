@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:istoriamed_tl/app/localization/l10n.dart';
 import 'package:istoriamed_tl/core/constants/app_constants.dart';
 import 'package:istoriamed_tl/core/widgets/demo_badge.dart';
 
@@ -75,7 +76,7 @@ class _ShellPlaceholder extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Fondasi aplikasi rekam medis lokal offline-first.',
+                      context.l10n.shellPlaceholderMessage,
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,

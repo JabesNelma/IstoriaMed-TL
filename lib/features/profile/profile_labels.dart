@@ -1,74 +1,72 @@
+import '../../app/localization/l10n.dart';
+import '../../core/utils/locale_date_formatter.dart';
 import '../../data/models/enums.dart';
 
-/// Label tampilan profil dalam Bahasa Indonesia (sebelum i18n v0.0.17).
+/// Label tampilan profil yang diformat sesuai locale aktif.
 abstract final class ProfileLabels {
-  static const String notRecorded = 'Tidak dicatat';
+  static String notRecorded(AppLocalizations l10n) => l10n.notRecorded;
 
-  static String role(UserRole role) {
+  static String role(AppLocalizations l10n, UserRole role) {
     return switch (role) {
-      UserRole.patient => 'Pasien',
-      UserRole.doctor => 'Dokter',
-      UserRole.nurse => 'Perawat',
-      UserRole.midwife => 'Bidan',
+      UserRole.patient => l10n.rolePatient,
+      UserRole.doctor => l10n.roleDoctor,
+      UserRole.nurse => l10n.roleNurse,
+      UserRole.midwife => l10n.roleMidwife,
     };
   }
 
-  static String roleSummary(UserRole role) {
+  static String roleSummary(AppLocalizations l10n, UserRole role) {
     return switch (role) {
-      UserRole.patient =>
-        'Fitur pasien: profil, istoria pribadi, dan notifikasi.',
-      UserRole.doctor =>
-        'Tenaga medis: fitur pasien + pemeriksaan, SOAP, dan resep.',
-      UserRole.nurse => 'Tenaga medis: fitur pasien + pemeriksaan dengan S/O.',
-      UserRole.midwife =>
-        'Tenaga medis: fitur pasien + pemeriksaan dengan S/O.',
+      UserRole.patient => l10n.profileRoleSummaryPatient,
+      UserRole.doctor => l10n.profileRoleSummaryDoctor,
+      UserRole.nurse => l10n.profileRoleSummaryNurse,
+      UserRole.midwife => l10n.profileRoleSummaryMidwife,
     };
   }
 
-  static String gender(Gender? gender) {
+  static String gender(AppLocalizations l10n, Gender? gender) {
     return switch (gender) {
-      null => notRecorded,
-      Gender.male => 'Laki-laki',
-      Gender.female => 'Perempuan',
-      Gender.other => 'Lainnya',
-      Gender.unknown => 'Tidak diketahui',
+      null => notRecorded(l10n),
+      Gender.male => l10n.genderMale,
+      Gender.female => l10n.genderFemale,
+      Gender.other => l10n.genderOther,
+      Gender.unknown => l10n.genderUnknown,
     };
   }
 
-  static String date(DateTime? value) {
+  static String date(AppLocalizations l10n, DateTime? value) {
     if (value == null) {
-      return notRecorded;
+      return notRecorded(l10n);
     }
-    final day = value.day.toString().padLeft(2, '0');
-    final month = value.month.toString().padLeft(2, '0');
-    final year = value.year.toString().padLeft(4, '0');
-    return '$day/$month/$year';
+    return LocaleDateFormatter.date(value, l10n.localeName);
   }
 
-  static String dateTime(DateTime? value) {
+  static String dateTime(AppLocalizations l10n, DateTime? value) {
     if (value == null) {
-      return notRecorded;
+      return notRecorded(l10n);
     }
     final local = value.toLocal();
-    final hour = local.hour.toString().padLeft(2, '0');
-    final minute = local.minute.toString().padLeft(2, '0');
-    return '${date(local)} $hour:$minute';
+    return '${date(l10n, local)} ${LocaleDateFormatter.time(local)}';
   }
 
-  static String birthDate(DateTime? birthDate, int? birthYear) {
+  static String birthDate(
+    AppLocalizations l10n,
+    DateTime? birthDate,
+    int? birthYear,
+  ) {
     if (birthDate != null) {
-      return date(birthDate);
+      return date(l10n, birthDate);
     }
     if (birthYear != null) {
       return birthYear.toString();
     }
-    return notRecorded;
+    return notRecorded(l10n);
   }
 
-  static String orNotRecorded(String? value) {
+  static String orNotRecorded(AppLocalizations l10n, String? value) {
     final trimmed = value?.trim();
     if (trimmed == null || trimmed.isEmpty) {
-      return notRecorded;
+      return notRecorded(l10n);
     }
     return trimmed;
   }

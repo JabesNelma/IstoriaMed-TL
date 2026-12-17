@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/localization/l10n.dart';
+
 import '../../../data/models/home_summary.dart';
 import '../../../data/models/user.dart';
 import '../home_labels.dart';
@@ -18,12 +20,13 @@ class EmergencyIdentityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final bloodType = HomeLabels.bloodType(user.bloodType?.dbValue);
+    final l10n = context.l10n;
+    final bloodType = HomeLabels.bloodType(l10n, user.bloodType?.dbValue);
     final allergyStatus = AllergyStatus.fromRaw(user.allergies);
     final rawAllergies = user.allergies?.trim();
     final allergyValue =
         allergyStatus == AllergyStatus.unknown || rawAllergies == null
-        ? HomeLabels.unknown
+        ? HomeLabels.unknown(l10n)
         : rawAllergies;
 
     return Card(
@@ -44,7 +47,7 @@ class EmergencyIdentityCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Kartu Identitas Darurat',
+                    l10n.emergencyCardTitle,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -67,7 +70,7 @@ class EmergencyIdentityCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Golongan Darah',
+                        l10n.bloodTypeLabel,
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -104,6 +107,7 @@ class _AllergyPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     final (
       IconData icon,
@@ -114,22 +118,22 @@ class _AllergyPanel extends StatelessWidget {
     ) = switch (status) {
       AllergyStatus.unknown => (
         Icons.help_outline,
-        'Alergi',
-        'Belum ada catatan alergi untuk akun ini.',
+        l10n.allergyLabel,
+        l10n.allergyUnknownCaption,
         colorScheme.surfaceContainerHighest,
         colorScheme.onSurfaceVariant,
       ),
       AllergyStatus.none => (
         Icons.check_circle_outline,
-        'Alergi',
-        'Tidak ada alergi yang tercatat.',
+        l10n.allergyLabel,
+        l10n.allergyNoneCaption,
         colorScheme.surfaceContainerHighest,
         colorScheme.onSurfaceVariant,
       ),
       AllergyStatus.recorded => (
         Icons.warning_amber_rounded,
-        'Peringatan Alergi',
-        'Verifikasi alergi sebelum memberikan obat.',
+        l10n.allergyWarningTitle,
+        l10n.allergyRecordedCaption,
         colorScheme.errorContainer,
         colorScheme.onErrorContainer,
       ),
@@ -146,7 +150,7 @@ class _AllergyPanel extends StatelessWidget {
       ),
       padding: const EdgeInsets.all(12),
       child: Semantics(
-        label: '$heading: $value. $caption',
+        label: l10n.allergyPanelSemantics(heading, value, caption),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

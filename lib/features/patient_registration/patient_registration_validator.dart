@@ -1,3 +1,4 @@
+import '../../app/localization/l10n.dart';
 import '../../core/utils/date_codec.dart';
 
 /// Hasil validasi teks tanggal/tahun lahir sebelum disimpan.
@@ -29,9 +30,9 @@ abstract final class PatientRegistrationValidator {
   static const int maxBirthYear = 2200;
 
   /// Nama wajib diisi; mengembalikan pesan error atau `null` bila valid.
-  static String? validateFullName(String value) {
+  static String? validateFullName(AppLocalizations l10n, String value) {
     if (value.trim().isEmpty) {
-      return 'Nama lengkap wajib diisi';
+      return l10n.validationNameRequired;
     }
     return null;
   }
@@ -41,6 +42,7 @@ abstract final class PatientRegistrationValidator {
   /// Minimal salah satu harus diisi. Tanggal lahir di masa depan ditolak dan
   /// tahun lahir harus konsisten dengan tanggal lahir bila keduanya diisi.
   static BirthInputValidation validateBirthInput({
+    required AppLocalizations l10n,
     required String birthDateText,
     required String birthYearText,
     required DateTime today,
@@ -55,7 +57,7 @@ abstract final class PatientRegistrationValidator {
     String? groupError;
 
     if (dateText.isEmpty && yearText.isEmpty) {
-      groupError = 'Isi tanggal lahir atau tahun lahir';
+      groupError = l10n.validationBirthGroup;
       return BirthInputValidation(groupError: groupError);
     }
 
@@ -63,27 +65,27 @@ abstract final class PatientRegistrationValidator {
       try {
         final parsed = DateCodec.parseDateOnly(dateText);
         if (parsed == null) {
-          dateError = 'Tanggal lahir tidak valid';
+          dateError = l10n.validationBirthInvalid;
         } else if (parsed.isAfter(todayDate)) {
-          dateError = 'Tanggal lahir tidak boleh di masa depan';
+          dateError = l10n.validationBirthFuture;
         } else {
           birthDate = parsed;
         }
       } on FormatException {
-        dateError = 'Format tanggal harus YYYY-MM-DD';
+        dateError = l10n.validationDateFormat;
       }
     }
 
     int? birthYear;
     if (yearText.isNotEmpty) {
       if (!RegExp(r'^\d{4}$').hasMatch(yearText)) {
-        yearError = 'Tahun lahir harus 4 digit (1900–2200)';
+        yearError = l10n.validationYearFormat;
       } else {
         final parsedYear = int.parse(yearText);
         if (parsedYear < minBirthYear || parsedYear > maxBirthYear) {
-          yearError = 'Tahun lahir harus di antara 1900 dan 2200';
+          yearError = l10n.validationYearRange;
         } else if (parsedYear > todayDate.year) {
-          yearError = 'Tahun lahir tidak boleh di masa depan';
+          yearError = l10n.validationYearFuture;
         } else {
           birthYear = parsedYear;
         }
@@ -91,7 +93,7 @@ abstract final class PatientRegistrationValidator {
     }
 
     if (birthDate != null && birthYear != null && birthDate.year != birthYear) {
-      yearError = 'Tahun lahir tidak sesuai dengan tanggal lahir';
+      yearError = l10n.validationYearMismatch;
     }
 
     return BirthInputValidation(

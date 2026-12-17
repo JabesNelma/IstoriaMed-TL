@@ -152,7 +152,7 @@ memverifikasi tanpa menandai pekerjaan besar selesai sekaligus.
     transaksi; metadata audit cocok dengan akun aktif; repository
     menolak perubahan metadata dan delete.
 
--   [ ] **v0.0.17** - Internasionalisasi Tetum, Português, Indonesia.
+-   [x] **v0.0.17** - Internasionalisasi Tetum, Português, Indonesia.
     Tambahkan ARB, locale default `tet`, pemilih bahasa, dan perubahan
     locale instan. **E2E/QA:** semua tiga locale dapat dipilih tanpa
     restart; locale tersimpan setelah restart; tidak ada key UI penting

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../app/localization/l10n.dart';
+
 /// Tata letak bersama untuk state view agar tetap terpusat dan bebas
 /// overflow pada layar kecil maupun orientasi landscape.
 class _StateLayout extends StatelessWidget {
@@ -43,7 +45,7 @@ class LoadingStateView extends StatelessWidget {
     return _StateLayout(
       children: [
         Semantics(
-          label: message ?? 'Memuat data',
+          label: message ?? context.l10n.loadingData,
           child: const SizedBox(
             width: 40,
             height: 40,
@@ -68,21 +70,23 @@ class ErrorStateView extends StatelessWidget {
   const ErrorStateView({
     super.key,
     required this.message,
-    this.title = 'Terjadi kesalahan',
+    this.title,
     this.onRetry,
-    this.retryLabel = 'Coba lagi',
+    this.retryLabel,
   });
 
   final String message;
-  final String title;
+  final String? title;
   final VoidCallback? onRetry;
-  final String retryLabel;
+  final String? retryLabel;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final onRetry = this.onRetry;
+    final title = this.title ?? context.l10n.errorTitle;
+    final retryLabel = this.retryLabel ?? context.l10n.retry;
 
     return _StateLayout(
       children: [

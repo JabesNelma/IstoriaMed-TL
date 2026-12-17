@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/localization/l10n.dart';
+
 import '../../../core/widgets/demo_badge.dart';
 import '../../../data/models/user.dart';
 
@@ -57,14 +59,15 @@ class _FingerprintSimulationDialogState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     return AlertDialog(
-      title: const Row(
+      title: Row(
         children: [
-          Icon(Icons.fingerprint),
-          SizedBox(width: 8),
-          Expanded(child: Text('Sidik Jari')),
-          DemoBadge(),
+          const Icon(Icons.fingerprint),
+          const SizedBox(width: 8),
+          Expanded(child: Text(l10n.fingerprintDialogTitle)),
+          const DemoBadge(),
         ],
       ),
       content: SingleChildScrollView(
@@ -79,8 +82,7 @@ class _FingerprintSimulationDialogState
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
-                'SIMULASI — tidak ada sidik jari asli yang dipindai atau '
-                'disimpan. Hasil hanya pencocokan terhadap pasien demo.',
+                l10n.fingerprintSimulationNote,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: colorScheme.onTertiaryContainer,
@@ -98,16 +100,16 @@ class _FingerprintSimulationDialogState
             ),
             const SizedBox(height: 12),
             if (_isScanning)
-              const Center(
+              Center(
                 child: Column(
                   children: [
-                    SizedBox(
+                    const SizedBox(
                       width: 24,
                       height: 24,
                       child: CircularProgressIndicator(strokeWidth: 3),
                     ),
-                    SizedBox(height: 8),
-                    Text('Menjalankan simulasi...'),
+                    const SizedBox(height: 8),
+                    Text(l10n.runningSimulation),
                   ],
                 ),
               )
@@ -117,7 +119,7 @@ class _FingerprintSimulationDialogState
               FilledButton.icon(
                 onPressed: _runSimulation,
                 icon: const Icon(Icons.play_arrow),
-                label: const Text('Jalankan Simulasi'),
+                label: Text(l10n.runSimulation),
               ),
           ],
         ),
@@ -125,7 +127,7 @@ class _FingerprintSimulationDialogState
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Tutup'),
+          child: Text(l10n.close),
         ),
       ],
     );
@@ -134,11 +136,12 @@ class _FingerprintSimulationDialogState
   List<Widget> _resultContent(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     if (_error != null) {
       return [
         Text(
-          'Simulasi gagal dijalankan. Silakan coba lagi.',
+          l10n.simulationFailed,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(color: colorScheme.error),
         ),
@@ -146,7 +149,7 @@ class _FingerprintSimulationDialogState
         OutlinedButton.icon(
           onPressed: _runSimulation,
           icon: const Icon(Icons.refresh),
-          label: const Text('Ulangi Simulasi'),
+          label: Text(l10n.repeatSimulation),
         ),
       ];
     }
@@ -155,7 +158,7 @@ class _FingerprintSimulationDialogState
     if (match == null) {
       return [
         Text(
-          'Tidak ada pasien demo yang cocok dengan simulasi ini.',
+          l10n.noDemoPatientMatch,
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium,
         ),
@@ -163,7 +166,7 @@ class _FingerprintSimulationDialogState
         OutlinedButton.icon(
           onPressed: _runSimulation,
           icon: const Icon(Icons.refresh),
-          label: const Text('Ulangi Simulasi'),
+          label: Text(l10n.repeatSimulation),
         ),
       ];
     }
@@ -178,7 +181,7 @@ class _FingerprintSimulationDialogState
         child: Column(
           children: [
             Text(
-              'Cocok dengan pasien demo:',
+              l10n.matchedDemoPatient,
               style: theme.textTheme.labelMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -193,7 +196,7 @@ class _FingerprintSimulationDialogState
             ),
             const SizedBox(height: 4),
             Text(
-              'Status: SIMULASI (dummy, bukan identitas resmi)',
+              l10n.simulationStatusDummy,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
@@ -206,7 +209,7 @@ class _FingerprintSimulationDialogState
       OutlinedButton.icon(
         onPressed: _runSimulation,
         icon: const Icon(Icons.refresh),
-        label: const Text('Ulangi Simulasi'),
+        label: Text(l10n.repeatSimulation),
       ),
     ];
   }

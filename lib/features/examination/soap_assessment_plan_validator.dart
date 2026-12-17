@@ -1,3 +1,4 @@
+import '../../app/localization/l10n.dart';
 import '../../core/policy/role_policy.dart';
 import '../../core/utils/date_codec.dart';
 import '../../data/models/enums.dart';
@@ -151,12 +152,8 @@ abstract final class SoapAssessmentPlanValidator {
 
   static final RegExp _timePattern = RegExp(r'^([01]\d|2[0-3]):([0-5]\d)$');
 
-  static const String _invalidNumberMessage = 'Masukkan angka yang valid';
-  static const String _negativeMessage = 'Nilai tidak boleh negatif';
-  static const String _notPositiveMessage = 'Nilai harus lebih dari 0';
-  static const String _wholeNumberMessage = 'Harus berupa bilangan bulat';
-
   static SoapAssessmentPlanValidationResult validate({
+    required AppLocalizations l10n,
     required UserRole role,
     required String quickDiagnosis,
     required String freeDiagnosisText,
@@ -168,7 +165,7 @@ abstract final class SoapAssessmentPlanValidator {
     var diagnosis = _normalize(quickDiagnosis);
     String? quickDiagnosisError;
     if (diagnosis != null && !quickDiagnoses.contains(diagnosis)) {
-      quickDiagnosisError = 'Pilihan diagnosis cepat tidak dikenal';
+      quickDiagnosisError = l10n.validationQuickDiagnosisUnknown;
       diagnosis = null;
     }
 
@@ -182,21 +179,19 @@ abstract final class SoapAssessmentPlanValidator {
       try {
         final parsed = DateCodec.parseDateOnly(rawCheckupDate);
         if (parsed == null) {
-          nextCheckupDateError = 'Tanggal kontrol tidak valid';
+          nextCheckupDateError = l10n.validationDateControlInvalid;
         } else if (_isBeforeDay(parsed, examinationDate)) {
-          nextCheckupDateError =
-              'Tanggal kontrol tidak boleh lebih awal dari tanggal pemeriksaan';
+          nextCheckupDateError = l10n.validationDateControlPast;
         } else {
           nextCheckupDate = parsed;
         }
       } on FormatException {
-        nextCheckupDateError =
-            'Format tanggal harus YYYY-MM-DD (cth: 2026-12-31)';
+        nextCheckupDateError = l10n.validationDateFormatCheckup;
       }
     }
 
     final allPrescriptionValidations = <SoapPrescriptionValidation>[
-      for (final input in prescriptions) _validatePrescription(input),
+      for (final input in prescriptions) _validatePrescription(l10n, input),
     ];
 
     final canEditAssessment = RolePolicy.can(
@@ -264,6 +259,7 @@ abstract final class SoapAssessmentPlanValidator {
   }
 
   static SoapPrescriptionValidation _validatePrescription(
+    AppLocalizations l10n,
     SoapPrescriptionInput input,
   ) {
     if (input.isBlank) {
@@ -276,19 +272,19 @@ abstract final class SoapAssessmentPlanValidator {
     final medicineName = input.medicineName.trim();
     final dosage = input.dosage.trim();
     final medicineNameError = medicineName.isEmpty
-        ? 'Nama obat wajib diisi'
+        ? l10n.validationMedicineRequired
         : null;
-    final dosageError = dosage.isEmpty
-        ? 'Dosis/aturan pakai wajib diisi'
-        : null;
+    final dosageError = dosage.isEmpty ? l10n.validationDosageRequired : null;
 
     final frequency = _parsePositiveInt(
+      l10n,
       input.frequencyText,
-      emptyMessage: 'Frekuensi per hari wajib diisi',
+      emptyMessage: l10n.validationFrequencyRequired,
     );
     final duration = _parsePositiveInt(
+      l10n,
       input.durationText,
-      emptyMessage: 'Durasi hari wajib diisi',
+      emptyMessage: l10n.validationDurationRequired,
     );
 
     final reminderTimes = <String>[];
@@ -301,8 +297,7 @@ abstract final class SoapAssessmentPlanValidator {
           continue;
         }
         if (!_timePattern.hasMatch(time)) {
-          reminderTimesError =
-              'Waktu pengingat harus berformat HH:mm (cth: 08:00, 20:00)';
+          reminderTimesError = l10n.validationReminderFormat;
           break;
         }
         if (!reminderTimes.contains(time)) {
@@ -336,6 +331,7 @@ abstract final class SoapAssessmentPlanValidator {
   }
 
   static _ParsedInt _parsePositiveInt(
+    AppLocalizations l10n,
     String raw, {
     required String emptyMessage,
   }) {
@@ -345,16 +341,16 @@ abstract final class SoapAssessmentPlanValidator {
     }
     final value = num.tryParse(trimmed);
     if (value == null || value.isNaN || value.isInfinite) {
-      return const _ParsedInt(error: _invalidNumberMessage);
+      return _ParsedInt(error: l10n.validationNumberInvalid);
     }
     if (value < 0) {
-      return const _ParsedInt(error: _negativeMessage);
+      return _ParsedInt(error: l10n.validationNumberNegative);
     }
     if (value == 0) {
-      return const _ParsedInt(error: _notPositiveMessage);
+      return _ParsedInt(error: l10n.validationNumberPositive);
     }
     if (value != value.roundToDouble()) {
-      return const _ParsedInt(error: _wholeNumberMessage);
+      return _ParsedInt(error: l10n.validationNumberWhole);
     }
     return _ParsedInt(value: value.toInt());
   }

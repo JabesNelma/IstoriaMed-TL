@@ -1,141 +1,134 @@
+import '../../app/localization/l10n.dart';
 import 'soap_validator.dart';
 
-/// Label tampilan form SOAP dalam Bahasa Indonesia (sebelum i18n v0.0.17).
-abstract final class SoapFormLabels {
-  static const String sectionTitle = 'Form SOAP';
-  static const String stageTitle =
-      'Tahap 2: Subjective, Objective, Assessment & Plan';
-  static const String stageNote =
-      'Isi keluhan utama dan tanda vital. Diagnosis, resep, dan tanggal '
-      'kontrol hanya dapat diisi oleh dokter. Periksa kembali sebelum '
-      'menyimpan pemeriksaan.';
-  static const String subjectiveSection = 'S — Subjective';
-  static const String objectiveSection = 'O — Objective';
-  static const String assessmentSection = 'A — Assessment';
-  static const String planSection = 'P — Plan';
-  static const String assessmentQuickTitle = 'Diagnosis cepat';
-  static const String assessmentQuickHint =
-      'Pilih salah satu bila sesuai (opsional).';
-  static const String freeDiagnosisLabel = 'Diagnosis bebas (opsional)';
-  static const String freeDiagnosisHint = 'cth: Gastroenteritis akut';
-  static const String planNoteLabel = 'Catatan rencana (opsional)';
-  static const String planNoteHint = 'cth: Istirahat, kontrol 3 hari';
-  static const String prescriptionsTitle = 'Resep';
-  static const String prescriptionsEmptyNote =
-      'Belum ada resep. Isi satu item resep atau biarkan kosong.';
-  static const String prescriptionItemTitle = 'Resep';
-  static const String medicineNameLabel = 'Nama obat *';
-  static const String dosageLabel = 'Dosis/aturan pakai *';
-  static const String frequencyLabel = 'Frekuensi per hari *';
-  static const String durationLabel = 'Durasi (hari) *';
-  static const String reminderTimesLabel =
-      'Waktu pengingat (HH:mm, pisahkan koma, opsional)';
-  static const String reminderTimesHint = 'cth: 08:00, 20:00';
-  static const String addPrescription = 'Tambah resep';
-  static const String removePrescription = 'Hapus resep';
-  static const String nextCheckupLabel = 'Tanggal kontrol (opsional)';
-  static const String nextCheckupHint = 'YYYY-MM-DD';
-  static const String pickNextCheckup = 'Pilih tanggal kontrol';
-  static const String invalidNextCheckupFormat =
-      'Format tanggal harus YYYY-MM-DD (cth: 2026-12-31)';
-  static const String appointmentSection = 'Tanggal kontrol';
-  static const String roleRestrictedTitle = 'Akses A/P terbatas';
-  static const String roleRestrictedMessage =
-      'Bagian Assessment (A), Plan (P), resep, dan tanggal kontrol hanya '
-      'dapat diisi oleh dokter. Perawat dan bidan mengisi S/O saja.';
-  static const String summaryDiagnosis = 'Diagnosis';
-  static const String summaryPlanNote = 'Catatan rencana';
-  static const String summaryPrescriptions = 'Resep';
-  static const String summaryPrescriptionEmpty = 'Tidak diisi';
-  static const String summaryNextCheckup = 'Tanggal kontrol';
-  static const String complaintLabel = 'Keluhan utama *';
-  static const String complaintHint = 'cth: Keluhan utama pasien';
-  static const String complaintDetailLabel = 'Deskripsi tambahan (opsional)';
-  static const String systolicLabel = 'Tekanan darah sistolik (mmHg)';
-  static const String diastolicLabel = 'Tekanan darah diastolik (mmHg)';
-  static const String temperatureLabel = 'Suhu tubuh (°C)';
-  static const String weightLabel = 'Berat badan (kg)';
-  static const String pulseLabel = 'Denyut nadi (bpm)';
-  static const String optionalHint = 'Opsional — boleh dikosongkan';
-  static const String submitButton = 'Validasi Form SOAP';
-  static const String validatedTitle = 'Input SOAP valid';
-  static const String validatedStageNote =
-      'Nilai sudah tervalidasi dan siap disimpan ke rekam medis.';
-  static const String saveButton = 'Simpan Pemeriksaan';
-  static const String savingButton = 'Menyimpan...';
-  static const String saveSuccess =
-      'Pemeriksaan berhasil disimpan ke rekam medis.';
-  static const String saveImmutableNote =
-      'Catatan pemeriksaan dan metadata pemeriksa tidak dapat diedit atau '
-      'dihapus.';
-  static const String saveError =
-      'Pemeriksaan gagal disimpan. Tidak ada data yang tersimpan; silakan '
-      'coba lagi.';
-  static const String notAvailableForRole =
-      'Tidak tersedia untuk role ini (read-only)';
-  static const String notFilled = 'Tidak diisi';
-  static const String extremeDialogTitle = 'Konfirmasi nilai ekstrem';
-  static const String extremeDialogMessage =
-      'Beberapa nilai berada di luar rentang input yang wajar. Periksa kembali '
-      'sebelum melanjutkan. Nilai tidak akan dikoreksi otomatis.';
-  static const String extremeCancel = 'Periksa Kembali';
-  static const String extremeConfirm = 'Tetap Lanjutkan';
+/// Label tampilan form SOAP sesuai locale aktif.
+class SoapFormLabels {
+  const SoapFormLabels(this.l10n);
 
-  static String fieldName(SoapVitalField field) {
+  final AppLocalizations l10n;
+
+  String get sectionTitle => l10n.soapSectionTitle;
+  String get stageTitle => l10n.soapStageTitle;
+  String get stageNote => l10n.soapStageNote;
+  String get subjectiveSection => l10n.soapSectionSubjective;
+  String get objectiveSection => l10n.soapSectionObjective;
+  String get assessmentSection => l10n.soapSectionAssessment;
+  String get planSection => l10n.soapSectionPlan;
+  String get assessmentQuickTitle => l10n.soapAssessmentQuickTitle;
+  String get assessmentQuickHint => l10n.soapAssessmentQuickHint;
+  String get freeDiagnosisLabel => l10n.soapFreeDiagnosisLabel;
+  String get freeDiagnosisHint => l10n.soapFreeDiagnosisHint;
+  String get planNoteLabel => l10n.soapPlanNoteLabel;
+  String get planNoteHint => l10n.soapPlanNoteHint;
+  String get prescriptionsTitle => l10n.soapPrescriptionsTitle;
+  String get prescriptionsEmptyNote => l10n.soapPrescriptionsEmptyNote;
+  String get prescriptionItemTitle => l10n.soapPrescriptionItemTitle;
+  String get medicineNameLabel => l10n.soapMedicineNameLabel;
+  String get dosageLabel => l10n.soapDosageLabel;
+  String get frequencyLabel => l10n.soapFrequencyLabel;
+  String get durationLabel => l10n.soapDurationLabel;
+  String get reminderTimesLabel => l10n.soapReminderTimesLabel;
+  String get reminderTimesHint => l10n.soapReminderTimesHint;
+  String get addPrescription => l10n.soapAddPrescription;
+  String get removePrescription => l10n.soapRemovePrescription;
+  String get nextCheckupLabel => l10n.soapNextCheckupLabel;
+  String get nextCheckupHint => l10n.soapNextCheckupHint;
+  String get pickNextCheckup => l10n.soapPickNextCheckup;
+  String get invalidNextCheckupFormat => l10n.validationDateFormatCheckup;
+  String get appointmentSection => l10n.soapAppointmentSection;
+  String get roleRestrictedTitle => l10n.soapRoleRestrictedTitle;
+  String get roleRestrictedMessage => l10n.soapRoleRestrictedMessage;
+  String get summaryDiagnosis => l10n.soapSummaryDiagnosis;
+  String get summaryPlanNote => l10n.soapSummaryPlanNote;
+  String get summaryPrescriptions => l10n.soapSummaryPrescriptions;
+  String get summaryPrescriptionEmpty => l10n.soapSummaryPrescriptionEmpty;
+  String get summaryNextCheckup => l10n.soapSummaryNextCheckup;
+  String get complaintLabel => l10n.soapComplaintLabel;
+  String get complaintHint => l10n.soapComplaintHint;
+  String get complaintDetailLabel => l10n.soapComplaintDetailLabel;
+  String get systolicLabel => l10n.soapSystolicLabel;
+  String get diastolicLabel => l10n.soapDiastolicLabel;
+  String get temperatureLabel => l10n.soapTemperatureLabel;
+  String get weightLabel => l10n.soapWeightLabel;
+  String get pulseLabel => l10n.soapPulseLabel;
+  String get optionalHint => l10n.soapOptionalHint;
+  String get vitalsNote => l10n.soapVitalsNote;
+  String get submitButton => l10n.soapSubmitButton;
+  String get validatedTitle => l10n.soapValidatedTitle;
+  String get validatedStageNote => l10n.soapValidatedStageNote;
+  String get saveButton => l10n.soapSaveButton;
+  String get savingButton => l10n.soapSavingButton;
+  String get saveSuccess => l10n.soapSaveSuccess;
+  String get saveImmutableNote => l10n.soapSaveImmutableNote;
+  String get saveError => l10n.soapSaveError;
+  String get notAvailableForRole => l10n.notFilled;
+  String get notFilled => l10n.notFilled;
+  String get extremeDialogTitle => l10n.soapExtremeDialogTitle;
+  String get extremeDialogMessage => l10n.soapExtremeDialogMessage;
+  String get extremeCancel => l10n.soapExtremeCancel;
+  String get extremeConfirm => l10n.soapExtremeConfirm;
+
+  String fieldName(SoapVitalField field) {
     return switch (field) {
-      SoapVitalField.systolic => 'Tekanan darah sistolik',
-      SoapVitalField.diastolic => 'Tekanan darah diastolik',
-      SoapVitalField.temperature => 'Suhu tubuh',
-      SoapVitalField.weight => 'Berat badan',
-      SoapVitalField.pulse => 'Denyut nadi',
+      SoapVitalField.systolic => l10n.soapFieldSystolic,
+      SoapVitalField.diastolic => l10n.soapFieldDiastolic,
+      SoapVitalField.temperature => l10n.soapFieldTemperature,
+      SoapVitalField.weight => l10n.soapFieldWeight,
+      SoapVitalField.pulse => l10n.soapFieldPulse,
     };
   }
 
-  static String unit(SoapVitalField field) {
+  String unit(SoapVitalField field) {
     return switch (field) {
-      SoapVitalField.systolic => 'mmHg',
-      SoapVitalField.diastolic => 'mmHg',
-      SoapVitalField.temperature => '°C',
-      SoapVitalField.weight => 'kg',
-      SoapVitalField.pulse => 'bpm',
+      SoapVitalField.systolic => l10n.unitBloodPressure,
+      SoapVitalField.diastolic => l10n.unitBloodPressure,
+      SoapVitalField.temperature => l10n.unitTemperature,
+      SoapVitalField.weight => l10n.unitWeight,
+      SoapVitalField.pulse => l10n.unitPulse,
     };
   }
 
-  static String extremeWarning(SoapExtremeWarning warning) {
-    final name = fieldName(warning.field);
-    final unitLabel = unit(warning.field);
-    return '$name (${formatNumber(warning.value)} $unitLabel) di luar '
-        'rentang wajar ${formatNumber(warning.minAllowed)}–'
-        '${formatNumber(warning.maxAllowed)} $unitLabel.';
+  String extremeWarning(SoapExtremeWarning warning) {
+    return l10n.soapExtremeWarning(
+      fieldName(warning.field),
+      formatNumber(warning.value),
+      unit(warning.field),
+      formatNumber(warning.minAllowed),
+      formatNumber(warning.maxAllowed),
+    );
   }
 
-  static String systolic(int? value) {
-    return value == null ? notFilled : '$value mmHg';
+  String systolic(int? value) {
+    return value == null ? notFilled : '$value ${l10n.unitBloodPressure}';
   }
 
-  static String diastolic(int? value) {
-    return value == null ? notFilled : '$value mmHg';
+  String diastolic(int? value) {
+    return value == null ? notFilled : '$value ${l10n.unitBloodPressure}';
   }
 
-  static String temperature(double? value) {
-    return value == null ? notFilled : '${formatNumber(value)} °C';
+  String temperature(double? value) {
+    return value == null
+        ? notFilled
+        : '${formatNumber(value)} ${l10n.unitTemperature}';
   }
 
-  static String weight(double? value) {
-    return value == null ? notFilled : '${formatNumber(value)} kg';
+  String weight(double? value) {
+    return value == null
+        ? notFilled
+        : '${formatNumber(value)} ${l10n.unitWeight}';
   }
 
-  static String pulse(int? value) {
-    return value == null ? notFilled : '$value bpm';
+  String pulse(int? value) {
+    return value == null ? notFilled : '$value ${l10n.unitPulse}';
   }
 
-  static String bloodPressure(int? systolic, int? diastolic) {
+  String bloodPressure(int? systolic, int? diastolic) {
     if (systolic == null && diastolic == null) {
       return notFilled;
     }
     final systolicText = systolic?.toString() ?? '—';
     final diastolicText = diastolic?.toString() ?? '—';
-    return '$systolicText/$diastolicText mmHg';
+    return '$systolicText/$diastolicText ${l10n.unitBloodPressure}';
   }
 
   static String formatNumber(num value) {

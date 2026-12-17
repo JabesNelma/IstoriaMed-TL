@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:istoriamed_tl/app/localization/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/app/app.dart';
 import 'package:istoriamed_tl/core/widgets/state_views.dart';
@@ -39,7 +40,10 @@ void main() {
         'baik tanpa menyebabkan overflow pada layar berukuran kecil.';
 
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('id'),
         home: Scaffold(body: LoadingStateView(message: longMessage)),
       ),
     );
@@ -48,6 +52,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('id'),
         home: Scaffold(
           body: ErrorStateView(message: longMessage, onRetry: () {}),
         ),
@@ -57,7 +64,10 @@ void main() {
     expect(tester.takeException(), isNull, reason: 'ErrorStateView');
 
     await tester.pumpWidget(
-      const MaterialApp(
+      MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('id'),
         home: Scaffold(
           body: EmptyStateView(title: 'Belum ada data', message: longMessage),
         ),

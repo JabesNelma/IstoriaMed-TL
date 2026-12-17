@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../app/localization/l10n.dart';
+
 import '../../app/providers/active_account_scope.dart';
 import '../../core/widgets/state_views.dart';
 import '../../data/models/home_summary.dart';
@@ -89,16 +91,15 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final controller = ActiveAccountScope.maybeOf(context);
     if (controller == null) {
       return Semantics(
-        label: 'Halaman Beranda',
-        child: const EmptyStateView(
+        label: l10n.homeSemantics,
+        child: EmptyStateView(
           icon: Icons.health_and_safety_outlined,
-          title: 'Beranda',
-          message:
-              'Akun aktif belum dimuat. Jalankan aplikasi dari main agar '
-              'ringkasan Beranda pasien dapat ditampilkan.',
+          title: l10n.homeTitle,
+          message: l10n.homeNotLoadedMessage,
         ),
       );
     }
@@ -106,39 +107,39 @@ class _HomePageState extends State<HomePage> {
     final user = controller.activeUser;
     if (user == null) {
       if (controller.isLoading) {
-        return const LoadingStateView(message: 'Memuat akun aktif...');
+        return LoadingStateView(message: l10n.loadingActiveAccount);
       }
       if (controller.error != null) {
         return ErrorStateView(
-          message: 'Akun aktif gagal dimuat dari database lokal.',
+          message: l10n.activeAccountLoadError,
           onRetry: () {
             controller.load();
           },
         );
       }
-      return const EmptyStateView(
+      return EmptyStateView(
         icon: Icons.health_and_safety_outlined,
-        title: 'Beranda',
-        message: 'Belum ada akun aktif yang dapat ditampilkan.',
+        title: l10n.homeTitle,
+        message: l10n.noActiveAccount,
       );
     }
 
     if (_loading) {
-      return const LoadingStateView(message: 'Memuat ringkasan Beranda...');
+      return LoadingStateView(message: l10n.homeLoadingSummary);
     }
     if (_summaryError != null) {
       return ErrorStateView(
-        message: 'Ringkasan Beranda gagal dimuat dari database lokal.',
+        message: l10n.homeSummaryError,
         onRetry: () => _retry(controller),
       );
     }
     final summary = _summary;
     if (summary == null) {
-      return const LoadingStateView(message: 'Memuat ringkasan Beranda...');
+      return LoadingStateView(message: l10n.homeLoadingSummary);
     }
 
     return Semantics(
-      label: 'Halaman Beranda',
+      label: l10n.homeSemantics,
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         child: Column(

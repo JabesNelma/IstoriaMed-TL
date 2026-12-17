@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../app/localization/l10n.dart';
+
 import '../../app/providers/active_account_scope.dart';
 import '../../core/policy/role_policy.dart';
 import '../../core/widgets/demo_badge.dart';
@@ -40,12 +42,13 @@ class _PatientExaminationPageState extends State<PatientExaminationPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final controller = ActiveAccountScope.maybeOf(context);
     final authorized = _canUseFlow(controller);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Pemeriksaan Pasien'),
+        title: Text(l10n.examinationTitle),
         actions: const [
           Padding(
             padding: EdgeInsets.only(right: 16),
@@ -56,13 +59,11 @@ class _PatientExaminationPageState extends State<PatientExaminationPage> {
       body: SafeArea(
         child: authorized
             ? _buildAuthorizedBody(context, controller!)
-            : const EmptyStateView(
+            : EmptyStateView(
                 key: ValueKey<String>('examination-denied'),
                 icon: Icons.lock_outline,
-                title: 'Akses ditolak',
-                message:
-                    'Pemeriksaan pasien hanya tersedia untuk dokter, '
-                    'perawat, dan bidan.',
+                title: l10n.accessDeniedTitle,
+                message: l10n.examinationDeniedMessage,
               ),
       ),
     );
@@ -74,6 +75,7 @@ class _PatientExaminationPageState extends State<PatientExaminationPage> {
   ) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
     final activeUser = controller.activeUser!;
 
     return SingleChildScrollView(
@@ -99,7 +101,7 @@ class _PatientExaminationPageState extends State<PatientExaminationPage> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Pasien yang diperiksa',
+                          l10n.examinationPatientCardTitle,
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
@@ -119,15 +121,25 @@ class _PatientExaminationPageState extends State<PatientExaminationPage> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Lahir: ${PatientSearchLabels.birthDate(widget.patient.birthDate, widget.patient.birthYear)}',
+                    l10n.patientResultBirth(
+                      PatientSearchLabels.birthDate(
+                        l10n,
+                        widget.patient.birthDate,
+                        widget.patient.birthYear,
+                      ),
+                    ),
                     style: theme.textTheme.bodyMedium,
                   ),
                   Text(
-                    'Jenis kelamin: ${PatientSearchLabels.gender(widget.patient.gender)}',
+                    l10n.patientResultGender(
+                      PatientSearchLabels.gender(l10n, widget.patient.gender),
+                    ),
                     style: theme.textTheme.bodyMedium,
                   ),
                   Text(
-                    'ID: ${PatientSearchLabels.maskId(widget.patient.id)}',
+                    l10n.patientResultId(
+                      PatientSearchLabels.maskId(widget.patient.id),
+                    ),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -145,23 +157,23 @@ class _PatientExaminationPageState extends State<PatientExaminationPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Sesi pemeriksaan',
+                    l10n.examinationSessionTitle,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Akun aktif: ${activeUser.fullName} '
-                    '(${PatientSearchLabels.maskId(activeUser.id)})',
+                    l10n.examinationActiveAccount(
+                      activeUser.fullName,
+                      PatientSearchLabels.maskId(activeUser.id),
+                    ),
                     key: const ValueKey<String>('examination-active-account'),
                     style: theme.textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Pasien yang diperiksa dipilih terpisah dan tidak '
-                    'mengubah akun aktif. Tab pribadi tetap menampilkan data '
-                    'akun aktif.',
+                    l10n.examinationSessionNote,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),

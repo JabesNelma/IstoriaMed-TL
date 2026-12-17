@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:istoriamed_tl/app/localization/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/app/providers/active_account_scope.dart';
 import 'package:istoriamed_tl/app/theme/app_theme.dart';
@@ -62,6 +63,9 @@ void main() {
       ActiveAccountScope(
         controller: controller,
         child: MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('id'),
           theme: theme ?? AppTheme.light,
           home: Scaffold(body: NotificationsPage(clock: () => _seedTime)),
         ),
@@ -119,7 +123,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.textContaining('20/12/2026'), findsWidgets);
+    expect(find.textContaining('20 Desember 2026'), findsWidgets);
 
     // Data pasien lain tidak boleh tampil.
     expect(find.textContaining('Malaria'), findsNothing);
@@ -280,7 +284,7 @@ void main() {
               ),
             )
             .data,
-        '21/12/2026 • 09:00',
+        '21 Desember 2026 • 09:00',
       );
 
       // Buka ulang layar tetap satu reminder kontrol.
@@ -314,6 +318,9 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('id'),
         theme: AppTheme.light,
         home: const Scaffold(body: NotificationsPage()),
       ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart' hide Notification;
 
+import '../../../app/localization/l10n.dart';
+
 import '../../../data/models/enums.dart';
 import '../../../data/models/notification.dart';
 import '../notifications_labels.dart';
@@ -21,6 +23,7 @@ class NotificationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
     final isMedication = notification.type == NotificationType.medication;
     final isCompleted = notification.isCompleted;
     final canCompleteMedication =
@@ -62,7 +65,7 @@ class NotificationCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        NotificationsLabels.type(notification.type),
+                        NotificationsLabels.type(l10n, notification.type),
                         style: theme.textTheme.labelMedium?.copyWith(
                           color: colorScheme.primary,
                           fontWeight: FontWeight.w700,
@@ -100,7 +103,10 @@ class NotificationCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    NotificationsLabels.dateTime(notification.scheduledTime),
+                    NotificationsLabels.dateTime(
+                      l10n,
+                      notification.scheduledTime,
+                    ),
                     key: ValueKey<String>(
                       'notification-time-${notification.id}',
                     ),
@@ -120,7 +126,10 @@ class NotificationCard extends StatelessWidget {
                 _StatusChip(isCompleted: isCompleted),
                 if (isCompleted)
                   Text(
-                    NotificationsLabels.completedAt(notification.completedAt),
+                    NotificationsLabels.completedAt(
+                      l10n,
+                      notification.completedAt,
+                    ),
                     key: ValueKey<String>(
                       'notification-completed-at-${notification.id}',
                     ),
@@ -141,7 +150,7 @@ class NotificationCard extends StatelessWidget {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.check),
-                    label: const Text('Sudah Diminum'),
+                    label: Text(l10n.markTaken),
                   ),
               ],
             ),
@@ -182,7 +191,7 @@ class _StatusChip extends StatelessWidget {
           ),
           const SizedBox(width: 4),
           Text(
-            NotificationsLabels.status(isCompleted),
+            NotificationsLabels.status(context.l10n, isCompleted),
             style: theme.textTheme.labelSmall?.copyWith(
               color: isCompleted
                   ? colorScheme.onSecondaryContainer

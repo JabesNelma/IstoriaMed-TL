@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../app/localization/l10n.dart';
+
 import '../../app/providers/active_account_scope.dart';
 import '../../core/policy/role_policy.dart';
 import '../../core/utils/date_codec.dart';
@@ -10,6 +12,7 @@ import '../../data/models/enums.dart';
 import '../../data/models/user.dart';
 import '../../data/providers/active_account_controller.dart';
 import '../../data/repositories/user_repository.dart';
+import '../patient_search/patient_search_labels.dart';
 import 'patient_registration_labels.dart';
 import 'patient_registration_validator.dart';
 
@@ -88,7 +91,7 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
       initialDate: initialDate,
       firstDate: DateTime(PatientRegistrationValidator.minBirthYear),
       lastDate: today,
-      helpText: 'Pilih tanggal lahir',
+      helpText: context.l10n.pickBirthDate,
     );
     if (picked == null || !mounted) {
       return;
@@ -103,10 +106,13 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
     if (_saving) {
       return;
     }
+    final l10n = context.l10n;
     final nameError = PatientRegistrationValidator.validateFullName(
+      l10n,
       _nameController.text,
     );
     final birth = PatientRegistrationValidator.validateBirthInput(
+      l10n: l10n,
       birthDateText: _birthDateController.text,
       birthYearText: _birthYearController.text,
       today: DateTime.now(),
@@ -184,9 +190,7 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
       }
       setState(() {
         _saving = false;
-        _submitError =
-            'Pasien gagal disimpan ke database lokal. Periksa data lalu coba '
-            'lagi.';
+        _submitError = context.l10n.registrationSubmitError;
       });
     }
   }
@@ -196,27 +200,24 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
       context: context,
       builder: (dialogContext) {
         final theme = Theme.of(dialogContext);
+        final l10n = dialogContext.l10n;
         return AlertDialog(
           key: const ValueKey<String>('patient-registration-duplicate-dialog'),
           icon: const Icon(Icons.warning_amber_rounded),
-          title: const Text(PatientRegistrationLabels.duplicateTitle),
+          title: Text(PatientRegistrationLabels.duplicateTitle(l10n)),
           content: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'Pasien dengan nama dan tanggal/tahun lahir yang sama sudah '
-                  'tercatat. Periksa kembali untuk menghindari duplikasi. '
-                  'Data tidak digabung otomatis.',
-                ),
+                Text(l10n.registrationDuplicateMessage),
                 const SizedBox(height: 12),
                 for (final existing in duplicates)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Text(
                       '• ${existing.fullName} '
-                      '(${existing.birthDate != null ? '${existing.birthDate!.day.toString().padLeft(2, '0')}/${existing.birthDate!.month.toString().padLeft(2, '0')}/${existing.birthDate!.year}' : existing.birthYear ?? PatientRegistrationLabels.notRecorded})',
+                      '(${existing.birthDate != null ? PatientSearchLabels.birthDate(l10n, existing.birthDate, existing.birthYear) : existing.birthYear ?? PatientRegistrationLabels.notRecorded(l10n)})',
                       style: theme.textTheme.bodySmall,
                     ),
                   ),
@@ -229,14 +230,14 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
                 'patient-registration-duplicate-cancel',
               ),
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Batal'),
+              child: Text(l10n.cancel),
             ),
             FilledButton(
               key: const ValueKey<String>(
                 'patient-registration-duplicate-continue',
               ),
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Tetap Simpan'),
+              child: Text(l10n.registrationDuplicateContinue),
             ),
           ],
         );
@@ -250,13 +251,14 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
       barrierDismissible: false,
       builder: (dialogContext) {
         final theme = Theme.of(dialogContext);
+        final l10n = dialogContext.l10n;
         return AlertDialog(
           key: const ValueKey<String>('patient-registration-success-dialog'),
           icon: Icon(
             Icons.check_circle_outline,
             color: theme.colorScheme.primary,
           ),
-          title: const Text(PatientRegistrationLabels.savedTitle),
+          title: Text(PatientRegistrationLabels.savedTitle(l10n)),
           content: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -271,14 +273,17 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
                 ),
               ),
               const SizedBox(height: 8),
-              Text('Role: Pasien', style: theme.textTheme.bodyMedium),
               Text(
-                'Telepon: ${patient.phone ?? 'Tidak diisi'}',
+                l10n.registrationRoleLine(l10n.rolePatient),
+                style: theme.textTheme.bodyMedium,
+              ),
+              Text(
+                l10n.registrationPhoneLine(patient.phone ?? l10n.notFilled),
                 style: theme.textTheme.bodyMedium,
               ),
               const SizedBox(height: 8),
               Text(
-                'Data tersimpan di database lokal perangkat.',
+                l10n.registrationSavedLocal,
                 style: theme.textTheme.bodySmall,
               ),
             ],
@@ -287,7 +292,7 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
             FilledButton(
               key: const ValueKey<String>('patient-registration-success-ok'),
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Selesai'),
+              child: Text(l10n.registrationDone),
             ),
           ],
         );
@@ -297,13 +302,14 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final controller = ActiveAccountScope.maybeOf(context);
     final authorized = _canRegister(controller);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          PatientRegistrationLabels.title,
+        title: Text(
+          PatientRegistrationLabels.title(l10n),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -317,13 +323,11 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
       body: SafeArea(
         child: authorized
             ? _buildAuthorizedBody(context, controller!)
-            : const EmptyStateView(
+            : EmptyStateView(
                 key: ValueKey<String>('patient-registration-denied'),
                 icon: Icons.lock_outline,
-                title: 'Akses ditolak',
-                message:
-                    'Pendaftaran pasien baru hanya tersedia untuk dokter, '
-                    'perawat, dan bidan.',
+                title: l10n.accessDeniedTitle,
+                message: l10n.registrationDeniedMessage,
               ),
       ),
       bottomNavigationBar: authorized
@@ -338,6 +342,7 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
   ) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     return SingleChildScrollView(
       key: const ValueKey<String>('patient-registration-form'),
@@ -346,9 +351,7 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Daftarkan pasien baru. Nama lengkap serta tanggal lahir atau '
-            'tahun lahir wajib diisi. Nomor telepon opsional sehingga pasien '
-            'tanpa telepon tetap dapat didaftarkan.',
+            l10n.registrationIntro,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
@@ -360,8 +363,8 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
             textInputAction: TextInputAction.next,
             textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(
-              labelText: 'Nama lengkap *',
-              hintText: 'Nama pasien',
+              labelText: l10n.registrationNameLabel,
+              hintText: l10n.registrationNameHint,
               prefixIcon: const Icon(Icons.person_outline),
               errorText: _nameError,
               border: const OutlineInputBorder(),
@@ -379,7 +382,7 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
                   controller: _birthDateController,
                   keyboardType: TextInputType.datetime,
                   decoration: InputDecoration(
-                    labelText: 'Tanggal lahir',
+                    labelText: l10n.patientSearchBirthDateLabel,
                     hintText: 'YYYY-MM-DD',
                     errorText: _birthDateError,
                     border: const OutlineInputBorder(),
@@ -387,7 +390,7 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
                       key: const ValueKey<String>(
                         'patient-registration-birth-date-picker',
                       ),
-                      tooltip: 'Pilih tanggal lahir',
+                      tooltip: l10n.pickBirthDate,
                       onPressed: _pickBirthDate,
                       icon: const Icon(Icons.event_outlined),
                     ),
@@ -407,8 +410,8 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
                     LengthLimitingTextInputFormatter(4),
                   ],
                   decoration: InputDecoration(
-                    labelText: 'Tahun lahir',
-                    hintText: 'cth: 1998',
+                    labelText: l10n.patientSearchBirthYearLabel,
+                    hintText: l10n.patientSearchBirthYearHint,
                     errorText: _birthYearError,
                     border: const OutlineInputBorder(),
                   ),
@@ -432,19 +435,19 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
             key: const ValueKey<String>('patient-registration-gender'),
             initialValue: _gender,
             isExpanded: true,
-            decoration: const InputDecoration(
-              labelText: 'Jenis kelamin (opsional)',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.registrationGenderLabel,
+              border: const OutlineInputBorder(),
             ),
             items: <DropdownMenuItem<Gender?>>[
-              const DropdownMenuItem<Gender?>(
+              DropdownMenuItem<Gender?>(
                 value: null,
-                child: Text(PatientRegistrationLabels.notRecorded),
+                child: Text(PatientRegistrationLabels.notRecorded(l10n)),
               ),
               for (final gender in Gender.values)
                 DropdownMenuItem<Gender?>(
                   value: gender,
-                  child: Text(PatientRegistrationLabels.gender(gender)),
+                  child: Text(PatientRegistrationLabels.gender(l10n, gender)),
                 ),
             ],
             onChanged: (value) => setState(() => _gender = value),
@@ -454,19 +457,21 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
             key: const ValueKey<String>('patient-registration-blood-type'),
             initialValue: _bloodType,
             isExpanded: true,
-            decoration: const InputDecoration(
-              labelText: 'Golongan darah (opsional)',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.registrationBloodTypeLabel,
+              border: const OutlineInputBorder(),
             ),
             items: <DropdownMenuItem<BloodType?>>[
-              const DropdownMenuItem<BloodType?>(
+              DropdownMenuItem<BloodType?>(
                 value: null,
-                child: Text(PatientRegistrationLabels.notRecorded),
+                child: Text(PatientRegistrationLabels.notRecorded(l10n)),
               ),
               for (final bloodType in BloodType.values)
                 DropdownMenuItem<BloodType?>(
                   value: bloodType,
-                  child: Text(PatientRegistrationLabels.bloodType(bloodType)),
+                  child: Text(
+                    PatientRegistrationLabels.bloodType(l10n, bloodType),
+                  ),
                 ),
             ],
             onChanged: (value) => setState(() => _bloodType = value),
@@ -476,56 +481,56 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
             key: const ValueKey<String>('patient-registration-phone'),
             controller: _phoneController,
             keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(
-              labelText: 'Nomor telepon (opsional)',
-              hintText: 'Boleh dikosongkan',
-              prefixIcon: Icon(Icons.phone_outlined),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.registrationPhoneLabel,
+              hintText: l10n.registrationPhoneHint,
+              prefixIcon: const Icon(Icons.phone_outlined),
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
           TextField(
             key: const ValueKey<String>('patient-registration-allergies'),
             controller: _allergiesController,
-            decoration: const InputDecoration(
-              labelText: 'Alergi (opsional)',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.registrationAllergiesLabel,
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
           TextField(
             key: const ValueKey<String>('patient-registration-municipality'),
             controller: _municipalityController,
-            decoration: const InputDecoration(
-              labelText: 'Município (opsional)',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.registrationMunicipalityLabel,
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
           TextField(
             key: const ValueKey<String>('patient-registration-postu'),
             controller: _postuController,
-            decoration: const InputDecoration(
-              labelText: 'Postu (opsional)',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.registrationPostuLabel,
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
           TextField(
             key: const ValueKey<String>('patient-registration-suco'),
             controller: _sucoController,
-            decoration: const InputDecoration(
-              labelText: 'Suco (opsional)',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.registrationSucoLabel,
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
           TextField(
             key: const ValueKey<String>('patient-registration-aldeia'),
             controller: _aldeiaController,
-            decoration: const InputDecoration(
-              labelText: 'Aldeia (opsional)',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.registrationAldeiaLabel,
+              border: const OutlineInputBorder(),
             ),
           ),
         ],
@@ -539,6 +544,7 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
   ) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     return SafeArea(
       top: false,
@@ -564,7 +570,9 @@ class _PatientRegistrationPageState extends State<PatientRegistrationPage> {
               key: const ValueKey<String>('patient-registration-save'),
               onPressed: _saving ? null : () => _submit(controller),
               icon: const Icon(Icons.person_add_alt_1),
-              label: Text(_saving ? 'Menyimpan…' : 'Simpan Pasien'),
+              label: Text(
+                _saving ? l10n.registrationSaving : l10n.registrationSave,
+              ),
             ),
           ],
         ),

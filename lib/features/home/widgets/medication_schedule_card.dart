@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/localization/l10n.dart';
+
 import '../../../data/models/home_summary.dart';
 import '../home_labels.dart';
 
@@ -14,6 +16,7 @@ class MedicationScheduleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
     final doses = summary.medicationDoses;
 
     return Card(
@@ -34,7 +37,7 @@ class MedicationScheduleCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Jadwal Obat Hari Ini',
+                    l10n.medScheduleTitle,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -46,8 +49,8 @@ class MedicationScheduleCard extends StatelessWidget {
             if (doses.isEmpty)
               Text(
                 summary.hasScheduledDosesToday
-                    ? 'Semua pengingat obat hari ini sudah selesai.'
-                    : 'Tidak ada jadwal obat hari ini.',
+                    ? l10n.medScheduleAllDone
+                    : l10n.medScheduleEmpty,
                 key: const ValueKey<String>('home-medication-empty'),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,

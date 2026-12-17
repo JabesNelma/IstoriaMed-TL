@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:istoriamed_tl/app/localization/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/app/providers/active_account_scope.dart';
 import 'package:istoriamed_tl/app/theme/app_theme.dart';
@@ -55,6 +56,9 @@ void main() {
       ActiveAccountScope(
         controller: controller,
         child: MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('id'),
           theme: theme ?? AppTheme.light,
           home: Scaffold(body: HomePage(clock: () => _homeTime)),
         ),
@@ -121,7 +125,7 @@ void main() {
               find.byKey(const ValueKey<String>('home-checkup-date')),
             )
             .data,
-        '20/12/2026',
+        '20 Desember 2026',
       );
       expect(
         tester
@@ -231,6 +235,9 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('id'),
         theme: AppTheme.light,
         home: Scaffold(body: HomePage(clock: () => _homeTime)),
       ),

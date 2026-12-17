@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../app/localization/l10n.dart';
 import '../../app/providers/active_account_scope.dart';
 import '../../core/widgets/state_views.dart';
 import '../../data/models/enums.dart';
@@ -13,6 +14,7 @@ import 'profile_labels.dart';
 import 'widgets/biodata_card.dart';
 import 'widgets/fingerprint_simulation_dialog.dart';
 import 'widgets/history_summary_card.dart';
+import 'widgets/language_selector_card.dart';
 import 'widgets/profile_header.dart';
 import 'widgets/qr_demo_dialog.dart';
 import 'widgets/role_switcher_dialog.dart';
@@ -157,51 +159,52 @@ class _ProfilePageState extends State<ProfilePage> {
       }
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
         SnackBar(
-          content: Text('Akun demo aktif: ${ProfileLabels.role(selected)}'),
+          content: Text(
+            context.l10n.roleSwitchSuccess(
+              ProfileLabels.role(context.l10n, selected),
+            ),
+          ),
         ),
       );
     } catch (_) {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        const SnackBar(
-          content: Text('Gagal mengganti akun demo. Silakan coba lagi.'),
-        ),
-      );
+      ScaffoldMessenger.maybeOf(
+        context,
+      )?.showSnackBar(SnackBar(content: Text(context.l10n.roleSwitchError)));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final controller = ActiveAccountScope.maybeOf(context);
     if (controller == null) {
-      return const EmptyStateView(
+      return EmptyStateView(
         icon: Icons.person_outline,
-        title: 'Profil',
-        message:
-            'Akun aktif belum dimuat. Jalankan aplikasi dari main agar '
-            'profil demo dapat ditampilkan.',
+        title: l10n.profileTitle,
+        message: l10n.profileNotLoadedMessage,
       );
     }
 
     final user = controller.activeUser;
     if (user == null) {
       if (controller.isLoading) {
-        return const LoadingStateView(message: 'Memuat akun aktif...');
+        return LoadingStateView(message: l10n.loadingActiveAccount);
       }
       if (controller.error != null) {
         return ErrorStateView(
-          message: 'Akun aktif gagal dimuat dari database lokal.',
+          message: l10n.activeAccountLoadError,
           onRetry: () {
             controller.load();
           },
         );
       }
-      return const EmptyStateView(
+      return EmptyStateView(
         icon: Icons.person_outline,
-        title: 'Profil',
-        message: 'Belum ada akun aktif yang dapat ditampilkan.',
+        title: l10n.profileTitle,
+        message: l10n.noActiveAccount,
       );
     }
 
@@ -220,17 +223,19 @@ class _ProfilePageState extends State<ProfilePage> {
                 key: const ValueKey<String>('profile-qr-button'),
                 onPressed: () => _openQrDialog(context, user),
                 icon: const Icon(Icons.qr_code_2),
-                label: const Text('QR Code'),
+                label: Text(l10n.profileQrButton),
               ),
               FilledButton.tonalIcon(
                 key: const ValueKey<String>('profile-fingerprint-button'),
                 onPressed: () =>
                     _openFingerprintDialog(context, controller, user),
                 icon: const Icon(Icons.fingerprint),
-                label: const Text('Simulasi Sidik Jari'),
+                label: Text(l10n.profileFingerprintButton),
               ),
             ],
           ),
+          const SizedBox(height: 16),
+          const LanguageSelectorCard(),
           const SizedBox(height: 16),
           HistorySummaryCard(
             isLoading: _historyLoading,
@@ -264,6 +269,7 @@ class _RoleSwitcherCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     return Card(
       margin: EdgeInsets.zero,
@@ -278,7 +284,7 @@ class _RoleSwitcherCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Switch Role (SIMULASI)',
+                    l10n.profileRoleSwitcherTitle,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -288,8 +294,9 @@ class _RoleSwitcherCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Hanya tersedia pada build debug/demo. Role aktif saat ini: '
-              '${ProfileLabels.role(currentRole)}.',
+              l10n.profileRoleSwitcherNotice(
+                ProfileLabels.role(l10n, currentRole),
+              ),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -299,7 +306,7 @@ class _RoleSwitcherCard extends StatelessWidget {
               key: const ValueKey<String>('profile-role-switcher-button'),
               onPressed: onPressed,
               icon: const Icon(Icons.manage_accounts_outlined),
-              label: const Text('Ganti Akun Demo'),
+              label: Text(l10n.profileRoleSwitcherButton),
             ),
           ],
         ),

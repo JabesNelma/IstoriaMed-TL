@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../app/localization/l10n.dart';
+
 import '../../app/providers/active_account_scope.dart';
 import '../../core/policy/role_policy.dart';
 import '../../core/utils/date_codec.dart';
@@ -85,12 +87,12 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
       return null;
     }
     if (!RegExp(r'^\d{4}$').hasMatch(text)) {
-      _birthYearError = 'Tahun lahir harus 4 digit (1900–2200)';
+      _birthYearError = context.l10n.validationYearFormat;
       return null;
     }
     final year = int.parse(text);
     if (year < 1900 || year > 2200) {
-      _birthYearError = 'Tahun lahir harus di antara 1900 dan 2200';
+      _birthYearError = context.l10n.validationYearRange;
       return null;
     }
     return year;
@@ -104,7 +106,7 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
     try {
       return DateCodec.parseDateOnly(text);
     } on FormatException {
-      _birthDateError = 'Format tanggal harus YYYY-MM-DD';
+      _birthDateError = context.l10n.validationDateFormat;
       return null;
     }
   }
@@ -169,7 +171,7 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
       initialDate: current ?? DateTime(2000, 1, 1),
       firstDate: DateTime(1900),
       lastDate: DateTime(2200, 12, 31),
-      helpText: 'Pilih tanggal lahir',
+      helpText: context.l10n.pickBirthDate,
     );
     if (picked == null || !mounted) {
       return;
@@ -228,7 +230,7 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         key: const ValueKey<String>('patient-registration-snackbar'),
-        content: Text('Pasien baru berhasil didaftarkan: ${created.fullName}'),
+        content: Text(context.l10n.newPatientRegistered(created.fullName)),
       ),
     );
     await _submitSearch(controller);
@@ -236,12 +238,13 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final controller = ActiveAccountScope.maybeOf(context);
     final authorized = _canUseFlow(controller);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(PatientSearchLabels.title),
+        title: Text(PatientSearchLabels.title(l10n)),
         actions: const [
           Padding(
             padding: EdgeInsets.only(right: 16),
@@ -252,13 +255,11 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
       body: SafeArea(
         child: authorized
             ? _buildAuthorizedBody(context, controller!)
-            : const EmptyStateView(
+            : EmptyStateView(
                 key: ValueKey<String>('patient-search-denied'),
                 icon: Icons.lock_outline,
-                title: 'Akses ditolak',
-                message:
-                    'Flow pemeriksaan pasien hanya tersedia untuk dokter, '
-                    'perawat, dan bidan.',
+                title: l10n.accessDeniedTitle,
+                message: l10n.patientSearchDeniedMessage,
               ),
       ),
     );
@@ -270,6 +271,7 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
   ) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
@@ -294,7 +296,7 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          PreExaminationLabels.simulatedBiometricTitle,
+                          PreExaminationLabels.simulatedBiometricTitle(l10n),
                           style: theme.textTheme.titleSmall?.copyWith(
                             color: colorScheme.onTertiaryContainer,
                             fontWeight: FontWeight.w700,
@@ -305,7 +307,7 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    PreExaminationLabels.simulatedBiometricNote,
+                    PreExaminationLabels.simulatedBiometricNote(l10n),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colorScheme.onTertiaryContainer,
                     ),
@@ -315,7 +317,7 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
                     key: const ValueKey<String>('patient-search-biometric'),
                     onPressed: () => _openBiometricIdentification(controller),
                     icon: const Icon(Icons.play_arrow),
-                    label: const Text('Jalankan Simulasi Sidik Jari'),
+                    label: Text(l10n.biometricRunButton),
                   ),
                 ],
               ),
@@ -323,8 +325,7 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
           ),
           const SizedBox(height: 16),
           Text(
-            'Cari pasien berdasarkan nama parsial, tahun lahir, atau tanggal '
-            'lahir. Data hanya berasal dari database lokal perangkat.',
+            l10n.patientSearchIntro,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
@@ -336,8 +337,8 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
             textInputAction: TextInputAction.search,
             onSubmitted: (_) => _submitSearch(controller),
             decoration: InputDecoration(
-              labelText: 'Nama pasien',
-              hintText: 'Ketik sebagian nama',
+              labelText: l10n.patientSearchNameLabel,
+              hintText: l10n.patientSearchNameHint,
               prefixIcon: const Icon(Icons.person_search_outlined),
               errorText: _nameError,
               border: const OutlineInputBorder(),
@@ -358,8 +359,8 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
                   ],
                   onSubmitted: (_) => _submitSearch(controller),
                   decoration: InputDecoration(
-                    labelText: 'Tahun lahir',
-                    hintText: 'cth: 1998',
+                    labelText: l10n.patientSearchBirthYearLabel,
+                    hintText: l10n.patientSearchBirthYearHint,
                     prefixIcon: const Icon(Icons.calendar_today_outlined),
                     errorText: _birthYearError,
                     border: const OutlineInputBorder(),
@@ -374,7 +375,7 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
                   keyboardType: TextInputType.datetime,
                   onSubmitted: (_) => _submitSearch(controller),
                   decoration: InputDecoration(
-                    labelText: 'Tanggal lahir',
+                    labelText: l10n.patientSearchBirthDateLabel,
                     hintText: 'YYYY-MM-DD',
                     errorText: _birthDateError,
                     border: const OutlineInputBorder(),
@@ -382,7 +383,7 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
                       key: const ValueKey<String>(
                         'patient-search-birth-date-picker',
                       ),
-                      tooltip: 'Pilih tanggal lahir',
+                      tooltip: l10n.pickBirthDate,
                       onPressed: _pickBirthDate,
                       icon: const Icon(Icons.event_outlined),
                     ),
@@ -400,19 +401,19 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
                 key: const ValueKey<String>('patient-search-submit'),
                 onPressed: () => _submitSearch(controller),
                 icon: const Icon(Icons.search),
-                label: const Text('Cari Pasien'),
+                label: Text(l10n.patientSearchSubmit),
               ),
               OutlinedButton.icon(
                 key: const ValueKey<String>('patient-search-reset'),
                 onPressed: () => _resetFilters(controller),
                 icon: const Icon(Icons.filter_alt_off_outlined),
-                label: const Text('Reset'),
+                label: Text(l10n.patientSearchReset),
               ),
               OutlinedButton.icon(
                 key: const ValueKey<String>('patient-search-register'),
                 onPressed: () => _openRegistration(controller),
                 icon: const Icon(Icons.person_add_alt_1),
-                label: const Text('Daftarkan Pasien Baru'),
+                label: Text(l10n.patientSearchRegister),
               ),
             ],
           ),
@@ -426,6 +427,7 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
   Widget _buildResults(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     if (_loading) {
       return const Padding(
@@ -442,10 +444,7 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                'Pencarian pasien gagal diakses dari database lokal.',
-                style: theme.textTheme.bodyMedium,
-              ),
+              Text(l10n.patientSearchError, style: theme.textTheme.bodyMedium),
               const SizedBox(height: 12),
               Align(
                 alignment: Alignment.centerLeft,
@@ -455,7 +454,7 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
                     _submitSearch(controller);
                   },
                   icon: const Icon(Icons.refresh),
-                  label: const Text('Coba lagi'),
+                  label: Text(l10n.retry),
                 ),
               ),
             ],
@@ -482,7 +481,7 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Tidak ada pasien yang cocok dengan pencarian atau filter.',
+                l10n.patientSearchEmpty,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
@@ -498,7 +497,7 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          '${results.length} pasien ditemukan',
+          l10n.patientSearchCount(results.length),
           key: const ValueKey<String>('patient-search-count'),
           style: theme.textTheme.titleSmall?.copyWith(
             fontWeight: FontWeight.w700,
@@ -513,8 +512,7 @@ class _PatientSearchPageState extends State<PatientSearchPage> {
             child: Padding(
               padding: const EdgeInsets.all(12),
               child: Text(
-                'Beberapa pasien cocok. Pilih salah satu hasil secara '
-                'eksplisit agar pasien yang diperiksa tidak ambigu.',
+                l10n.patientSearchAmbiguous,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSecondaryContainer,
                 ),
@@ -545,6 +543,7 @@ class _PatientResultCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     return Card(
       margin: EdgeInsets.zero,
@@ -574,15 +573,25 @@ class _PatientResultCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Lahir: ${PatientSearchLabels.birthDate(patient.birthDate, patient.birthYear)}',
+                      l10n.patientResultBirth(
+                        PatientSearchLabels.birthDate(
+                          l10n,
+                          patient.birthDate,
+                          patient.birthYear,
+                        ),
+                      ),
                       style: theme.textTheme.bodySmall,
                     ),
                     Text(
-                      'Jenis kelamin: ${PatientSearchLabels.gender(patient.gender)}',
+                      l10n.patientResultGender(
+                        PatientSearchLabels.gender(l10n, patient.gender),
+                      ),
                       style: theme.textTheme.bodySmall,
                     ),
                     Text(
-                      'ID: ${PatientSearchLabels.maskId(patient.id)}',
+                      l10n.patientResultId(
+                        PatientSearchLabels.maskId(patient.id),
+                      ),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),

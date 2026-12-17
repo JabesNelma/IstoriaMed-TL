@@ -1,4 +1,6 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:istoriamed_tl/l10n/generated/app_localizations.dart';
 import 'package:istoriamed_tl/data/models/enums.dart';
 import 'package:istoriamed_tl/features/examination/soap_assessment_plan_validator.dart';
 
@@ -12,6 +14,7 @@ SoapAssessmentPlanValidationResult _validate({
   DateTime? examinationDate,
 }) {
   return SoapAssessmentPlanValidator.validate(
+    l10n: _l10n,
     role: role,
     quickDiagnosis: quickDiagnosis,
     freeDiagnosisText: freeDiagnosis,
@@ -37,6 +40,8 @@ SoapPrescriptionInput _prescription({
     reminderTimesText: reminderTimes,
   );
 }
+
+final _l10n = lookupAppLocalizations(const Locale('id'));
 
 void main() {
   group('SoapAssessmentPlanValidator', () {

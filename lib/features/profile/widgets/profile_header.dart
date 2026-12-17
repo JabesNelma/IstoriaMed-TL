@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/localization/l10n.dart';
+
 import '../../../core/widgets/demo_badge.dart';
 import '../../../data/models/enums.dart';
 import '../../../data/models/user.dart';
@@ -16,12 +18,13 @@ class ProfileHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Semantics(
-          label: 'Gambar sampul profil placeholder lokal',
+          label: l10n.profileCoverSemantics,
           image: true,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(20),
@@ -48,7 +51,7 @@ class ProfileHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Semantics(
-                  label: 'Foto profil placeholder lokal',
+                  label: l10n.profileAvatarSemantics,
                   image: true,
                   child: Container(
                     width: 92,
@@ -131,12 +134,13 @@ class _RoleBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final label = ProfileLabels.role(role);
+    final l10n = context.l10n;
+    final label = ProfileLabels.role(l10n, role);
 
     return Semantics(
       container: true,
       excludeSemantics: true,
-      label: 'Badge role $label',
+      label: l10n.roleBadgeSemantics(label),
       child: Container(
         key: ValueKey<String>('profile-role-badge-${role.dbValue}'),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

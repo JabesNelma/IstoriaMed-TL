@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/localization/l10n.dart';
+
 import '../../../app/providers/active_account_scope.dart';
 import '../../../data/database/app_database.dart';
 import '../../../data/models/enums.dart';
@@ -105,13 +107,14 @@ class _PreExaminationSummaryState extends State<PreExaminationSummary> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
     return Column(
       key: const ValueKey<String>('pre-exam-summary'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          PreExaminationLabels.sectionTitle,
+          PreExaminationLabels.sectionTitle(l10n),
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w700,
           ),
@@ -127,6 +130,7 @@ class _PreExaminationSummaryState extends State<PreExaminationSummary> {
   Widget _buildContent(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     if (_loading) {
       return const Padding(
@@ -148,7 +152,7 @@ class _PreExaminationSummaryState extends State<PreExaminationSummary> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Ringkasan riwayat gagal dimuat dari database lokal.',
+                l10n.preExamSummaryLoadError,
                 style: theme.textTheme.bodyMedium,
               ),
               const SizedBox(height: 12),
@@ -158,7 +162,7 @@ class _PreExaminationSummaryState extends State<PreExaminationSummary> {
                   key: const ValueKey<String>('pre-exam-summary-retry'),
                   onPressed: _retry,
                   icon: const Icon(Icons.refresh),
-                  label: const Text('Coba lagi'),
+                  label: Text(l10n.retry),
                 ),
               ),
             ],
@@ -180,7 +184,7 @@ class _PreExaminationSummaryState extends State<PreExaminationSummary> {
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Text(
-                PreExaminationLabels.historyEmpty,
+                PreExaminationLabels.historyEmpty(l10n),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -205,6 +209,7 @@ class _AllergyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
     final summary = PreExaminationLabels.classifyAllergy(patient.allergies);
 
     final Color background;
@@ -218,13 +223,13 @@ class _AllergyCard extends StatelessWidget {
         background = colorScheme.errorContainer;
         foreground = colorScheme.onErrorContainer;
         icon = Icons.warning_amber_rounded;
-        title = PreExaminationLabels.allergyWarningTitle;
+        title = PreExaminationLabels.allergyWarningTitle(l10n);
         detail = summary.text;
       case AllergyStatus.noneKnown:
         background = colorScheme.secondaryContainer;
         foreground = colorScheme.onSecondaryContainer;
         icon = Icons.check_circle_outline;
-        title = PreExaminationLabels.allergyNoneTitle;
+        title = PreExaminationLabels.allergyNoneTitle(l10n);
         final raw = summary.text;
         detail = raw != null && raw.toLowerCase() != title.toLowerCase()
             ? raw
@@ -233,8 +238,8 @@ class _AllergyCard extends StatelessWidget {
         background = colorScheme.surfaceContainerHighest;
         foreground = colorScheme.onSurfaceVariant;
         icon = Icons.help_outline;
-        title = PreExaminationLabels.allergyUnknownTitle;
-        detail = PreExaminationLabels.allergyUnknownMessage;
+        title = PreExaminationLabels.allergyUnknownTitle(l10n);
+        detail = PreExaminationLabels.allergyUnknownMessage(l10n);
     }
 
     final key = switch (summary.status) {
@@ -250,7 +255,9 @@ class _AllergyCard extends StatelessWidget {
     return Semantics(
       container: true,
       liveRegion: summary.isWarning,
-      label: summary.isWarning ? 'Peringatan alergi: ${summary.text}' : title,
+      label: summary.isWarning
+          ? l10n.preExamAllergySemantics(summary.text ?? '')
+          : title,
       child: Card(
         key: key,
         margin: EdgeInsets.zero,
@@ -306,6 +313,7 @@ class _PriorExaminersCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
     final examiners = _collectExaminers(entries);
 
     return Card(
@@ -326,7 +334,7 @@ class _PriorExaminersCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    PreExaminationLabels.priorExaminersTitle,
+                    PreExaminationLabels.priorExaminersTitle(l10n),
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -337,7 +345,7 @@ class _PriorExaminersCard extends StatelessWidget {
             const SizedBox(height: 8),
             if (examiners.isEmpty)
               Text(
-                PreExaminationLabels.priorExaminersEmpty,
+                PreExaminationLabels.priorExaminersEmpty(l10n),
                 key: const ValueKey<String>('pre-exam-examiners-empty'),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
@@ -401,6 +409,7 @@ class _ExaminerRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     return Row(
       key: ValueKey<String>('pre-exam-examiner-${examiner.examinerId}'),
@@ -423,13 +432,15 @@ class _ExaminerRow extends StatelessWidget {
                 ),
               ),
               Text(
-                '${IstoriaLabels.role(examiner.role)} • ${examiner.facility}',
+                '${IstoriaLabels.role(l10n, examiner.role)} • ${examiner.facility}',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
               ),
               Text(
-                'Terakhir: ${IstoriaLabels.dateTime(examiner.lastDate)}',
+                l10n.preExamLastExaminer(
+                  IstoriaLabels.dateTime(l10n, examiner.lastDate),
+                ),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -451,6 +462,7 @@ class _HistoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     return Card(
       key: const ValueKey<String>('pre-exam-history-card'),
@@ -466,7 +478,7 @@ class _HistoryCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    PreExaminationLabels.historyTitle,
+                    PreExaminationLabels.historyTitle(l10n),
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -495,30 +507,37 @@ class _HistoryItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     return Column(
       key: ValueKey<String>('pre-exam-history-${record.id}'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '${IstoriaLabels.dateTime(record.createdAt)} • ${record.facilityName}',
+          '${IstoriaLabels.dateTime(l10n, record.createdAt)} • ${record.facilityName}',
           style: theme.textTheme.labelMedium?.copyWith(
             color: colorScheme.onSurfaceVariant,
           ),
         ),
         const SizedBox(height: 4),
         Text(
-          'Pemeriksa: ${record.examinerName} '
-          '(${IstoriaLabels.role(record.examinerRole)})',
+          l10n.preExamHistoryExaminer(
+            record.examinerName,
+            IstoriaLabels.role(l10n, record.examinerRole),
+          ),
           style: theme.textTheme.bodySmall,
         ),
         const SizedBox(height: 4),
         Text(
-          'Keluhan: ${IstoriaLabels.orNotRecorded(record.subjective)}',
+          l10n.preExamHistoryComplaint(
+            IstoriaLabels.orNotRecorded(l10n, record.subjective),
+          ),
           style: theme.textTheme.bodySmall,
         ),
         Text(
-          'Diagnosis: ${IstoriaLabels.orNotRecorded(record.assessmentDiagnosis)}',
+          l10n.istoriaDiagnosisLine(
+            IstoriaLabels.orNotRecorded(l10n, record.assessmentDiagnosis),
+          ),
           style: theme.textTheme.bodySmall,
         ),
       ],

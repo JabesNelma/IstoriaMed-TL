@@ -1,3 +1,5 @@
+import '../../app/localization/l10n.dart';
+
 /// Status alergi pasien pada ringkasan pra-pemeriksaan.
 ///
 /// Membedakan data yang belum diketahui dari pernyataan eksplisit bahwa pasien
@@ -23,27 +25,27 @@ class AllergySummary {
   bool get isWarning => status == AllergyStatus.recorded;
 }
 
-/// Label tampilan ringkasan pra-pemeriksaan dalam Bahasa Indonesia (sebelum
-/// i18n v0.0.17).
+/// Label tampilan ringkasan pra-pemeriksaan sesuai locale aktif.
 abstract final class PreExaminationLabels {
-  static const String sectionTitle = 'Ringkasan pra-pemeriksaan';
-  static const String allergyWarningTitle = 'Peringatan alergi';
-  static const String allergyUnknownTitle = 'Alergi belum diketahui';
-  static const String allergyUnknownMessage =
-      'Data alergi pasien belum diisi. Status ini berbeda dari "tidak ada '
-      'alergi".';
-  static const String allergyNoneTitle = 'Tidak ada alergi yang diketahui';
-  static const String priorExaminersTitle = 'Pemeriksa terdahulu';
-  static const String priorExaminersEmpty =
-      'Belum ada pemeriksa terdahulu untuk pasien ini.';
-  static const String historyTitle = 'Riwayat pemeriksaan sebelumnya';
-  static const String historyEmpty =
-      'Belum ada riwayat pemeriksaan sebelumnya untuk pasien ini.';
-  static const String simulatedBiometricTitle =
-      'Identifikasi sidik jari (SIMULASI)';
-  static const String simulatedBiometricNote =
-      'SIMULASI — tidak ada sidik jari asli yang dipindai atau disimpan. '
-      'Simulasi hanya memilih pasien demo yang telah dipetakan.';
+  static String sectionTitle(AppLocalizations l10n) => l10n.preExamSectionTitle;
+  static String allergyWarningTitle(AppLocalizations l10n) =>
+      l10n.preExamAllergyWarningTitle;
+  static String allergyUnknownTitle(AppLocalizations l10n) =>
+      l10n.preExamAllergyUnknownTitle;
+  static String allergyUnknownMessage(AppLocalizations l10n) =>
+      l10n.preExamAllergyUnknownMessage;
+  static String allergyNoneTitle(AppLocalizations l10n) =>
+      l10n.preExamAllergyNoneTitle;
+  static String priorExaminersTitle(AppLocalizations l10n) =>
+      l10n.preExamPriorExaminersTitle;
+  static String priorExaminersEmpty(AppLocalizations l10n) =>
+      l10n.preExamPriorExaminersEmpty;
+  static String historyTitle(AppLocalizations l10n) => l10n.preExamHistoryTitle;
+  static String historyEmpty(AppLocalizations l10n) => l10n.preExamHistoryEmpty;
+  static String simulatedBiometricTitle(AppLocalizations l10n) =>
+      l10n.simulatedBiometricTitle;
+  static String simulatedBiometricNote(AppLocalizations l10n) =>
+      l10n.simulatedBiometricNote;
 
   /// Mengklasifikasikan teks alergi bebas dari database.
   ///

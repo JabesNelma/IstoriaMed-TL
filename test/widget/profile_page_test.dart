@@ -1,8 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:istoriamed_tl/app/localization/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/app/app.dart';
+import 'package:istoriamed_tl/data/providers/locale_controller.dart';
 import 'package:istoriamed_tl/app/providers/active_account_scope.dart';
 import 'package:istoriamed_tl/app/theme/app_theme.dart';
 import 'package:istoriamed_tl/core/utils/demo_qr_payload.dart';
@@ -54,6 +56,9 @@ void main() {
       ActiveAccountScope(
         controller: controller,
         child: MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('id'),
           theme: theme ?? AppTheme.light,
           home: Scaffold(
             body: ProfilePage(
@@ -87,7 +92,7 @@ void main() {
     expect(find.text('Maria da Costa Demo'), findsWidgets);
     expect(find.text('DEMO'), findsOneWidget);
     expect(find.text('Biodata'), findsOneWidget);
-    expect(find.text('12/04/1998'), findsOneWidget);
+    expect(find.text('12 April 1998'), findsOneWidget);
     expect(find.text('Perempuan'), findsOneWidget);
     expect(find.text('Dili (Demo)'), findsOneWidget);
     expect(find.text('Tidak dicatat'), findsOneWidget);
@@ -232,7 +237,12 @@ void main() {
 
   testWidgets('IstoriaMedApp menampilkan profil dari akun aktif dan membuka '
       'tab Istoria', (tester) async {
-    await tester.pumpWidget(IstoriaMedApp(activeAccountController: controller));
+    await tester.pumpWidget(
+      IstoriaMedApp(
+        activeAccountController: controller,
+        localeController: LocaleController(initialLocale: const Locale('id')),
+      ),
+    );
     await tester.pumpAndSettle();
 
     final profileTab = find.descendant(

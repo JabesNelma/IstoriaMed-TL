@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/localization/l10n.dart';
+
 import '../../../data/models/medical_record.dart';
 import '../profile_labels.dart';
 
@@ -24,6 +26,7 @@ class HistorySummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     return Card(
       margin: EdgeInsets.zero,
@@ -42,7 +45,7 @@ class HistorySummaryCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Ringkasan Riwayat Medis',
+                    l10n.profileHistoryTitle,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -62,7 +65,7 @@ class HistorySummaryCard extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Memuat ringkasan riwayat...',
+                      l10n.profileHistoryLoading,
                       style: theme.textTheme.bodyMedium,
                     ),
                   ),
@@ -73,7 +76,7 @@ class HistorySummaryCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Ringkasan riwayat gagal dimuat.',
+                    l10n.profileHistoryError,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: colorScheme.error,
                     ),
@@ -83,7 +86,7 @@ class HistorySummaryCard extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: onRetry,
                       icon: const Icon(Icons.refresh),
-                      label: const Text('Coba lagi'),
+                      label: Text(l10n.retry),
                     ),
                   ],
                 ],
@@ -99,12 +102,13 @@ class HistorySummaryCard extends StatelessWidget {
   List<Widget> _content(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
     final records = this.records;
 
     if (records == null || records.isEmpty) {
       return [
         Text(
-          'Belum ada riwayat pemeriksaan untuk akun ini.',
+          l10n.profileHistoryEmpty,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: colorScheme.onSurfaceVariant,
           ),
@@ -113,18 +117,21 @@ class HistorySummaryCard extends StatelessWidget {
     }
 
     final latest = records.first;
-    final diagnosis = ProfileLabels.orNotRecorded(latest.assessmentDiagnosis);
+    final diagnosis = ProfileLabels.orNotRecorded(
+      l10n,
+      latest.assessmentDiagnosis,
+    );
 
     return [
       Text(
-        '${records.length} pemeriksaan tersimpan',
+        l10n.profileHistoryCount(records.length),
         style: theme.textTheme.bodyMedium?.copyWith(
           fontWeight: FontWeight.w600,
         ),
       ),
       const SizedBox(height: 6),
       Text(
-        'Terakhir: ${ProfileLabels.dateTime(latest.createdAt)}',
+        l10n.profileHistoryLast(ProfileLabels.dateTime(l10n, latest.createdAt)),
         style: theme.textTheme.bodySmall?.copyWith(
           color: colorScheme.onSurfaceVariant,
         ),
@@ -141,7 +148,7 @@ class HistorySummaryCard extends StatelessWidget {
           child: TextButton.icon(
             onPressed: onOpenHistory,
             icon: const Icon(Icons.open_in_new),
-            label: const Text('Lihat Istoria'),
+            label: Text(l10n.profileViewIstoria),
           ),
         ),
       ],

@@ -1,3 +1,4 @@
+import '../../app/localization/l10n.dart';
 import 'soap_assessment_plan_validator.dart';
 
 /// Field tanda vital pada bagian Objective form SOAP.
@@ -116,12 +117,8 @@ abstract final class SoapValidator {
   static const int pulseMinPlausible = 30;
   static const int pulseMaxPlausible = 220;
 
-  static const String _invalidNumberMessage = 'Masukkan angka yang valid';
-  static const String _negativeMessage = 'Nilai tidak boleh negatif';
-  static const String _notPositiveMessage = 'Nilai harus lebih dari 0';
-  static const String _wholeNumberMessage = 'Harus berupa bilangan bulat';
-
   static SoapValidationResult validate({
+    required AppLocalizations l10n,
     required String subjectiveText,
     required String subjectiveDetailText,
     required String systolicText,
@@ -132,15 +129,15 @@ abstract final class SoapValidator {
   }) {
     final subjective = subjectiveText.trim();
     final subjectiveError = subjective.isEmpty
-        ? 'Keluhan utama wajib diisi'
+        ? l10n.validationComplaintRequired
         : null;
     final detail = subjectiveDetailText.trim();
 
-    final systolic = _parsePositiveInt(systolicText);
-    final diastolic = _parsePositiveInt(diastolicText);
-    final temperature = _parsePositiveDouble(temperatureText);
-    final weight = _parsePositiveDouble(weightText);
-    final pulse = _parsePositiveInt(pulseText);
+    final systolic = _parsePositiveInt(l10n, systolicText);
+    final diastolic = _parsePositiveInt(l10n, diastolicText);
+    final temperature = _parsePositiveDouble(l10n, temperatureText);
+    final weight = _parsePositiveDouble(l10n, weightText);
+    final pulse = _parsePositiveInt(l10n, pulseText);
 
     final hasErrors =
         subjectiveError != null ||
@@ -235,23 +232,23 @@ abstract final class SoapValidator {
     }
   }
 
-  static _ParsedNumber _parsePositiveInt(String raw) {
-    final parsed = _parseNumber(raw);
+  static _ParsedNumber _parsePositiveInt(AppLocalizations l10n, String raw) {
+    final parsed = _parseNumber(l10n, raw);
     if (parsed.error != null || parsed.value == null) {
       return parsed;
     }
     final value = parsed.value!;
     if (value != value.roundToDouble()) {
-      return const _ParsedNumber(error: _wholeNumberMessage);
+      return _ParsedNumber(error: l10n.validationNumberWhole);
     }
     return _ParsedNumber(value: value);
   }
 
-  static _ParsedNumber _parsePositiveDouble(String raw) {
-    return _parseNumber(raw);
+  static _ParsedNumber _parsePositiveDouble(AppLocalizations l10n, String raw) {
+    return _parseNumber(l10n, raw);
   }
 
-  static _ParsedNumber _parseNumber(String raw) {
+  static _ParsedNumber _parseNumber(AppLocalizations l10n, String raw) {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) {
       return const _ParsedNumber();
@@ -259,13 +256,13 @@ abstract final class SoapValidator {
     final normalized = trimmed.replaceAll(',', '.');
     final value = num.tryParse(normalized);
     if (value == null || value.isNaN || value.isInfinite) {
-      return const _ParsedNumber(error: _invalidNumberMessage);
+      return _ParsedNumber(error: l10n.validationNumberInvalid);
     }
     if (value < 0) {
-      return const _ParsedNumber(error: _negativeMessage);
+      return _ParsedNumber(error: l10n.validationNumberNegative);
     }
     if (value == 0) {
-      return const _ParsedNumber(error: _notPositiveMessage);
+      return _ParsedNumber(error: l10n.validationNumberPositive);
     }
     return _ParsedNumber(value: value);
   }

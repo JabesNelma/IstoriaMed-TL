@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:istoriamed_tl/app/localization/l10n.dart';
 
 import 'app_tab.dart';
 
@@ -22,8 +23,10 @@ class MedicalBottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     Widget tabSlot(AppTab tab) {
+      final label = tab.label(l10n);
       final selected = selectedIndex == tab.index;
       final color = selected
           ? colorScheme.primary
@@ -35,7 +38,7 @@ class MedicalBottomBar extends StatelessWidget {
           child: Semantics(
             button: true,
             selected: selected,
-            label: tab.label,
+            label: label,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
               child: Column(
@@ -48,7 +51,7 @@ class MedicalBottomBar extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    tab.label,
+                    label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelSmall?.copyWith(
@@ -78,7 +81,7 @@ class MedicalBottomBar extends StatelessWidget {
               Expanded(
                 child: Center(
                   child: Tooltip(
-                    message: 'Pemeriksaan Pasien',
+                    message: l10n.examinationTitle,
                     child: Material(
                       color: colorScheme.primary,
                       elevation: 4,
@@ -92,7 +95,7 @@ class MedicalBottomBar extends StatelessWidget {
                           height: 52,
                           child: Semantics(
                             button: true,
-                            label: 'Pemeriksaan Pasien',
+                            label: l10n.examinationTitle,
                             child: Icon(
                               Icons.add,
                               size: 28,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/localization/l10n.dart';
+
 import '../../../data/models/istoria_entry.dart';
 import '../istoria_labels.dart';
 
@@ -16,8 +18,9 @@ class IstoriaTimelineItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
     final record = entry.record;
-    final examinerRole = IstoriaLabels.role(record.examinerRole);
+    final examinerRole = IstoriaLabels.role(l10n, record.examinerRole);
 
     return Card(
       key: ValueKey<String>('istoria-item-${record.id}'),
@@ -49,7 +52,7 @@ class IstoriaTimelineItem extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      IstoriaLabels.dateTime(record.createdAt),
+                      IstoriaLabels.dateTime(l10n, record.createdAt),
                       key: ValueKey<String>('istoria-item-date-${record.id}'),
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: colorScheme.primary,
@@ -65,26 +68,37 @@ class IstoriaTimelineItem extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      IstoriaLabels.orNotRecorded(record.subjective),
+                      IstoriaLabels.orNotRecorded(l10n, record.subjective),
                       style: theme.textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Diagnosis: '
-                      '${IstoriaLabels.orNotRecorded(record.assessmentDiagnosis)}',
+                      l10n.istoriaDiagnosisLine(
+                        IstoriaLabels.orNotRecorded(
+                          l10n,
+                          record.assessmentDiagnosis,
+                        ),
+                      ),
                       style: theme.textTheme.bodyMedium,
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Obat: '
-                      '${IstoriaLabels.medicationNames(entry.prescriptions)}',
+                      l10n.istoriaMedicationLine(
+                        IstoriaLabels.medicationNames(
+                          l10n,
+                          entry.prescriptions,
+                        ),
+                      ),
                       style: theme.textTheme.bodyMedium,
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Pemeriksa: ${record.examinerName} ($examinerRole)',
+                      l10n.istoriaExaminerLine(
+                        record.examinerName,
+                        examinerRole,
+                      ),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -96,7 +110,7 @@ class IstoriaTimelineItem extends StatelessWidget {
               Icon(
                 Icons.chevron_right,
                 color: colorScheme.onSurfaceVariant,
-                semanticLabel: 'Buka detail pemeriksaan',
+                semanticLabel: l10n.openExamDetailSemantics,
               ),
             ],
           ),

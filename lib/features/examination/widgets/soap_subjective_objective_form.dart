@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/localization/l10n.dart';
+
 import '../../../core/policy/role_policy.dart';
 import '../../../core/utils/date_codec.dart';
 import '../../../data/models/enums.dart';
@@ -87,6 +89,8 @@ class _SoapSubjectiveObjectiveFormState
   bool get _canSetCheckup =>
       RolePolicy.can(widget.role, AppCapability.setNextCheckupDate);
 
+  SoapFormLabels get _labels => SoapFormLabels(context.l10n);
+
   DateTime get _examinationDay {
     final raw = widget.examinationDate ?? DateTime.now();
     return DateTime(raw.year, raw.month, raw.day);
@@ -173,7 +177,7 @@ class _SoapSubjectiveObjectiveFormState
       initialDate: initialDate,
       firstDate: today,
       lastDate: DateTime(today.year + 2, today.month, today.day),
-      helpText: SoapFormLabels.pickNextCheckup,
+      helpText: context.l10n.soapPickNextCheckup,
     );
     if (picked == null || !mounted) {
       return;
@@ -187,7 +191,9 @@ class _SoapSubjectiveObjectiveFormState
       return;
     }
     FocusScope.of(context).unfocus();
+    final l10n = context.l10n;
     final result = SoapValidator.validate(
+      l10n: l10n,
       subjectiveText: _subjectiveController.text,
       subjectiveDetailText: _subjectiveDetailController.text,
       systolicText: _systolicController.text,
@@ -197,6 +203,7 @@ class _SoapSubjectiveObjectiveFormState
       pulseText: _pulseController.text,
     );
     final assessmentResult = SoapAssessmentPlanValidator.validate(
+      l10n: l10n,
       role: widget.role,
       quickDiagnosis: _selectedQuickDiagnosis ?? '',
       freeDiagnosisText: _freeDiagnosisController.text,
@@ -267,7 +274,7 @@ class _SoapSubjectiveObjectiveFormState
       }
       setState(() {
         _saving = false;
-        _saveError = SoapFormLabels.saveError;
+        _saveError = _labels.saveError;
       });
     }
   }
@@ -278,22 +285,23 @@ class _SoapSubjectiveObjectiveFormState
       builder: (dialogContext) {
         final theme = Theme.of(dialogContext);
         final colorScheme = theme.colorScheme;
+        final labels = SoapFormLabels(dialogContext.l10n);
         return AlertDialog(
           key: const ValueKey<String>('soap-extreme-dialog'),
           icon: Icon(Icons.warning_amber_rounded, color: colorScheme.error),
-          title: const Text(SoapFormLabels.extremeDialogTitle),
+          title: Text(labels.extremeDialogTitle),
           content: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(SoapFormLabels.extremeDialogMessage),
+                Text(labels.extremeDialogMessage),
                 const SizedBox(height: 12),
                 for (final warning in warnings)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Text(
-                      '• ${SoapFormLabels.extremeWarning(warning)}',
+                      '• ${labels.extremeWarning(warning)}',
                       key: ValueKey<String>(
                         'soap-extreme-warning-${warning.field.name}',
                       ),
@@ -307,12 +315,12 @@ class _SoapSubjectiveObjectiveFormState
             TextButton(
               key: const ValueKey<String>('soap-extreme-cancel'),
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text(SoapFormLabels.extremeCancel),
+              child: Text(labels.extremeCancel),
             ),
             FilledButton(
               key: const ValueKey<String>('soap-extreme-confirm'),
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text(SoapFormLabels.extremeConfirm),
+              child: Text(labels.extremeConfirm),
             ),
           ],
         );
@@ -324,6 +332,7 @@ class _SoapSubjectiveObjectiveFormState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final labels = SoapFormLabels(context.l10n);
     final validation = _validation;
 
     return Card(
@@ -344,7 +353,7 @@ class _SoapSubjectiveObjectiveFormState
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    SoapFormLabels.sectionTitle,
+                    labels.sectionTitle,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -354,14 +363,14 @@ class _SoapSubjectiveObjectiveFormState
             ),
             const SizedBox(height: 4),
             Text(
-              SoapFormLabels.stageTitle,
+              labels.stageTitle,
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
             ),
             const SizedBox(height: 4),
             Text(
-              SoapFormLabels.stageNote,
+              labels.stageNote,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -369,7 +378,7 @@ class _SoapSubjectiveObjectiveFormState
             const SizedBox(height: 16),
             _SectionHeader(
               icon: Icons.record_voice_over_outlined,
-              title: SoapFormLabels.subjectiveSection,
+              title: labels.subjectiveSection,
             ),
             const SizedBox(height: 8),
             TextField(
@@ -381,8 +390,8 @@ class _SoapSubjectiveObjectiveFormState
               minLines: 2,
               maxLines: 4,
               decoration: InputDecoration(
-                labelText: SoapFormLabels.complaintLabel,
-                hintText: SoapFormLabels.complaintHint,
+                labelText: labels.complaintLabel,
+                hintText: labels.complaintHint,
                 errorText: validation?.subjectiveError,
                 border: const OutlineInputBorder(),
               ),
@@ -396,19 +405,19 @@ class _SoapSubjectiveObjectiveFormState
               textInputAction: TextInputAction.newline,
               minLines: 1,
               maxLines: 3,
-              decoration: const InputDecoration(
-                labelText: SoapFormLabels.complaintDetailLabel,
+              decoration: InputDecoration(
+                labelText: labels.complaintDetailLabel,
                 border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 20),
             _SectionHeader(
               icon: Icons.monitor_heart_outlined,
-              title: SoapFormLabels.objectiveSection,
+              title: labels.objectiveSection,
             ),
             const SizedBox(height: 4),
             Text(
-              'Semua tanda vital opsional. Isi hanya yang diukur.',
+              labels.vitalsNote,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -418,7 +427,7 @@ class _SoapSubjectiveObjectiveFormState
               first: _numberField(
                 key: const ValueKey<String>('soap-systolic'),
                 controller: _systolicController,
-                label: SoapFormLabels.systolicLabel,
+                label: labels.systolicLabel,
                 errorText: validation?.systolicError,
                 allowDecimal: false,
                 textInputAction: TextInputAction.next,
@@ -426,7 +435,7 @@ class _SoapSubjectiveObjectiveFormState
               second: _numberField(
                 key: const ValueKey<String>('soap-diastolic'),
                 controller: _diastolicController,
-                label: SoapFormLabels.diastolicLabel,
+                label: labels.diastolicLabel,
                 errorText: validation?.diastolicError,
                 allowDecimal: false,
                 textInputAction: TextInputAction.next,
@@ -437,7 +446,7 @@ class _SoapSubjectiveObjectiveFormState
               first: _numberField(
                 key: const ValueKey<String>('soap-temperature'),
                 controller: _temperatureController,
-                label: SoapFormLabels.temperatureLabel,
+                label: labels.temperatureLabel,
                 errorText: validation?.temperatureError,
                 allowDecimal: true,
                 textInputAction: TextInputAction.next,
@@ -445,7 +454,7 @@ class _SoapSubjectiveObjectiveFormState
               second: _numberField(
                 key: const ValueKey<String>('soap-weight'),
                 controller: _weightController,
-                label: SoapFormLabels.weightLabel,
+                label: labels.weightLabel,
                 errorText: validation?.weightError,
                 allowDecimal: true,
                 textInputAction: TextInputAction.next,
@@ -455,7 +464,7 @@ class _SoapSubjectiveObjectiveFormState
             _numberField(
               key: const ValueKey<String>('soap-pulse'),
               controller: _pulseController,
-              label: SoapFormLabels.pulseLabel,
+              label: labels.pulseLabel,
               errorText: validation?.pulseError,
               allowDecimal: false,
               textInputAction: TextInputAction.done,
@@ -477,7 +486,7 @@ class _SoapSubjectiveObjectiveFormState
               key: const ValueKey<String>('soap-submit'),
               onPressed: _submitting ? null : _submit,
               icon: const Icon(Icons.fact_check_outlined),
-              label: const Text(SoapFormLabels.submitButton),
+              label: Text(labels.submitButton),
             ),
             if (_validatedData != null) ...[
               const SizedBox(height: 16),
@@ -495,11 +504,7 @@ class _SoapSubjectiveObjectiveFormState
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.save_outlined),
-                label: Text(
-                  _saving
-                      ? SoapFormLabels.savingButton
-                      : SoapFormLabels.saveButton,
-                ),
+                label: Text(_saving ? labels.savingButton : labels.saveButton),
               ),
               if (_saveError != null) ...[
                 const SizedBox(height: 8),
@@ -534,7 +539,7 @@ class _SoapSubjectiveObjectiveFormState
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              SoapFormLabels.saveSuccess,
+                              labels.saveSuccess,
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: colorScheme.onPrimaryContainer,
                                 fontWeight: FontWeight.w700,
@@ -542,7 +547,7 @@ class _SoapSubjectiveObjectiveFormState
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              SoapFormLabels.saveImmutableNote,
+                              labels.saveImmutableNote,
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: colorScheme.onPrimaryContainer,
                               ),
@@ -564,17 +569,18 @@ class _SoapSubjectiveObjectiveFormState
   Widget _buildAssessmentSection(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final labels = SoapFormLabels(context.l10n);
     final assessmentError = _assessmentValidation?.quickDiagnosisError;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _SectionHeader(
           icon: Icons.medical_services_outlined,
-          title: SoapFormLabels.assessmentSection,
+          title: labels.assessmentSection,
         ),
         const SizedBox(height: 4),
         Text(
-          SoapFormLabels.assessmentQuickHint,
+          labels.assessmentQuickHint,
           style: theme.textTheme.bodySmall?.copyWith(
             color: colorScheme.onSurfaceVariant,
           ),
@@ -617,9 +623,9 @@ class _SoapSubjectiveObjectiveFormState
           onChanged: _handleChanged,
           textCapitalization: TextCapitalization.sentences,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(
-            labelText: SoapFormLabels.freeDiagnosisLabel,
-            hintText: SoapFormLabels.freeDiagnosisHint,
+          decoration: InputDecoration(
+            labelText: labels.freeDiagnosisLabel,
+            hintText: labels.freeDiagnosisHint,
             border: OutlineInputBorder(),
           ),
         ),
@@ -630,6 +636,7 @@ class _SoapSubjectiveObjectiveFormState
   Widget _buildPlanSection(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final labels = SoapFormLabels(context.l10n);
     final prescriptionValidations =
         _assessmentValidation?.prescriptionValidations;
     final nextCheckupError = _assessmentValidation?.nextCheckupDateError;
@@ -638,7 +645,7 @@ class _SoapSubjectiveObjectiveFormState
       children: [
         _SectionHeader(
           icon: Icons.assignment_outlined,
-          title: SoapFormLabels.planSection,
+          title: labels.planSection,
         ),
         const SizedBox(height: 12),
         TextField(
@@ -649,23 +656,23 @@ class _SoapSubjectiveObjectiveFormState
           textInputAction: TextInputAction.newline,
           minLines: 1,
           maxLines: 3,
-          decoration: const InputDecoration(
-            labelText: SoapFormLabels.planNoteLabel,
-            hintText: SoapFormLabels.planNoteHint,
+          decoration: InputDecoration(
+            labelText: labels.planNoteLabel,
+            hintText: labels.planNoteHint,
             border: OutlineInputBorder(),
           ),
         ),
         if (_canPrescribe) ...[
           const SizedBox(height: 16),
           Text(
-            SoapFormLabels.prescriptionsTitle,
+            labels.prescriptionsTitle,
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 4),
           Text(
-            SoapFormLabels.prescriptionsEmptyNote,
+            labels.prescriptionsEmptyNote,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
@@ -687,13 +694,13 @@ class _SoapSubjectiveObjectiveFormState
             key: const ValueKey<String>('soap-prescription-add'),
             onPressed: _addPrescription,
             icon: const Icon(Icons.add),
-            label: const Text(SoapFormLabels.addPrescription),
+            label: Text(labels.addPrescription),
           ),
         ],
         if (_canSetCheckup) ...[
           const SizedBox(height: 16),
           Text(
-            SoapFormLabels.appointmentSection,
+            labels.appointmentSection,
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
             ),
@@ -706,13 +713,13 @@ class _SoapSubjectiveObjectiveFormState
             keyboardType: TextInputType.datetime,
             textInputAction: TextInputAction.done,
             decoration: InputDecoration(
-              labelText: SoapFormLabels.nextCheckupLabel,
-              hintText: SoapFormLabels.nextCheckupHint,
+              labelText: labels.nextCheckupLabel,
+              hintText: labels.nextCheckupHint,
               errorText: nextCheckupError,
               border: const OutlineInputBorder(),
               suffixIcon: IconButton(
                 key: const ValueKey<String>('soap-next-checkup-pick'),
-                tooltip: SoapFormLabels.pickNextCheckup,
+                tooltip: labels.pickNextCheckup,
                 onPressed: _pickNextCheckupDate,
                 icon: const Icon(Icons.calendar_month_outlined),
               ),
@@ -729,6 +736,7 @@ class _SoapSubjectiveObjectiveFormState
     required SoapPrescriptionValidation? validation,
   }) {
     final theme = Theme.of(context);
+    final labels = SoapFormLabels(context.l10n);
     final entry = _prescriptions[index];
     final errors = validation?.errors;
     return Container(
@@ -745,7 +753,7 @@ class _SoapSubjectiveObjectiveFormState
             children: [
               Expanded(
                 child: Text(
-                  '${SoapFormLabels.prescriptionItemTitle} ${index + 1}',
+                  '${labels.prescriptionItemTitle} ${index + 1}',
                   style: theme.textTheme.labelLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -754,7 +762,7 @@ class _SoapSubjectiveObjectiveFormState
               if (_prescriptions.length > 1)
                 IconButton(
                   key: ValueKey<String>('soap-prescription-remove-$index'),
-                  tooltip: SoapFormLabels.removePrescription,
+                  tooltip: labels.removePrescription,
                   onPressed: () => _removePrescription(index),
                   icon: const Icon(Icons.delete_outline),
                 ),
@@ -768,7 +776,7 @@ class _SoapSubjectiveObjectiveFormState
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
-              labelText: SoapFormLabels.medicineNameLabel,
+              labelText: labels.medicineNameLabel,
               errorText: errors?.medicineNameError,
               border: const OutlineInputBorder(),
             ),
@@ -780,7 +788,7 @@ class _SoapSubjectiveObjectiveFormState
             onChanged: _handleChanged,
             textInputAction: TextInputAction.next,
             decoration: InputDecoration(
-              labelText: SoapFormLabels.dosageLabel,
+              labelText: labels.dosageLabel,
               errorText: errors?.dosageError,
               border: const OutlineInputBorder(),
             ),
@@ -794,7 +802,7 @@ class _SoapSubjectiveObjectiveFormState
               keyboardType: const TextInputType.numberWithOptions(signed: true),
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
-                labelText: SoapFormLabels.frequencyLabel,
+                labelText: labels.frequencyLabel,
                 errorText: errors?.frequencyError,
                 border: const OutlineInputBorder(),
               ),
@@ -806,7 +814,7 @@ class _SoapSubjectiveObjectiveFormState
               keyboardType: const TextInputType.numberWithOptions(signed: true),
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
-                labelText: SoapFormLabels.durationLabel,
+                labelText: labels.durationLabel,
                 errorText: errors?.durationError,
                 border: const OutlineInputBorder(),
               ),
@@ -819,8 +827,8 @@ class _SoapSubjectiveObjectiveFormState
             onChanged: _handleChanged,
             textInputAction: TextInputAction.done,
             decoration: InputDecoration(
-              labelText: SoapFormLabels.reminderTimesLabel,
-              hintText: SoapFormLabels.reminderTimesHint,
+              labelText: labels.reminderTimesLabel,
+              hintText: labels.reminderTimesHint,
               errorText: errors?.reminderTimesError,
               border: const OutlineInputBorder(),
             ),
@@ -831,6 +839,7 @@ class _SoapSubjectiveObjectiveFormState
   }
 
   Widget _buildRoleRestrictedNotice(ThemeData theme, ColorScheme colorScheme) {
+    final labels = SoapFormLabels(context.l10n);
     return Container(
       key: const ValueKey<String>('soap-role-restricted'),
       padding: const EdgeInsets.all(12),
@@ -852,14 +861,14 @@ class _SoapSubjectiveObjectiveFormState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  SoapFormLabels.roleRestrictedTitle,
+                  labels.roleRestrictedTitle,
                   style: theme.textTheme.labelLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  SoapFormLabels.roleRestrictedMessage,
+                  labels.roleRestrictedMessage,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -891,7 +900,7 @@ class _SoapSubjectiveObjectiveFormState
       textInputAction: textInputAction,
       decoration: InputDecoration(
         labelText: label,
-        helperText: SoapFormLabels.optionalHint,
+        helperText: _labels.optionalHint,
         errorText: errorText,
         border: const OutlineInputBorder(),
       ),
@@ -992,6 +1001,7 @@ class _ValidatedSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final labels = SoapFormLabels(context.l10n);
     final subjectiveObjective = data.subjectiveObjective;
     final assessmentPlan = data.assessmentPlan;
     final showAssessment = RolePolicy.can(
@@ -1020,7 +1030,7 @@ class _ValidatedSummary extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  SoapFormLabels.validatedTitle,
+                  labels.validatedTitle,
                   style: theme.textTheme.titleSmall?.copyWith(
                     color: colorScheme.onSecondaryContainer,
                     fontWeight: FontWeight.w700,
@@ -1031,79 +1041,79 @@ class _ValidatedSummary extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           _SummaryRow(
-            label: 'Keluhan utama',
+            label: labels.l10n.soapSummaryComplaint,
             valueKey: const ValueKey<String>('soap-summary-subjective'),
             value: subjectiveObjective.subjective,
           ),
           if (subjectiveObjective.subjectiveDetail != null)
             _SummaryRow(
-              label: 'Deskripsi tambahan',
+              label: labels.l10n.soapSummaryDetail,
               valueKey: const ValueKey<String>('soap-summary-detail'),
               value: subjectiveObjective.subjectiveDetail!,
             ),
           _SummaryRow(
-            label: 'Tekanan darah',
+            label: labels.l10n.soapSummaryBloodPressure,
             valueKey: const ValueKey<String>('soap-summary-blood-pressure'),
-            value: SoapFormLabels.bloodPressure(
+            value: labels.bloodPressure(
               subjectiveObjective.bloodPressureSystolic,
               subjectiveObjective.bloodPressureDiastolic,
             ),
           ),
           _SummaryRow(
-            label: 'Suhu tubuh',
+            label: labels.l10n.soapSummaryTemperature,
             valueKey: const ValueKey<String>('soap-summary-temperature'),
-            value: SoapFormLabels.temperature(subjectiveObjective.temperature),
+            value: labels.temperature(subjectiveObjective.temperature),
           ),
           _SummaryRow(
-            label: 'Berat badan',
+            label: labels.l10n.soapSummaryWeight,
             valueKey: const ValueKey<String>('soap-summary-weight'),
-            value: SoapFormLabels.weight(subjectiveObjective.weight),
+            value: labels.weight(subjectiveObjective.weight),
           ),
           _SummaryRow(
-            label: 'Denyut nadi',
+            label: labels.l10n.soapSummaryPulse,
             valueKey: const ValueKey<String>('soap-summary-pulse'),
-            value: SoapFormLabels.pulse(subjectiveObjective.pulse),
+            value: labels.pulse(subjectiveObjective.pulse),
           ),
           if (showAssessment)
             _SummaryRow(
-              label: SoapFormLabels.summaryDiagnosis,
+              label: labels.summaryDiagnosis,
               valueKey: const ValueKey<String>('soap-summary-diagnosis'),
-              value:
-                  assessmentPlan.assessmentDiagnosis ??
-                  SoapFormLabels.notFilled,
+              value: assessmentPlan.assessmentDiagnosis ?? labels.notFilled,
             ),
           if (showPlan && assessmentPlan.treatmentPlan != null)
             _SummaryRow(
-              label: SoapFormLabels.summaryPlanNote,
+              label: labels.summaryPlanNote,
               valueKey: const ValueKey<String>('soap-summary-plan-note'),
               value: assessmentPlan.treatmentPlan!,
             ),
           if (showPlan)
             _SummaryRow(
-              label: SoapFormLabels.summaryPrescriptions,
+              label: labels.summaryPrescriptions,
               valueKey: const ValueKey<String>('soap-summary-prescriptions'),
               value: assessmentPlan.prescriptions.isEmpty
-                  ? SoapFormLabels.summaryPrescriptionEmpty
+                  ? labels.summaryPrescriptionEmpty
                   : assessmentPlan.prescriptions
                         .map(
-                          (item) =>
-                              '${item.medicineName} (${item.dosage}, '
-                              '${item.frequencyPerDay}x/hari, '
-                              '${item.durationDays} hari)',
+                          (item) => labels.l10n.soapPrescriptionSummary(
+                            item.medicineName,
+                            item.dosage,
+                            item.frequencyPerDay,
+                            item.durationDays,
+                          ),
                         )
                         .join('; '),
             ),
           if (showPlan)
             _SummaryRow(
-              label: SoapFormLabels.summaryNextCheckup,
+              label: labels.summaryNextCheckup,
               valueKey: const ValueKey<String>('soap-summary-next-checkup'),
               value:
                   DateCodec.formatDateOnly(assessmentPlan.nextCheckupDate) ??
-                  SoapFormLabels.notFilled,
+                  labels.notFilled,
             ),
           const SizedBox(height: 8),
           Text(
-            SoapFormLabels.validatedStageNote,
+            labels.validatedStageNote,
             style: theme.textTheme.bodySmall?.copyWith(
               color: colorScheme.onSecondaryContainer,
             ),

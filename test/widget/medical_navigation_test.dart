@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/app/app.dart';
+import 'package:istoriamed_tl/data/providers/locale_controller.dart';
 import 'package:istoriamed_tl/data/database/app_database.dart';
 import 'package:istoriamed_tl/data/database/seed/demo_seed_data.dart';
 import 'package:istoriamed_tl/data/models/enums.dart';
@@ -40,7 +41,12 @@ void main() {
   });
 
   Future<void> pumpApp(WidgetTester tester) async {
-    await tester.pumpWidget(IstoriaMedApp(activeAccountController: controller));
+    await tester.pumpWidget(
+      IstoriaMedApp(
+        activeAccountController: controller,
+        localeController: LocaleController(initialLocale: const Locale('id')),
+      ),
+    );
     await tester.pump();
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 60)),

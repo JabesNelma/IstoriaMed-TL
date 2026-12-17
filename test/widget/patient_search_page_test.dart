@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:istoriamed_tl/app/localization/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/app/providers/active_account_scope.dart';
 import 'package:istoriamed_tl/app/theme/app_theme.dart';
@@ -56,6 +57,9 @@ void main() {
       ActiveAccountScope(
         controller: controller,
         child: MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('id'),
           theme: theme ?? AppTheme.light,
           home: const PatientSearchPage(),
         ),
@@ -103,7 +107,7 @@ void main() {
     expect(
       find.descendant(
         of: resultById(DemoSeedData.patient1Id),
-        matching: find.textContaining('12/04/1998'),
+        matching: find.textContaining('12 April 1998'),
       ),
       findsOneWidget,
     );
@@ -235,7 +239,7 @@ void main() {
             .data,
         'Maria da Costa Demo',
       );
-      expect(find.textContaining('01/01/1990'), findsWidgets);
+      expect(find.textContaining('1 Januari 1990'), findsWidgets);
 
       // Akun aktif tetap dokter yang sedang login, bukan pasien terpilih.
       expect(controller.activeUserId, DemoSeedData.doctorId);

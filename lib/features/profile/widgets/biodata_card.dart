@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/localization/l10n.dart';
+
 import '../../../data/models/user.dart';
 import '../profile_labels.dart';
 
@@ -12,18 +14,22 @@ class BiodataCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final entries = <(String, String)>[
-      ('Nama lengkap', ProfileLabels.orNotRecorded(user.fullName)),
+      (l10n.biodataFullName, ProfileLabels.orNotRecorded(l10n, user.fullName)),
       (
-        'Tanggal lahir',
-        ProfileLabels.birthDate(user.birthDate, user.birthYear),
+        l10n.biodataBirthDate,
+        ProfileLabels.birthDate(l10n, user.birthDate, user.birthYear),
       ),
-      ('Jenis kelamin', ProfileLabels.gender(user.gender)),
-      ('Município', ProfileLabels.orNotRecorded(user.municipality)),
-      ('Postu', ProfileLabels.orNotRecorded(user.postu)),
-      ('Suco', ProfileLabels.orNotRecorded(user.suco)),
-      ('Aldeia', ProfileLabels.orNotRecorded(user.aldeia)),
-      ('Nomor telepon', ProfileLabels.orNotRecorded(user.phone)),
+      (l10n.biodataGender, ProfileLabels.gender(l10n, user.gender)),
+      (
+        l10n.biodataMunicipality,
+        ProfileLabels.orNotRecorded(l10n, user.municipality),
+      ),
+      (l10n.biodataPostu, ProfileLabels.orNotRecorded(l10n, user.postu)),
+      (l10n.biodataSuco, ProfileLabels.orNotRecorded(l10n, user.suco)),
+      (l10n.biodataAldeia, ProfileLabels.orNotRecorded(l10n, user.aldeia)),
+      (l10n.biodataPhone, ProfileLabels.orNotRecorded(l10n, user.phone)),
     ];
 
     return Card(
@@ -42,7 +48,7 @@ class BiodataCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Biodata',
+                  l10n.biodataTitle,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),

@@ -1,4 +1,6 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:istoriamed_tl/l10n/generated/app_localizations.dart';
 import 'package:istoriamed_tl/features/examination/soap_form_labels.dart';
 import 'package:istoriamed_tl/features/examination/soap_validator.dart';
 
@@ -12,6 +14,7 @@ SoapValidationResult _validate({
   String pulse = '',
 }) {
   return SoapValidator.validate(
+    l10n: _l10n,
     subjectiveText: subjective,
     subjectiveDetailText: detail,
     systolicText: systolic,
@@ -21,6 +24,8 @@ SoapValidationResult _validate({
     pulseText: pulse,
   );
 }
+
+final _l10n = lookupAppLocalizations(const Locale('id'));
 
 void main() {
   group('SoapValidator', () {
@@ -156,7 +161,7 @@ void main() {
         (warning) => warning.field == SoapVitalField.systolic,
       );
       expect(
-        SoapFormLabels.extremeWarning(systolicWarning),
+        SoapFormLabels(_l10n).extremeWarning(systolicWarning),
         'Tekanan darah sistolik (300 mmHg) di luar rentang wajar 60–250 mmHg.',
       );
     });

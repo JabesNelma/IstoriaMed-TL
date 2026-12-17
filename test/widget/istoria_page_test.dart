@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:istoriamed_tl/app/localization/l10n.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:istoriamed_tl/app/providers/active_account_scope.dart';
 import 'package:istoriamed_tl/app/theme/app_theme.dart';
@@ -55,6 +56,9 @@ void main() {
       ActiveAccountScope(
         controller: controller,
         child: MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('id'),
           theme: theme ?? AppTheme.light,
           home: Scaffold(body: IstoriaPage()),
         ),
@@ -98,7 +102,10 @@ void main() {
               ),
             )
             .data,
-        IstoriaLabels.dateTime(DateTime.parse(DemoSeedData.record2CreatedAt)),
+        IstoriaLabels.dateTime(
+          lookupAppLocalizations(const Locale('id')),
+          DateTime.parse(DemoSeedData.record2CreatedAt),
+        ),
       );
       expect(
         find.descendant(
@@ -176,7 +183,10 @@ void main() {
               find.byKey(const ValueKey<String>('istoria-detail-date')),
             )
             .data,
-        IstoriaLabels.dateTime(DateTime.parse(DemoSeedData.record2CreatedAt)),
+        IstoriaLabels.dateTime(
+          lookupAppLocalizations(const Locale('id')),
+          DateTime.parse(DemoSeedData.record2CreatedAt),
+        ),
       );
       expect(
         tester
@@ -228,7 +238,7 @@ void main() {
               find.byKey(const ValueKey<String>('istoria-detail-next-checkup')),
             )
             .data,
-        '20/12/2026',
+        '20 Desember 2026',
       );
       expect(find.text('Amlodipine (demo)'), findsOneWidget);
       expect(find.text('Dosis/aturan pakai: Sesuai instruksi demo'), findsOne);
@@ -249,7 +259,7 @@ void main() {
       expect(find.textContaining('read-only'), findsOneWidget);
 
       // Kembali ke timeline.
-      await tester.pageBack();
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('Istoria Pribadi'), findsOneWidget);
     },
@@ -363,6 +373,9 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('id'),
         theme: AppTheme.light,
         home: const Scaffold(body: IstoriaPage()),
       ),
@@ -400,7 +413,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      await tester.pageBack();
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../app/localization/l10n.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../core/utils/demo_qr_payload.dart';
@@ -15,6 +17,7 @@ class QrDemoDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
     final payload = DemoQrPayload.forUser(user);
 
     return Dialog(
@@ -27,12 +30,12 @@ class QrDemoDialog extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Row(
+              Row(
                 children: [
-                  Icon(Icons.qr_code_2),
-                  SizedBox(width: 8),
-                  Expanded(child: Text('QR Identitas')),
-                  DemoBadge(),
+                  const Icon(Icons.qr_code_2),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(l10n.qrDialogTitle)),
+                  const DemoBadge(),
                 ],
               ),
               const SizedBox(height: 16),
@@ -56,15 +59,13 @@ class QrDemoDialog extends StatelessWidget {
                       dataModuleShape: QrDataModuleShape.square,
                       color: Colors.black,
                     ),
-                    semanticsLabel: 'QR identifier demo non-sensitif',
+                    semanticsLabel: l10n.qrSemantics,
                   ),
                 ),
               ),
               const SizedBox(height: 12),
               Text(
-                'Hanya berisi identifier demo acak non-sensitif. '
-                'Tidak memuat nama, tanggal lahir, alergi, diagnosis, atau '
-                'data kesehatan lain.',
+                l10n.qrDialogNote,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
@@ -83,7 +84,7 @@ class QrDemoDialog extends StatelessWidget {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Tutup'),
+                  child: Text(l10n.close),
                 ),
               ),
             ],

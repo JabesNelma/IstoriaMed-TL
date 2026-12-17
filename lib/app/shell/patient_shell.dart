@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:istoriamed_tl/app/localization/l10n.dart';
 import 'package:istoriamed_tl/app/providers/active_account_scope.dart';
 import 'package:istoriamed_tl/app/shell/app_shell.dart';
 import 'package:istoriamed_tl/app/shell/app_tab.dart';
@@ -79,6 +80,8 @@ class _PatientShellState extends State<PatientShell> {
         RolePolicy.canAccessOtherPatients(user.role) &&
         RolePolicy.can(user.role, AppCapability.createExamination);
 
+    final l10n = context.l10n;
+
     return PopScope(
       canPop: _selectedIndex == AppTab.home.index,
       onPopInvokedWithResult: (didPop, result) {
@@ -102,8 +105,8 @@ class _PatientShellState extends State<PatientShell> {
                     NavigationDestination(
                       icon: Icon(tab.icon),
                       selectedIcon: Icon(tab.selectedIcon),
-                      label: tab.label,
-                      tooltip: tab.label,
+                      label: tab.label(l10n),
+                      tooltip: tab.label(l10n),
                     ),
                 ],
               ),
