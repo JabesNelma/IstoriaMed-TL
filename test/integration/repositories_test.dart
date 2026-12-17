@@ -178,6 +178,42 @@ void main() {
       },
     );
 
+    test('filter tanggal lahir persis dan kombinasi filter', () async {
+      final byExactDate = await userRepository.searchPatients(
+        birthDate: DateTime(2005, 2, 20),
+      );
+      expect(byExactDate.map((u) => u.id), <String>[DemoSeedData.patient3Id]);
+
+      final combined = await userRepository.searchPatients(
+        query: 'mar',
+        birthYear: 1998,
+        birthDate: DateTime(1998, 4, 12),
+      );
+      expect(combined.map((u) => u.id), <String>[DemoSeedData.patient1Id]);
+
+      final dateMismatch = await userRepository.searchPatients(
+        query: 'mar',
+        birthDate: DateTime(1998, 4, 13),
+      );
+      expect(dateMismatch, isEmpty);
+
+      // Tanggal lahir dari filter tetap bekerja untuk pasien yang hanya punya
+      // birth_date tanpa birth_year.
+      await userRepository.insert(
+        buildUser(
+          id: 'patient-date-filter-demo',
+          fullName: 'Pasien Filter Tanggal Demo',
+          role: UserRole.patient,
+          birthDate: '1977-07-07',
+          birthYear: null,
+        ),
+      );
+      final byDateOnly = await userRepository.searchPatients(
+        birthDate: DateTime(1977, 7, 7),
+      );
+      expect(byDateOnly.map((u) => u.id), <String>['patient-date-filter-demo']);
+    });
+
     test(
       'CRUD pengguna dan role tidak bisa diubah lewat update profil',
       () async {

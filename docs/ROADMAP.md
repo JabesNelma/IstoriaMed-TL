@@ -102,7 +102,7 @@ memverifikasi tanpa menandai pekerjaan besar selesai sekaligus.
     mengikuti `reminder_times`; tidak ada reminder duplikat saat screen
     dibuka ulang.
 
--   [ ] **v0.0.11** - Flow Pemeriksaan Pasien dan pencarian. Tambahkan
+-   [x] **v0.0.11** - Flow Pemeriksaan Pasien dan pencarian. Tambahkan
     tombol `+` tengah khusus tenaga medis, pencarian parsial nama,
     filter tanggal/tahun lahir, daftar hasil, dan pemilihan pasien yang
     tidak ambigu. **E2E/QA:** tombol `+` hanya muncul untuk

@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../../core/utils/date_codec.dart';
 import '../database/database_schema.dart';
 import '../models/enums.dart';
 import '../models/user.dart';
@@ -98,11 +99,18 @@ class UserRepository extends BaseRepository {
     );
   }
 
-  /// Pencarian pasien parsial berdasarkan nama dengan filter tahun lahir.
+  /// Pencarian pasien parsial berdasarkan nama dengan filter tanggal atau
+  /// tahun lahir.
   ///
   /// Seluruh nilai diikat melalui parameter; wildcard `%`, `_`, dan `\` pada
-  /// input pengguna di-escape agar pencarian bersifat literal.
-  Future<List<User>> searchPatients({String query = '', int? birthYear}) async {
+  /// input pengguna di-escape agar pencarian bersifat literal. Filter
+  /// [birthDate] mencocokkan `birth_date` secara persis, sedangkan
+  /// [birthYear] mencocokkan `birth_year` atau tahun pada `birth_date`.
+  Future<List<User>> searchPatients({
+    String query = '',
+    int? birthYear,
+    DateTime? birthDate,
+  }) async {
     final db = await this.db;
     final escaped = _escapeLike(query.trim());
     final pattern = '%$escaped%';
@@ -111,6 +119,10 @@ class UserRepository extends BaseRepository {
       "full_name COLLATE NOCASE LIKE ? ESCAPE '\\'",
     ];
     final args = <Object?>[UserRole.patient.dbValue, pattern];
+    if (birthDate != null) {
+      conditions.add('birth_date = ?');
+      args.add(DateCodec.formatDateOnly(birthDate));
+    }
     if (birthYear != null) {
       conditions.add(
         '(birth_year = ? OR (birth_date IS NOT NULL AND '
