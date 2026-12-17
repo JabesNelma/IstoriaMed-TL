@@ -80,7 +80,7 @@ memverifikasi tanpa menandai pekerjaan besar selesai sekaligus.
     switcher tidak ada di release build; payload QR tidak memuat
     PII/PHI; biometric mock jelas berlabel SIMULASI.
 
--   [ ] **v0.0.8** - Home pasien. Tampilkan kartu golongan darah/alergi,
+-   [x] **v0.0.8** - Home pasien. Tampilkan kartu golongan darah/alergi,
     jadwal obat hari ini, dan kontrol berikutnya dari database lokal.
     Tambahkan empty state dan peringatan alergi. **E2E/QA:** test
     membuktikan hanya data akun aktif yang tampil; alergi kosong/tidak

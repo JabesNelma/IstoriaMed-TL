@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../../core/utils/date_codec.dart';
 import '../database/database_schema.dart';
 import '../models/notification.dart';
 import 'base_repository.dart';
@@ -56,6 +57,30 @@ class NotificationRepository extends BaseRepository {
 
   Future<List<Notification>> listIncompleteByUser(String userId) {
     return listByUser(userId, isCompleted: false);
+  }
+
+  /// Daftar notifikasi milik [userId] dengan `scheduled_time` pada rentang
+  /// `[startUtc, endUtc)`.
+  ///
+  /// Timestamp disimpan dalam ISO-8601 UTC sehingga perbandingan teks
+  /// konsisten untuk format yang sama.
+  Future<List<Notification>> listByUserScheduledBetween(
+    String userId, {
+    required DateTime startUtc,
+    required DateTime endUtc,
+  }) async {
+    final db = await this.db;
+    final rows = await db.query(
+      DatabaseSchema.notificationsTable,
+      where: 'user_id = ? AND scheduled_time >= ? AND scheduled_time < ?',
+      whereArgs: <Object?>[
+        userId,
+        DateCodec.formatTimestamp(startUtc),
+        DateCodec.formatTimestamp(endUtc),
+      ],
+      orderBy: 'scheduled_time ASC, id ASC',
+    );
+    return rows.map(Notification.fromMap).toList(growable: false);
   }
 
   /// Menandai notifikasi selesai dan mengisi `completed_at`.
