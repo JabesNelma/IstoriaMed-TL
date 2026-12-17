@@ -1,0 +1,19 @@
+# Known Issues dan Risiko — Fase 1 (v0.1.0 RC Lokal)
+
+Daftar ini berlaku untuk release candidate lokal fase 1. Tidak ada fitur baru
+di luar scope setelah feature freeze v0.1.0.
+
+| # | Area | Deskripsi | Dampak | Status / mitigasi |
+|---|------|-----------|--------|-------------------|
+| 1 | Validasi perangkat | Smoke test pada perangkat Android fisik dan airplane mode fisik belum dijalankan pada environment ini (hanya Linux desktop dan Chrome yang terdeteksi; `adb` tidak tersedia). | Perilaku runtime Android native, airplane mode fisik, dan cold start perangkat belum terbukti secara manual. | Build debug APK berhasil dibuat (`flutter build apk --debug`); seluruh alur diverifikasi lewat unit/widget/integration test SQLite lokal. Langkah smoke test manual terdokumentasi di `docs/releases/v0.1.0.md`. |
+| 2 | Notifikasi | Fase 1 hanya menyediakan pengingat **dalam aplikasi**; belum ada local notification/push notification OS. | Pengingat tidak muncul saat aplikasi tertutup. | UI menjelaskan bahwa pengingat bersifat in-app; reminder tetap berfungsi dan persisten di database. |
+| 3 | Keamanan penyimpanan | Database SQLite lokal tidak dienkripsi. | Data lokal dapat dibaca/dimodifikasi bila perangkat atau filesystem dikuasai pihak lain. | Didokumentasikan di `docs/SECURITY_LIMITS.md`; jangan gunakan data nyata pada fase 1. |
+| 4 | Kontrol akses | Role switcher dan akun aktif disimpan lokal; bukan autentikasi/RBAC aman untuk produksi. | Siapa pun dengan akses ke perangkat debug/demo dapat berpindah akun demo. | Role switcher dan reset demo hanya di debug/demo (`kDebugMode`) dan berlabel SIMULASI; dokumen batasan keamanan tersedia. |
+| 5 | Audit trail | "Immutable" hanya ditegakkan di UI dan repository aplikasi, bukan trigger/keamanan SQLite. | Database dapat dimodifikasi di luar aplikasi oleh pemilik perangkat. | Tidak ada edit/hapus pemeriksaan di aplikasi; metadata audit diisi otomatis dan update/delete ditolak repository. |
+| 6 | Biometrik | Sidik jari adalah simulasi/mock berbasis token dummy; bukan verifikasi identitas resmi. | Tidak boleh dianggap identitas resmi atau bukti biometrik. | Berlabel SIMULASI; tidak ada template/gambar biometrik yang disimpan. |
+| 7 | Bahasa Tetum | Flutter/Material belum mendukung locale `tet`, sehingga teks bawaan widget Material/Cupertino memakai fallback Português. | Sebagian kecil teks sistem (mis. date picker bawaan) berbahasa Português pada locale Tetum. | Teks aplikasi memakai ARB Tetum; fallback terdokumentasi sejak v0.0.17. |
+| 8 | Konten notifikasi tersimpan | Judul/isi notifikasi yang dibentuk `ReminderScheduler`/seeder disimpan berbahasa Indonesia dan tidak ditulis ulang saat locale berubah. | Konten reminder lama tetap berbahasa Indonesia setelah ganti bahasa. | Diterima untuk fase 1; label UI tetap mengikuti locale aktif. |
+| 9 | Schema/migrasi | Schema fase 1 masih versi 1; mekanisme migration diuji dengan migration sintetis v2/v3. | Migration data nyata belum ada sampai schema berubah. | `SchemaMigrator` dan `test/integration/migration_test.dart` siap untuk migration berurutan berikutnya. |
+| 10 | Backup/sinkronisasi | Belum ada backup, sinkronisasi cloud, atau pemulihan antar perangkat. | Data hilang bila perangkat rusak/di-uninstall; tidak ada multi-perangkat. | Sesuai bukan-tujuan fase 1; ditandai sebagai risiko produk. |
+| 11 | Koreksi pemeriksaan | Tidak ada fitur edit/hapus pemeriksaan tersimpan (disengaja). | Kesalahan input tidak dapat dikoreksi pada fase 1. | Sesuai PRD; koreksi/versi baru direncanakan fase berikutnya. |
+| 12 | Kesiapan produksi | Prototipe lokal belum lolos review keamanan, enkripsi, legal/regulasi, dan validasi klinis. | Tidak boleh dipakai untuk data pasien nyata atau sistem klinis aktif. | Batasan dan kewajiban pra-pilot terdokumentasi di `docs/SECURITY_LIMITS.md`. |

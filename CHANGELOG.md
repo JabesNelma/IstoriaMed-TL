@@ -4,6 +4,44 @@ Semua perubahan penting pada IstoriaMed-TL dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 versi mengikuti Semantic Versioning.
 
+## [0.1.0] - 2026-12-17
+
+### Added
+- Feature freeze fase 1 dan release candidate lokal `0.1.0+20`.
+- Reset data demo debug/demo:
+  - `DemoResetService` (`lib/data/repositories/demo_reset_service.dart`)
+    menghapus seluruh data lokal dalam satu transaksi (urutan foreign key aman)
+    lalu menjalankan ulang `DemoSeeder` fiktif.
+  - Kartu Reset Data Demo di Profil (`lib/features/profile/profile_page.dart`)
+    dengan dialog konfirmasi (`lib/features/profile/widgets/demo_reset_dialog.dart`),
+    hanya dirender saat `showRoleSwitcher = kDebugMode`; setelah reset akun
+    kembali ke pasien demo, locale ke Tetum, dan riwayat dimuat ulang.
+  - Key ARB baru untuk Tetum, Português, dan Indonesia.
+- Test `test/integration/demo_reset_test.dart` dan
+  `test/widget/demo_reset_test.dart`, serta penjaga statis gating debug di
+  `test/unit/phase1_acceptance_test.dart`.
+- Dokumentasi `docs/SECURITY_LIMITS.md` dan `docs/KNOWN_ISSUES.md`.
+- Laporan rilis `docs/releases/v0.1.0.md` termasuk checklist RC lokal dan
+  langkah smoke test perangkat manual.
+
+### Changed
+- `pubspec.yaml`: versi aplikasi dinaikkan menjadi `0.1.0+20`.
+- `README.md` dan `docs/PHASE1_ACCEPTANCE_MATRIX.md` dirapikan untuk RC lokal
+  (fitur, reset demo, batasan keamanan, known issues, bukti test 243).
+- Tidak ada fitur baru di luar scope, perubahan schema, atau dependensi baru.
+
+### Validasi
+- `dart format .`: 137 file diperiksa, 0 perubahan.
+- `flutter analyze`: `No issues found!`.
+- `flutter test`: 243 test lulus.
+- `flutter build apk --debug`: berhasil menghasilkan
+  `build/app/outputs/flutter-apk/app-debug.apk`.
+
+### Known issues
+- Smoke test perangkat Android fisik dan airplane mode fisik belum dijalankan
+  karena tidak ada perangkat/emulator Android di environment; lihat
+  `docs/KNOWN_ISSUES.md`.
+
 ## [0.0.19] - 2026-12-17
 
 ### Added

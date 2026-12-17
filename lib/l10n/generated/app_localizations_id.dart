@@ -415,6 +415,35 @@ class AppLocalizationsId extends AppLocalizations {
   String get roleSwitchError => 'Gagal mengganti akun demo. Silakan coba lagi.';
 
   @override
+  String get profileDemoResetTitle => 'Reset Data Demo (SIMULASI)';
+
+  @override
+  String get profileDemoResetNotice =>
+      'Hanya tersedia pada build debug/demo. Seluruh data lokal akan diganti dengan data seed fiktif.';
+
+  @override
+  String get profileDemoResetButton => 'Reset Data Demo';
+
+  @override
+  String get demoResetConfirmTitle => 'Reset data demo?';
+
+  @override
+  String get demoResetConfirmMessage =>
+      'Data pasien, pemeriksaan, resep, notifikasi, dan preferensi lokal akan dihapus dan diganti dengan seed demo fiktif. Tindakan ini tidak dapat dibatalkan.';
+
+  @override
+  String get demoResetConfirmAction => 'Reset';
+
+  @override
+  String get demoResetSuccess => 'Data demo berhasil direset ke seed fiktif.';
+
+  @override
+  String get demoResetError => 'Gagal mereset data demo. Silakan coba lagi.';
+
+  @override
+  String get demoResetInProgress => 'Mereset data demo...';
+
+  @override
   String get profileHistoryTitle => 'Ringkasan Riwayat Medis';
 
   @override

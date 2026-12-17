@@ -1,0 +1,96 @@
+# Batasan Keamanan dan Privasi Fase 1
+
+> Dokumen ini merangkum batas keamanan IstoriaMed-TL **release candidate lokal
+> fase 1**. Aplikasi adalah prototipe lokal untuk validasi alur dan UX, bukan
+> sistem rekam medis elektronik produksi dan belum memenuhi kewajiban regulasi
+> atau sertifikasi RME.
+
+## 1. Status data dan lingkungan
+
+- Seluruh data seed (pasien, tenaga medis, pemeriksaan, resep, notifikasi)
+  bersifat **fiktif** dan memakai penanda `DEMO`.
+- Jangan memasukkan data pasien nyata, nama nyata, nomor telepon nyata,
+  tanggal lahir nyata, atau riwayat medis nyata ke aplikasi fase 1.
+- Build demo selalu menampilkan indikator `DEMO` pada antarmuka.
+
+## 2. Penyimpanan lokal
+
+- Seluruh data disimpan di SQLite lokal (`sqflite`, database
+  `istoriamed_tl.db`). **Database tidak dienkripsi secara default** oleh
+  `sqflite`.
+- Pemilik perangkat atau pihak dengan akses ke filesystem/backup perangkat
+  dapat membaca atau memodifikasi database di luar aplikasi.
+- `allowBackup="false"` diset pada Android manifest, tetapi ini bukan
+  pengganti enkripsi at-rest atau manajemen perangkat.
+- Data dapat hilang bila perangkat rusak, aplikasi dihapus, atau data
+  dibersihkan. Belum ada backup atau sinkronisasi pada fase 1.
+
+## 3. Kontrol akses dan role
+
+- Role switcher hanya tersedia pada **debug/demo build** (`kDebugMode`) di tab
+  Profil dan berlabel `SIMULASI`. Role switcher tidak boleh muncul pada build
+  release/production.
+- Akun aktif disimpan lokal di `app_settings`. Ini **bukan autentikasi aman**
+  dan bukan RBAC server-side; siapa pun yang memegang perangkat dapat
+  mengganti akun demo pada build debug/demo.
+- Tidak ada pendaftaran mandiri sebagai dokter, perawat, atau bidan. Akun
+  tenaga medis hanya berasal dari seed demo.
+- Perawat dan bidan hanya dapat mengisi S/O; bagian A/P dan resep
+  disembunyikan serta ditolak oleh policy/repository pada fase 1.
+
+## 4. Audit trail
+
+- Metadata audit (`examiner_id`, `examiner_name`, `examiner_role`,
+  `facility_name`, `created_at`) diisi otomatis dari akun tenaga medis aktif
+  dan tidak dapat diubah melalui UI atau repository.
+- Tidak ada fitur edit/hapus pemeriksaan pada fase 1.
+- "Immutable" berarti tidak dapat diubah/dihapus **melalui aplikasi dan
+  repository**. SQLite lokal tidak menjamin audit anti-tamper setara server
+  terpusat; database tetap dapat dimodifikasi di luar aplikasi oleh pemilik
+  perangkat.
+
+## 5. Biometrik, QR, dan log
+
+- Sidik jari fase 1 adalah **simulasi/mock** berlabel `SIMULASI` yang hanya
+  memetakan token dummy demo. Tidak ada gambar sidik jari, template biometrik,
+  atau biometrik mentah yang disimpan.
+- QR identitas hanya berisi identifier demo opaque non-sensitif. QR tidak
+  memuat nama lengkap, tanggal lahir, alergi, diagnosis, atau data kesehatan.
+- Tidak ada logging data medis ke crash report, analytics, clipboard, atau
+  layanan eksternal.
+
+## 6. Jaringan dan telemetri
+
+- Tidak ada backend, REST/GraphQL API, cloud database, login server, OTP,
+  push notification jarak jauh, atau sinkronisasi.
+- Android manifest tidak meminta izin `INTERNET` atau izin jaringan lain.
+- Tidak ada dependensi atau panggilan jaringan/telemetri tersembunyi di
+  `lib/`. Seluruh alur inti dirancang berjalan dalam airplane mode.
+
+## 7. Reset data demo
+
+- Reset data demo hanya tersedia di build debug/demo pada tab Profil dan
+  memerlukan dialog konfirmasi.
+- Reset menghapus seluruh data lokal (termasuk pasien/pemeriksaan buatan
+  pengguna dan preferensi akun/locale), lalu menjalankan ulang seed fiktif
+  dalam satu transaksi dan mengembalikan akun default pasien demo serta locale
+  Tetum.
+- Reset tidak tersedia pada build release/production.
+
+## 8. Kewajiban sebelum pilot dengan data nyata
+
+Sebelum menggunakan data nyata atau menjadikan aplikasi sistem klinis aktif,
+diperlukan minimal:
+
+- review keamanan independen dan penilaian risiko;
+- enkripsi at-rest dan manajemen kunci;
+- kebijakan perangkat dan kontrol akses kuat (autentikasi nyata, bukan role
+  switcher lokal);
+- backup dan pemulihan;
+- sinkronisasi aman dan audit server-side;
+- persetujuan pengguna/pasien dan tata kelola data;
+- tinjauan hukum/regulasi lokal Timor-Leste;
+- validasi klinis dan operasional oleh tenaga kesehatan berwenang.
+
+Lihat juga [`KNOWN_ISSUES.md`](KNOWN_ISSUES.md) dan
+[`releases/v0.1.0.md`](releases/v0.1.0.md).

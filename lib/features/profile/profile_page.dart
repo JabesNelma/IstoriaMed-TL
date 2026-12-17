@@ -3,15 +3,18 @@ import 'package:flutter/material.dart';
 
 import '../../app/localization/l10n.dart';
 import '../../app/providers/active_account_scope.dart';
+import '../../app/providers/locale_scope.dart';
 import '../../core/widgets/state_views.dart';
 import '../../data/models/enums.dart';
 import '../../data/models/medical_record.dart';
 import '../../data/models/user.dart';
 import '../../data/providers/active_account_controller.dart';
+import '../../data/repositories/demo_reset_service.dart';
 import '../../data/repositories/medical_record_repository.dart';
 import '../../data/repositories/user_repository.dart';
 import 'profile_labels.dart';
 import 'widgets/biodata_card.dart';
+import 'widgets/demo_reset_dialog.dart';
 import 'widgets/fingerprint_simulation_dialog.dart';
 import 'widgets/history_summary_card.dart';
 import 'widgets/language_selector_card.dart';
@@ -45,6 +48,7 @@ class _ProfilePageState extends State<ProfilePage> {
   List<MedicalRecord>? _records;
   Object? _historyError;
   bool _historyLoading = false;
+  bool _resettingDemo = false;
 
   @override
   void didChangeDependencies() {
@@ -142,6 +146,53 @@ class _ProfilePageState extends State<ProfilePage> {
         onSimulate: () => _simulateFingerprint(controller, user),
       ),
     );
+  }
+
+  Future<void> _openDemoReset(ActiveAccountController controller) async {
+    if (_resettingDemo) {
+      return;
+    }
+    final l10n = context.l10n;
+    final localeController = LocaleScope.maybeOf(context);
+    final confirmed = await showDemoResetDialog(context);
+    if (!mounted || confirmed != true) {
+      return;
+    }
+    setState(() => _resettingDemo = true);
+    try {
+      await DemoResetService(controller.database).resetToDemo();
+      await controller.load();
+      await localeController?.load();
+      if (!mounted) {
+        return;
+      }
+      final activeId = controller.activeUser?.id;
+      if (activeId != null) {
+        _historyUserId = activeId;
+        _records = null;
+        _historyError = null;
+        _historyLoading = true;
+        setState(() {});
+        await _loadHistory(controller, activeId);
+      }
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.maybeOf(
+        context,
+      )?.showSnackBar(SnackBar(content: Text(l10n.demoResetSuccess)));
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.maybeOf(
+        context,
+      )?.showSnackBar(SnackBar(content: Text(l10n.demoResetError)));
+    } finally {
+      if (mounted) {
+        setState(() => _resettingDemo = false);
+      }
+    }
   }
 
   Future<void> _openRoleSwitcher(ActiveAccountController controller) async {
@@ -252,6 +303,11 @@ class _ProfilePageState extends State<ProfilePage> {
               currentRole: user.role,
               onPressed: () => _openRoleSwitcher(controller),
             ),
+            const SizedBox(height: 16),
+            _DemoResetCard(
+              isResetting: _resettingDemo,
+              onPressed: () => _openDemoReset(controller),
+            ),
           ],
         ],
       ),
@@ -307,6 +363,70 @@ class _RoleSwitcherCard extends StatelessWidget {
               onPressed: onPressed,
               icon: const Icon(Icons.manage_accounts_outlined),
               label: Text(l10n.profileRoleSwitcherButton),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DemoResetCard extends StatelessWidget {
+  const _DemoResetCard({required this.isResetting, required this.onPressed});
+
+  final bool isResetting;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
+
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.restart_alt, size: 20, color: colorScheme.error),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.profileDemoResetTitle,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.profileDemoResetNotice,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              key: const ValueKey<String>('profile-demo-reset-button'),
+              onPressed: isResetting ? null : onPressed,
+              icon: isResetting
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.restart_alt),
+              label: Text(
+                isResetting
+                    ? l10n.demoResetInProgress
+                    : l10n.profileDemoResetButton,
+              ),
             ),
           ],
         ),

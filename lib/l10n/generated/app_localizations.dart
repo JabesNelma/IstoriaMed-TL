@@ -808,6 +808,60 @@ abstract class AppLocalizations {
   /// **'Fui troka konta demo. Koko fali.'**
   String get roleSwitchError;
 
+  /// No description provided for @profileDemoResetTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Reset Dadus Demo (SIMULASAUN)'**
+  String get profileDemoResetTitle;
+
+  /// No description provided for @profileDemoResetNotice.
+  ///
+  /// In tet, this message translates to:
+  /// **'Só iha build debug/demo. Dadus lokál hotu sei troka ho dadus seed fiktu.'**
+  String get profileDemoResetNotice;
+
+  /// No description provided for @profileDemoResetButton.
+  ///
+  /// In tet, this message translates to:
+  /// **'Reset Dadus Demo'**
+  String get profileDemoResetButton;
+
+  /// No description provided for @demoResetConfirmTitle.
+  ///
+  /// In tet, this message translates to:
+  /// **'Reset dadus demo?'**
+  String get demoResetConfirmTitle;
+
+  /// No description provided for @demoResetConfirmMessage.
+  ///
+  /// In tet, this message translates to:
+  /// **'Dadus pasíente, pemeriksaan, reseita, notifikasaun, no preferénsia lokál sei apaga no troka ho seed demo fiktu. Aksaun ida ne\'e la bele undo.'**
+  String get demoResetConfirmMessage;
+
+  /// No description provided for @demoResetConfirmAction.
+  ///
+  /// In tet, this message translates to:
+  /// **'Reset'**
+  String get demoResetConfirmAction;
+
+  /// No description provided for @demoResetSuccess.
+  ///
+  /// In tet, this message translates to:
+  /// **'Dadus demo reset ona ba seed fiktu.'**
+  String get demoResetSuccess;
+
+  /// No description provided for @demoResetError.
+  ///
+  /// In tet, this message translates to:
+  /// **'Falha reset dadus demo. Koko fali.'**
+  String get demoResetError;
+
+  /// No description provided for @demoResetInProgress.
+  ///
+  /// In tet, this message translates to:
+  /// **'Reset dadus demo...'**
+  String get demoResetInProgress;
+
   /// No description provided for @profileHistoryTitle.
   ///
   /// In tet, this message translates to:

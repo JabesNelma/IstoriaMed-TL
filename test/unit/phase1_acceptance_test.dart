@@ -37,6 +37,17 @@ void main() {
       expect(source, contains('if (widget.showRoleSwitcher)'));
     });
 
+    test('Reset Data Demo hanya tersedia di blok debug/demo', () {
+      final source = File(
+        'lib/features/profile/profile_page.dart',
+      ).readAsStringSync();
+      final guardedIndex = source.indexOf('if (widget.showRoleSwitcher)');
+      expect(guardedIndex, greaterThanOrEqualTo(0));
+      final guardedBlock = source.substring(guardedIndex);
+      expect(guardedBlock, contains('_RoleSwitcherCard('));
+      expect(guardedBlock, contains('_DemoResetCard('));
+    });
+
     test('tidak ada pendaftaran tenaga medis mandiri', () {
       final registrationFeature = _dartFiles(
         'lib/features/patient_registration',

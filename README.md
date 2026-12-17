@@ -12,7 +12,7 @@ API, cloud database, atau dependensi jaringan**.
 
 - Flutter stable + Dart (Material 3)
 - SQLite lokal via `sqflite`
-- State management ringan dan satu sistem navigasi (ditentukan pada milestone berikutnya)
+- State management ringan (`ChangeNotifier` + `InheritedNotifier`) dan navigasi `Navigator`/`IndexedStack`
 - `flutter_localizations` + `intl` + ARB untuk Tetum (`tet`, default), Português (`pt`), Indonesia (`id`)
 - Testing: `flutter_test`, unit test, widget test, integration test
 - Lint: `flutter_lints`
@@ -36,6 +36,26 @@ docs/
   SCHEMA.md
 ```
 
+## Fitur Fase 1 (Feature Freeze v0.1.0)
+
+- Empat tab pasien: Beranda (identitas darurat, jadwal obat/kontrol), Istoria
+  (timeline + detail read-only), Notifikasi (pengingat obat/kontrol in-app),
+  Profil (biodata, QR demo aman, simulasi sidik jari, pemilih bahasa).
+- Tenaga medis demo (dokter/perawat/bidan): tombol `+` untuk pencarian pasien,
+  pendaftaran pasien tanpa telepon, ringkasan pra-pemeriksaan + biometrik mock,
+  form SOAP sesuai role (perawat/bidan hanya S/O), penyimpanan atomik dengan
+  audit immutable di level aplikasi/repository.
+- Tiga bahasa: Tetum (default), Português, Indonesia, dapat diganti tanpa
+  restart dan tersimpan setelah restart.
+- Offline-first, local-only: SQLite lokal, tanpa backend/API/izin jaringan.
+- Switch Role dan Reset Data Demo hanya tersedia pada build debug/demo
+  (`kDebugMode`) dengan label SIMULASI; reset memerlukan konfirmasi.
+
+> **Batasan keamanan:** database lokal belum dienkripsi, role switcher bukan
+> autentikasi produksi, sidik jari adalah mock, dan data seed fiktif. Jangan
+> gunakan data pasien nyata. Baca
+> [docs/SECURITY_LIMITS.md](docs/SECURITY_LIMITS.md) sebelum pilot.
+
 ## Menjalankan dan QA
 
 ```bash
@@ -54,4 +74,9 @@ internet untuk alur inti aplikasi.
 - [docs/PRD.md](docs/PRD.md) — Product Requirements Document
 - [docs/ROADMAP.md](docs/ROADMAP.md) — Roadmap versi fase 1
 - [docs/SCHEMA.md](docs/SCHEMA.md) — Schema SQLite dan demo seeder
+- [docs/PHASE1_ACCEPTANCE_MATRIX.md](docs/PHASE1_ACCEPTANCE_MATRIX.md) — Pemetaan acceptance criteria ke test
+- [docs/SECURITY_LIMITS.md](docs/SECURITY_LIMITS.md) — Batasan keamanan dan privasi fase 1
+- [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) — Known issues dan risiko fase 1
+- [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md) — Laporan release candidate lokal v0.1.0
 - [docs/BASELINE_AUDIT.md](docs/BASELINE_AUDIT.md) — Hasil audit baseline v0.0.1
+- [CHANGELOG.md](CHANGELOG.md) — Catatan perubahan per versi

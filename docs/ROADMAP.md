@@ -16,7 +16,7 @@ memverifikasi tanpa menandai pekerjaan besar selesai sekaligus.
 
 -   [x] Baca `PRD.md`, `ROADMAP.md`, `SCHEMA.md`, lalu audit repository
     sebelum coding.
--   [ ] Pertahankan implementasi dan UI yang sudah ada jika masih valid.
+-   [x] Pertahankan implementasi dan UI yang sudah ada jika masih valid.
 -   [x] Kerjakan versi secara berurutan; jangan melompati acceptance
     criteria.
 -   [x] Setiap versi wajib menjalankan `dart format .`,
@@ -175,7 +175,7 @@ memverifikasi tanpa menandai pekerjaan besar selesai sekaligus.
     close/reopen, dan persistensi database terverifikasi; hasil
     pengujian perangkat dicatat.
 
--   [ ] **v0.1.0** - Fase 1 feature freeze dan release candidate lokal.
+-   [x] **v0.1.0** - Fase 1 feature freeze dan release candidate lokal.
     Rapikan dokumentasi, changelog, versi aplikasi, demo reset, batasan
     keamanan, serta daftar known issues. Tidak menambah fitur baru di
     luar scope. **E2E/QA:** seluruh test wajib lulus; tidak ada

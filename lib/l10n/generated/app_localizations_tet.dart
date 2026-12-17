@@ -411,6 +411,35 @@ class AppLocalizationsTet extends AppLocalizations {
   String get roleSwitchError => 'Fui troka konta demo. Koko fali.';
 
   @override
+  String get profileDemoResetTitle => 'Reset Dadus Demo (SIMULASAUN)';
+
+  @override
+  String get profileDemoResetNotice =>
+      'Só iha build debug/demo. Dadus lokál hotu sei troka ho dadus seed fiktu.';
+
+  @override
+  String get profileDemoResetButton => 'Reset Dadus Demo';
+
+  @override
+  String get demoResetConfirmTitle => 'Reset dadus demo?';
+
+  @override
+  String get demoResetConfirmMessage =>
+      'Dadus pasíente, pemeriksaan, reseita, notifikasaun, no preferénsia lokál sei apaga no troka ho seed demo fiktu. Aksaun ida ne\'e la bele undo.';
+
+  @override
+  String get demoResetConfirmAction => 'Reset';
+
+  @override
+  String get demoResetSuccess => 'Dadus demo reset ona ba seed fiktu.';
+
+  @override
+  String get demoResetError => 'Falha reset dadus demo. Koko fali.';
+
+  @override
+  String get demoResetInProgress => 'Reset dadus demo...';
+
+  @override
   String get profileHistoryTitle => 'Sumáriu Riwayat Médiku';
 
   @override

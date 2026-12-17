@@ -416,6 +416,36 @@ class AppLocalizationsPt extends AppLocalizations {
       'Falha ao trocar a conta demo. Tente novamente.';
 
   @override
+  String get profileDemoResetTitle => 'Redefinir Dados Demo (SIMULAÇÃO)';
+
+  @override
+  String get profileDemoResetNotice =>
+      'Apenas disponível em build debug/demo. Todos os dados locais serão substituídos pelos dados seed fictícios.';
+
+  @override
+  String get profileDemoResetButton => 'Redefinir Dados Demo';
+
+  @override
+  String get demoResetConfirmTitle => 'Redefinir dados demo?';
+
+  @override
+  String get demoResetConfirmMessage =>
+      'Dados de pacientes, exames, receitas, notificações e preferências locais serão apagados e substituídos pelo seed demo fictício. Esta ação não pode ser desfeita.';
+
+  @override
+  String get demoResetConfirmAction => 'Redefinir';
+
+  @override
+  String get demoResetSuccess => 'Dados demo redefinidos para o seed fictício.';
+
+  @override
+  String get demoResetError =>
+      'Falha ao redefinir os dados demo. Tente novamente.';
+
+  @override
+  String get demoResetInProgress => 'A redefinir dados demo...';
+
+  @override
   String get profileHistoryTitle => 'Resumo do Histórico Médico';
 
   @override
