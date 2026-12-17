@@ -4,6 +4,48 @@ Semua perubahan penting pada IstoriaMed-TL dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan
 versi mengikuti Semantic Versioning.
 
+## [0.3.2] - 2026-12-17
+
+### Added
+- **Deployment produksi backend:** NestJS berjalan persisten di VPS
+  `189.31.38.196` (`/opt/istoriamed/backend`, systemd
+  `istoriamed-backend.service`, listen `0.0.0.0:3000`) dan terhubung ke
+  PostgreSQL Neon dengan migration + seed data awal nyata.
+- **Seed data awal non-DEMO:** seed modular membuat fasilitas
+  `Hospital Nasional Guido Valadares` (`HNGV`) dan akun `SUPER_ADMIN`,
+  `HOSPITAL_ADMIN`, `DOCTOR`, `NURSE`, `MIDWIFE` dengan nama/email/username
+  nyata yang dapat dioverride lewat env; flag/label DEMO dihapus dari
+  data awal; `backend/.env.example` diperbarui.
+- **Cloudflare Tunnel HTTPS publik:** `cloudflared` dipasang dan dijalankan
+  sebagai systemd `cloudflared-istoriamed.service` (Quick Tunnel gratis
+  `https://chambers-magic-ali-vault.trycloudflare.com`); `/health` dan
+  `/docs` dapat diakses publik; panduan named tunnel permanen
+  didokumentasikan.
+- **Admin web Vercel production:**
+  `https://istoriamed-tl-admin-web.vercel.app` dengan env production
+  `VITE_API_URL` mengarah ke API publik Cloudflare, CORS backend diizinkan,
+  `vercel.json` SPA rewrite (direct route `/login`, `/patients` tidak 404),
+  dan `favicon.svg` untuk menghilangkan console error 404.
+- **Dokumentasi deployment:** `README.md`, `docs/BACKEND_ARCHITECTURE.md`,
+  `docs/releases/v0.3.2.md`, entri `v0.3.2` di `docs/ROADMAP.md`, serta
+  panduan build APK dengan `--dart-define=API_BASE_URL=<URL publik HTTPS>`.
+
+### Changed
+- Normalisasi `.env` deployment/Neon: hapus `channel_binding=require` yang
+  menyebabkan Prisma gagal `P1001`; pakai satu `DATABASE_URL` Neon dengan
+  `sslmode=require`.
+- `seed.ts` dirapikan dengan helper `upsertUser`/`ensureFacility` dan
+  dukungan env `SEED_STAFF`, `SEED_FACILITY_*`, `SEED_*_EMAIL/USERNAME/NAME`
+  (fallback nama lama `SEED_DEV_*` tetap ada).
+
+### Verified
+- E2E publik: `/health` (Neon up), `/docs`, register pasien publik, login,
+  `/auth/me`, admin login + `/patients/stats` + buat pasien, sync
+  push/pull, super admin login; admin web Playwright login + dashboard +
+  halaman pasien dengan 0 console error.
+- Test: backend 5 suite/25 test lulus; frontend 287 test lulus; admin-web
+  lint/build lulus; APK debug dengan URL publik berhasil dibangun.
+
 ## [0.3.1] - 2026-12-17
 
 ### Added

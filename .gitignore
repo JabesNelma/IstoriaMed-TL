@@ -48,6 +48,8 @@ dist/
 **/dist/
 .next/
 **/.next/
+.vercel/
+**/.vercel/
 out/
 **/coverage/
 *.tsbuildinfo

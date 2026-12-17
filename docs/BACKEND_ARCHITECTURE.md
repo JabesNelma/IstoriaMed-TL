@@ -1,4 +1,4 @@
-# IstoriaMed-TL --- Arsitektur Backend & Monorepo (v0.3.1)
+# IstoriaMed-TL --- Arsitektur Backend & Monorepo (v0.3.2)
 
 > **Cakupan v0.3.0:** restrukturisasi monorepo, backend NestJS +
 > PostgreSQL/Neon + Prisma, panel admin web minimum, fondasi sinkronisasi
@@ -7,6 +7,9 @@
 > login/register publik/logout, `/auth/me`, token aman), admin-only patient
 > registration di APK, statistik pasien `/patients/stats`, dan sinkronisasi
 > offline-first gaya WhatsApp (outbox SQLite, push/pull, indikator status).
+> **Cakupan v0.3.2:** deployment produksi ke PostgreSQL Neon, VPS (systemd),
+> Cloudflare Quick Tunnel HTTPS, dan admin web Vercel production; seed data
+> awal nyata tanpa label DEMO; verifikasi E2E melalui URL publik.
 
 ------------------------------------------------------------------------
 
@@ -193,16 +196,20 @@ penting:
 - `DATABASE_URL`: connection string Neon PostgreSQL, misalnya
   `postgresql://USER:PASSWORD@ep-xxx.region.aws.neon.tech/istoriamed?sslmode=require`
   (gunakan pooled/direct URL sesuai kebutuhan Prisma; `sslmode=require` wajib
-  untuk Neon).
+  untuk Neon). **Jangan sertakan `channel_binding=require`**: Prisma 6 dapat
+  gagal `P1001` dengan parameter tersebut.
 - `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`: string acak panjang berbeda.
 - `JWT_ACCESS_EXPIRES_IN` (default `15m`), `JWT_REFRESH_EXPIRES_IN`
   (default `7d`).
 - `CORS_ORIGINS`: origin admin web, dipisah koma.
 - `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_USERNAME`, `SUPER_ADMIN_PASSWORD`,
   `SUPER_ADMIN_NAME`: dipakai seed (tidak di-hardcode di kode).
-- `SEED_DEV_STAFF=true` + `SEED_DEV_STAFF_PASSWORD` (opsional, hanya
-  development): membuat fasilitas demo + akun `HOSPITAL_ADMIN`, `DOCTOR`,
-  `NURSE`, `MIDWIFE`.
+- `SEED_STAFF=true` + `SEED_STAFF_PASSWORD` (opsional): membuat fasilitas
+  rumah sakit dan akun `HOSPITAL_ADMIN`, `DOCTOR`, `NURSE`, `MIDWIFE` dengan
+  nama/email/username default nyata (bukan DEMO), dapat dioverride lewat
+  `SEED_FACILITY_*`, `SEED_ADMIN_*`, `SEED_DOCTOR_*`, `SEED_NURSE_*`,
+  `SEED_MIDWIFE_*`. Nama lama `SEED_DEV_STAFF`/`SEED_DEV_FACILITY_*`/
+  `SEED_DEV_STAFF_PASSWORD` tetap didukung sebagai fallback kompatibilitas.
 
 **Kredensial Neon:** repo ini tidak menyimpan kredensial Neon/DATABASE_URL.
 Jika environment belum menyediakan `DATABASE_URL`/`TEST_DATABASE_URL`, siapkan
@@ -294,10 +301,19 @@ flutter run --dart-define=API_BASE_URL=http://192.168.1.10:3000
 
 - **Demo/test role picker lokal:** `--dart-define=DEMO_MODE=true`. Tanpa flag
   ini, halaman awal adalah autentikasi backend (Welcome/Login/Register).
+- **Produksi (v0.3.2):** arahkan APK ke URL HTTPS publik backend tanpa
+  hardcode di source:
+
+``` bash
+flutter build apk --release \
+  --dart-define=API_BASE_URL=https://chambers-magic-ali-vault.trycloudflare.com
+```
+
 - Android Manifest meminta izin `INTERNET` dan mengizinkan cleartext HTTP
-  untuk pengembangan LAN; gunakan HTTPS di produksi.
+  untuk pengembangan LAN; backend produksi memakai HTTPS Cloudflare sehingga
+  tidak membutuhkan cleartext. Gunakan HTTPS di produksi.
 - Login akun staf/admin memakai akun hasil seed backend
-  (`SUPER_ADMIN_*` atau `SEED_DEV_STAFF=true`). Register publik APK selalu
+  (`SUPER_ADMIN_*` atau `SEED_STAFF=true`). Register publik APK selalu
   membuat role `PATIENT` + profil pasien.
 
 ### 8.2 Alur testing
@@ -330,12 +346,92 @@ npm run build
 | Admin web minimum | ya | ya |
 | Integrasi Flutter dengan API | belum | ya |
 
-## 10. Catatan Keamanan
+## 10. Deployment Produksi (v0.3.2)
+
+### 10.1 Topologi
+
+| Komponen | Detail |
+| --- | --- |
+| Neon PostgreSQL | project Neon existing; migration `20261217071835_init` applied; seed dijalankan |
+| VPS | `root@189.31.38.196` (Ubuntu 24.04), Node.js 22.24.0, `cloudflared` 2026.12.1 |
+| Backend path | `/opt/istoriamed/backend` (owner user system `istoriamed`, `.env` mode `600`) |
+| Backend service | systemd `istoriamed-backend.service`, `node dist/main.js`, listen `0.0.0.0:3000` |
+| Tunnel service | systemd `cloudflared-istoriamed.service`, Quick Tunnel ke `http://127.0.0.1:3000` |
+| URL publik API | `https://chambers-magic-ali-vault.trycloudflare.com` |
+| Admin web | Vercel production `https://istoriamed-tl-admin-web.vercel.app`; env production `VITE_API_URL` = URL publik API; `admin-web/vercel.json` SPA rewrite |
+| CORS | `CORS_ORIGINS` production = origin Vercel admin web (+ localhost dev) |
+
+### 10.2 Langkah deploy backend (VPS)
+
+``` bash
+rsync -az --exclude node_modules --exclude dist --exclude coverage --exclude .env \
+  backend/ root@189.31.38.196:/opt/istoriamed/backend/
+scp backend/.env root@189.31.38.196:/opt/istoriamed/backend/.env
+ssh root@189.31.38.196
+chmod 600 /opt/istoriamed/backend/.env
+cd /opt/istoriamed/backend
+npm ci && npx prisma generate && npm run build && npx prisma migrate deploy
+systemctl daemon-reload && systemctl enable --now istoriamed-backend
+curl -sS http://127.0.0.1:3000/health
+```
+
+Service memakai `EnvironmentFile=/opt/istoriamed/backend/.env`, user
+`istoriamed`, `Restart=always`, dan proteksi systemd dasar
+(`NoNewPrivileges`, `PrivateTmp`, `ProtectSystem=full`, `ProtectHome`).
+
+### 10.3 Cloudflare Tunnel
+
+Quick Tunnel gratis (tanpa akun Cloudflare) dijalankan persisten:
+
+``` bash
+cloudflared tunnel --no-autoupdate --protocol http2 --url http://127.0.0.1:3000
+```
+
+URL Quick Tunnel diambil dari journal service dan **dapat berubah saat
+service restart**. Untuk URL permanen, gunakan akun Cloudflare:
+
+``` bash
+cloudflared tunnel login
+cloudflared tunnel create istoriamed-api
+cloudflared tunnel route dns istoriamed-api api.istoriamed.example
+# /etc/cloudflared/config.yml: tunnel + credentials-file + ingress ke http://127.0.0.1:3000
+cloudflared tunnel --config /etc/cloudflared/config.yml run istoriamed-api
+```
+
+### 10.4 Admin web (Vercel)
+
+``` bash
+cd admin-web
+vercel link --yes --project istoriamed-tl-admin-web
+vercel env add VITE_API_URL production \
+  --value https://chambers-magic-ali-vault.trycloudflare.com --force
+vercel --prod --yes
+```
+
+`admin-web/vercel.json` me-rewrite `/login`, `/patients`, dll. ke
+`index.html`. Jika URL tunnel berubah, perbarui env Vercel, redeploy, dan
+perbarui `CORS_ORIGINS` backend lalu restart service backend.
+
+### 10.5 Verifikasi E2E publik (v0.3.2)
+
+- `GET /health` → `{"status":"ok","database":"up"}` (database Neon).
+- `GET /docs` dan `/docs-json` → 200.
+- Register publik pasien → role `PATIENT`, login, `GET /auth/me`, sync pull.
+- Login `HOSPITAL_ADMIN` → `GET /patients/stats`, `POST /patients`,
+  sync pull/push idempotent (batch + `clientId`).
+- Login `SUPER_ADMIN` → role `SUPER_ADMIN`.
+- Admin web Vercel: login `adminrs`, dashboard menampilkan jumlah pasien dan
+  konsultasi hari ini, navigasi `/patients` menampilkan pasien, 0 console
+  error/network error (favicon SVG + SPA rewrite sudah diperbaiki).
+
+## 11. Catatan Keamanan
 
 - Password di-hash bcrypt cost 12; tidak pernah dikembalikan API.
 - Refresh token dirotasi setiap refresh dan hash-nya disimpan; logout mencabut.
 - JWT secret wajib diganti di environment nyata.
-- `CORS_ORIGINS` dibatasi ke origin admin web.
+- `CORS_ORIGINS` dibatasi ke origin admin web produksi (+ localhost dev).
+- File `.env` produksi berada di VPS `/opt/istoriamed/backend/.env` mode `600`
+  dan tidak pernah di-commit; secret Neon/JWT/seed tidak ditulis di docs.
 - Rate limit global + auth; pertimbangkan rate limit terdistribusi (Redis) saat
   skala produksi.
 - Rekam medis append-only di API dan tidak memiliki route update/delete.
